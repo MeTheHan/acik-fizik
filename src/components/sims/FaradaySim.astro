@@ -1,0 +1,177 @@
+---
+// Faraday İndüksiyon Yasası: Sürüklenebilir mıknatıs + Bakır bobin + Ampul & Galvanometre
+---
+
+<af-faraday class="widget">
+  <div class="widget-header">⚡ Simülasyon: Faraday Bobini ve İndüksiyon</div>
+  <div class="widget-body">
+    <p class="sim-hint">👆 <b>N–S mıknatısını fareyle/parmağınla bobinin içine doğru hızla sürükle!</b> Mıknatısı bobinin içinde <b>durdurunca</b> ampule ne oluyor?</p>
+    <canvas aria-label="Sürüklenebilir çubuk mıknatıs, bakır bobin, ampul ve galvanometre"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sarım sayısı N <output data-for="N" data-unit="sarım"></output></label>
+        <input type="range" name="N" min="2" max="10" step="1" value="6" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="auto">🔄 Otomatik salla (Jeneratör!)</button>
+      <button class="btn btn-ghost" data-act="flip">🧲 Kutupları çevir (N ↔ S)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Manyetik akı Φ = <b data-r="phi">0</b> mWb</span>
+      <span class="readout">İndüklenen emk ε = <b data-r="emf">0</b> V</span>
+      <span class="readout" data-r="state">Mıknatıs durgun → Akım = 0</span>
+    </div>
+  </div>
+</af-faraday>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfFaraday extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      canvas.style.touchAction = 'none';
+      let mx = 0.22; // normalize x (bobin 0.65'te)
+      let prevMx = mx, emf = 0, flipped = false, dragging = false, auto = false, autoT = 0;
+      let last = performance.now();
+
+      const NIn = bindRange(this, 'N', () => {}, 0);
+      const autoBtn = this.querySelector<HTMLButtonElement>('[data-act="auto"]')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      // Mıknatıs merkezinin bobin merkezine (0.65) uzaklığına göre manyetik akı (Gauss çan eğrisi)
+      const fluxAt = (x: number) => {
+        const d = (x - 0.65) / 0.14;
+        return (flipped ? -1 : 1) * 10 * Math.exp(-d * d);
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const coilX = W * 0.65, cy = H * 0.62;
+        const N = NIn();
+        const magX = mx * W;
+
+        // Bobinden üstteki ampul + galvanometreye giden kablolar
+        const bulbX = W * 0.56, meterX = W * 0.78, topY = H * 0.22;
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(coilX - 38, cy - 28); ctx.lineTo(coilX - 38, topY); ctx.lineTo(meterX, topY);
+        ctx.moveTo(coilX + 38, cy - 28); ctx.lineTo(coilX + 38, topY + 26); ctx.lineTo(meterX, topY + 26); ctx.lineTo(meterX, topY);
+        ctx.stroke();
+
+        // Bobin arka halkaları
+        ctx.strokeStyle = '#d9480f'; ctx.lineWidth = 4;
+        for (let i = 0; i < N; i++) {
+          const lx = coilX - 36 + (i / Math.max(N - 1, 1)) * 72;
+          ctx.beginPath(); ctx.ellipse(lx, cy, 8, 30, 0, Math.PI * 0.5, Math.PI * 1.5); ctx.stroke();
+        }
+
+        // Çubuk Mıknatıs (sürüklenebilir)
+        const mw = 96, mh = 32;
+        const leftCol = flipped ? '#3b5bdb' : '#e03131';
+        const rightCol = flipped ? '#e03131' : '#3b5bdb';
+        ctx.fillStyle = leftCol; ctx.fillRect(magX - mw / 2, cy - mh / 2, mw / 2, mh);
+        ctx.fillStyle = rightCol; ctx.fillRect(magX, cy - mh / 2, mw / 2, mh);
+        ctx.strokeStyle = c.text; ctx.lineWidth = 1.5; ctx.strokeRect(magX - mw / 2, cy - mh / 2, mw, mh);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(flipped ? 'S' : 'N', magX - mw / 4, cy);
+        ctx.fillText(flipped ? 'N' : 'S', magX + mw / 4, cy);
+
+        // Bobin ön halkaları (mıknatıs içinden geçiyormuş hissi!)
+        ctx.strokeStyle = '#f76707'; ctx.lineWidth = 4;
+        for (let i = 0; i < N; i++) {
+          const lx = coilX - 36 + (i / Math.max(N - 1, 1)) * 72;
+          ctx.beginPath(); ctx.ellipse(lx, cy, 8, 30, 0, -Math.PI * 0.5, Math.PI * 0.5); ctx.stroke();
+        }
+
+        // Ampul (parlaklık |emf| ile orantılı)
+        const glow = Math.min(1, Math.abs(emf) / 8);
+        if (glow > 0.03) {
+          const g = ctx.createRadialGradient(bulbX, topY, 4, bulbX, topY, 16 + glow * 36);
+          g.addColorStop(0, `rgba(255, 212, 59, ${0.45 + glow * 0.55})`);
+          g.addColorStop(1, 'rgba(255, 212, 59, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(bulbX, topY, 16 + glow * 36, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = glow > 0.04 ? `rgba(255, 224, 102, ${0.3 + glow * 0.7})` : c.surface;
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(bulbX, topY, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Galvanometre (ibre + veya − yöne sapar!)
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.primary; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(meterX, topY, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        const needleAng = -Math.PI / 2 + Math.max(-1.1, Math.min(1.1, emf * 0.14));
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(meterX, topY); ctx.lineTo(meterX + Math.cos(needleAng) * 18, topY + Math.sin(needleAng) * 18); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = 'bold 10px system-ui';
+        ctx.fillText('−  0  +', meterX, topY + 14);
+
+        const phi = fluxAt(mx);
+        out('phi').textContent = fmt(phi, 1);
+        out('emf').textContent = fmt(emf, 2);
+        out('state').textContent =
+          Math.abs(emf) < 0.15
+            ? '⚪ Akı değişmiyor (ΔΦ/Δt = 0) → Akım = 0'
+            : emf > 0 ? '⚡ Pozitif yönde indüksiyon akımı!' : '⚡ Ters (−) yönde indüksiyon akımı! (Lenz)';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (auto && !dragging) {
+          autoT += dt * 3.2;
+          mx = 0.44 + Math.sin(autoT) * 0.24;
+        }
+        const dPhi = fluxAt(mx) - fluxAt(prevMx);
+        const rawEmf = dt > 0.001 ? (-NIn() * dPhi) / (dt * 28) : 0;
+        // Yumuşak sönümleme ile ibre akıcı oynasın
+        emf = emf * 0.72 + rawEmf * 0.28;
+        if (Math.abs(emf) < 0.02) emf = 0;
+        prevMx = mx;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      canvas.addEventListener('pointerdown', (e) => {
+        const b = canvas.getBoundingClientRect();
+        const lx = e.clientX - b.left, ly = e.clientY - b.top;
+        if (Math.abs(lx - mx * b.width) < 60 && Math.abs(ly - b.height * 0.62) < 35) {
+          dragging = true; auto = false; autoBtn.textContent = '🔄 Otomatik salla (Jeneratör!)';
+          canvas.setPointerCapture(e.pointerId);
+        }
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const b = canvas.getBoundingClientRect();
+        if (dragging) {
+          mx = Math.max(0.12, Math.min(0.86, (e.clientX - b.left) / b.width));
+        } else {
+          const near = Math.abs(e.clientX - b.left - mx * b.width) < 60 && Math.abs(e.clientY - b.top - b.height * 0.62) < 35;
+          canvas.style.cursor = near ? 'grab' : 'default';
+        }
+      });
+      const end = () => { dragging = false; };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+
+      autoBtn.addEventListener('click', () => {
+        auto = !auto;
+        autoBtn.textContent = auto ? '⏸ Sallamayı durdur' : '🔄 Otomatik salla (Jeneratör!)';
+      });
+      this.querySelector('[data-act="flip"]')!.addEventListener('click', () => { flipped = !flipped; });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-faraday')) customElements.define('af-faraday', AfFaraday);
+</script>
+
+<style>
+  af-faraday { display: block; }
+  .sim-hint { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 0.7em; }
+</style>

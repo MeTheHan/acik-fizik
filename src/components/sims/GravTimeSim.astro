@@ -1,0 +1,108 @@
+---
+// Kütle Çekimsel Zaman Genişlemesi: t_yakın = t_∞ √(1 − R_s / r)
+---
+
+<af-gravtime class="widget">
+  <div class="widget-header">⏱️ Simülasyon: Kara Delik Yakınında Zaman Genişlemesi</div>
+  <div class="widget-body">
+    <canvas aria-label="Uzak uzaydaki saat ile kara delik yakınındaki yavaşlayan saatin karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kara deliğe uzaklık r / R_s <output data-for="r" data-unit=" R_s"></output></label>
+        <input type="range" name="r" min="1.05" max="10.0" step="0.05" value="2.0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-r="10.0">🌌 Uzak Uzay (10 R_s)</button>
+      <button type="button" class="btn-sm" data-r="1.33">🪐 Yakın Yörünge (1,33 R_s)</button>
+      <button type="button" class="btn-sm" data-r="1.05">🕳️ Olay Ufku Sınırı (1,05 R_s)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Zaman oranı √(1 − R_s/r) = <b data-r="rat">0,71</b></span>
+      <span class="readout">Uzakta 60 dk = Yakında <b data-r="min">42,4</b> dk</span>
+    </div>
+    <p class="sim-note">Olay ufkuna (<b>r → R_s</b>) yaklaştıkça sağdaki saat dışarıdaki gözlemciye göre dramatik biçimde <b>yavaşlar</b>! Olay ufkunda (r = R_s) dışarıdan bakana göre saat tamamen <b>donar</b>!</p>
+  </div>
+</af-gravtime>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfGravTime extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const rIn = bindRange(this, 'r', () => {}, 2);
+      const slider = this.querySelector<HTMLInputElement>('input[name="r"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-r]').forEach((b) =>
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.r!;
+          slider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.44);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.44); }).observe(canvas);
+      let aFar = 0, aNear = 0;
+      let last = performance.now();
+
+      const drawClock = (ctx: CanvasRenderingContext2D, x: number, y: number, rad: number, ang: number, col: string, lbl: string, c: ReturnType<typeof themeColors>) => {
+        ctx.fillStyle = c.surface; ctx.strokeStyle = col; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = col; ctx.lineWidth = 3; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + Math.sin(ang) * rad * 0.72, y - Math.cos(ang) * rad * 0.72);
+        ctx.stroke();
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(lbl, x, y + rad + 20);
+      };
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+
+        const r = rIn();
+        const factor = Math.sqrt(Math.max(0, 1 - 1 / r));
+        aFar += dt * 2.2;
+        aNear += dt * 2.2 * factor;
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        const rad = Math.min(54, H * 0.30);
+        const cy = H * 0.46;
+        drawClock(ctx, W * 0.28, cy, rad, aFar, c.primary, '🌌 Uzak Uzay Saati (1,00×)', c);
+        drawClock(ctx, W * 0.72, cy, rad, aNear, c.danger, `🕳️ Kara Delik Yakını (${fmt(factor, 2)}×)`, c);
+
+        out('rat').textContent = fmt(factor, 2);
+        out('min').textContent = fmt(60 * factor, 1);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-gravtime')) customElements.define('af-gravtime', AfGravTime);
+</script>
+
+<style>
+  af-gravtime { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

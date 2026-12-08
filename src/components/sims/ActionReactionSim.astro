@@ -1,0 +1,126 @@
+---
+// Newton'un 3. yasası: buz üzerinde birbirini iten iki patenci
+---
+
+<af-action class="widget">
+  <div class="widget-header">⛸️ Simülasyon: Etki–Tepki (İki Patenci)</div>
+  <div class="widget-body">
+    <canvas aria-label="Birbirini iten iki patenci ve kuvvet okları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sol patenci (A) kütlesi <output data-for="m1" data-unit="kg"></output></label>
+        <input type="range" name="m1" min="20" max="120" step="1" value="40" />
+      </div>
+      <div class="control">
+        <label>Sağ patenci (B) kütlesi <output data-for="m2" data-unit="kg"></output></label>
+        <input type="range" name="m2" min="20" max="120" step="1" value="80" />
+      </div>
+      <div class="control">
+        <label>İtme kuvveti F <output data-for="F" data-unit="N"></output></label>
+        <input type="range" name="F" min="50" max="400" step="10" value="200" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="push">🤜🤛 İtiş!</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Başa al</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">B'nin A'ya kuvveti = <b data-r="FA">0</b> N</span>
+      <span class="readout">A'nın B'ye kuvveti = <b data-r="FB">0</b> N</span>
+      <span class="readout">a<sub>A</sub> = <b data-r="aA">0</b>, a<sub>B</sub> = <b data-r="aB">0</b> m/s²</span>
+      <span class="readout">v<sub>A</sub> = <b data-r="vA">0</b>, v<sub>B</sub> = <b data-r="vB">0</b> m/s</span>
+    </div>
+    <p class="sim-note">İtiş 0,5 saniye sürer. Kuvvetler <b>her an eşit büyüklükte ve zıt yönlüdür</b>; ama kütleler farklıysa ivmeler farklıdır!</p>
+  </div>
+</af-action>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const PUSH_T = 0.5;
+
+  class AfAction extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0, xA = -0.45, xB = 0.45, vA = 0, vB = 0, running = false, last = 0;
+      const reset = () => { t = 0; xA = -0.45; xB = 0.45; vA = 0; vB = 0; running = false; draw(); };
+      const m1 = bindRange(this, 'm1', reset, 0);
+      const m2 = bindRange(this, 'm2', reset, 0);
+      const F = bindRange(this, 'F', reset, 0);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.42);
+
+      const skater = (ctx: CanvasRenderingContext2D, x: number, base: number, mass: number, col: string, label: string, face: 1 | -1) => {
+        const s = 0.7 + mass / 160;
+        const h = 70 * s, headR = 10 * s;
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 5 * s; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(x - 8 * s, base); ctx.lineTo(x, base - h * 0.45); ctx.lineTo(x + 8 * s, base);
+        ctx.moveTo(x, base - h * 0.45); ctx.lineTo(x, base - h);
+        ctx.moveTo(x, base - h * 0.85); ctx.lineTo(x + face * 22 * s, base - h * 0.75);
+        ctx.stroke(); ctx.lineCap = 'butt';
+        ctx.beginPath(); ctx.arc(x, base - h - headR, headR, 0, Math.PI * 2); ctx.fill();
+        ctx.fillRect(x - 14 * s, base + 2, 28 * s, 3);
+        ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`${label} (${mass} kg)`, x, base + 20);
+        return base - h * 0.75;
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        const iceY = H * 0.72;
+        ctx.fillStyle = c.surface; ctx.fillRect(0, iceY, W, H - iceY);
+        ctx.strokeStyle = c.border; ctx.beginPath(); ctx.moveTo(0, iceY); ctx.lineTo(W, iceY); ctx.stroke();
+        const S = W / 14; // px/m
+        const X = (x: number) => W / 2 + x * S;
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        for (let m = -6; m <= 6; m += 2) ctx.fillText(m + ' m', X(m), iceY + 34);
+        const hy = skater(ctx, X(xA), iceY, m1(), c.primary, 'A', 1);
+        skater(ctx, X(xB), iceY, m2(), c.danger, 'B', -1);
+        const pushing = running && t < PUSH_T;
+        if (pushing) {
+          const k = 0.25;
+          arrow(ctx, X(xA), hy - 30, X(xA) - F() * k, hy - 30, c.primary, 'F(B→A)');
+          arrow(ctx, X(xB), hy - 30, X(xB) + F() * k, hy - 30, c.danger, 'F(A→B)');
+        }
+        if (Math.abs(vA) > 0.01) arrow(ctx, X(xA), iceY - 8, X(xA) + vA * 40, iceY - 8, c.success, 'v', 2);
+        if (Math.abs(vB) > 0.01) arrow(ctx, X(xB), iceY - 8, X(xB) + vB * 40, iceY - 8, c.success, 'v', 2);
+        r('FA').textContent = pushing ? fmt(F(), 0) : '0';
+        r('FB').textContent = pushing ? fmt(F(), 0) : '0';
+        r('aA').textContent = pushing ? fmt(F() / m1(), 2) : '0';
+        r('aB').textContent = pushing ? fmt(F() / m2(), 2) : '0';
+        r('vA').textContent = fmt(Math.abs(vA), 2);
+        r('vB').textContent = fmt(Math.abs(vB), 2);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (t < PUSH_T) {
+          const h = Math.min(dt, PUSH_T - t);
+          vA -= (F() / m1()) * h; vB += (F() / m2()) * h;
+        }
+        t += dt;
+        xA += vA * dt; xB += vB * dt;
+        draw();
+        if (xA < -7.5 && xB > 7.5) { running = false; return; }
+        requestAnimationFrame(loop);
+      };
+      this.querySelector('[data-act="push"]')!.addEventListener('click', () => {
+        reset(); running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.42); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-action')) customElements.define('af-action', AfAction);
+</script>
+
+<style>
+  af-action { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

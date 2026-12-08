@@ -1,0 +1,129 @@
+---
+// Sağ alt köşede açılıp kapanabilen, sayfa geçişlerinde kalan süreyi koruyan Mini Pomodoro Sayacı
+---
+
+<aside class="pomo-wrap no-print" aria-label="Pomodoro çalışma sayacı">
+  <button type="button" class="pomo-pill" id="pomo-toggle" title="Odaklanma sayacı (Pomodoro)">
+    ⏱️ <span id="pomo-mini">25:00</span>
+  </button>
+  <div class="pomo-panel card" id="pomo-panel" hidden>
+    <div class="pomo-head">
+      <strong>⏱️ Odaklanma Sayacı</strong>
+      <button type="button" class="pomo-x" id="pomo-close" aria-label="Kapat">✕</button>
+    </div>
+    <div class="pomo-time" id="pomo-big">25:00</div>
+    <div class="pomo-modes">
+      <button type="button" class="pm-btn active" data-min="25">Odak (25 dk)</button>
+      <button type="button" class="pm-btn" data-min="5">Mola (5 dk)</button>
+    </div>
+    <div class="pomo-btns">
+      <button type="button" class="btn" id="pomo-start">▶ Başlat</button>
+      <button type="button" class="btn btn-ghost" id="pomo-reset">↺</button>
+    </div>
+  </div>
+</aside>
+
+<script>
+  const KEY = 'af-pomo';
+  type State = { endAt: number | null; rem: number; modeMin: number };
+  const load = (): State => {
+    try {
+      return JSON.parse(localStorage.getItem(KEY) || '') || { endAt: null, rem: 1500, modeMin: 25 };
+    } catch {
+      return { endAt: null, rem: 1500, modeMin: 25 };
+    }
+  };
+  let st = load();
+  const save = () => localStorage.setItem(KEY, JSON.stringify(st));
+
+  const mini = document.getElementById('pomo-mini')!;
+  const big = document.getElementById('pomo-big')!;
+  const panel = document.getElementById('pomo-panel')!;
+  const startBtn = document.getElementById('pomo-start')!;
+
+  const fmt = (sec: number) => {
+    const s = Math.max(0, Math.ceil(sec));
+    return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  };
+
+  const currentRem = () => (st.endAt ? Math.max(0, (st.endAt - Date.now()) / 1000) : st.rem);
+
+  const paint = () => {
+    const r = currentRem();
+    if (st.endAt && r <= 0) {
+      st.endAt = null;
+      st.rem = 0;
+      save();
+      startBtn.textContent = '▶ Başlat';
+      mini.textContent = 'Bitti!';
+      big.textContent = '🎉 Süre doldu!';
+      return;
+    }
+    const txt = fmt(r);
+    mini.textContent = txt;
+    big.textContent = txt;
+    startBtn.textContent = st.endAt ? '⏸ Duraklat' : '▶ Başlat';
+  };
+
+  document.getElementById('pomo-toggle')!.addEventListener('click', () => {
+    panel.hidden = !panel.hidden;
+  });
+  document.getElementById('pomo-close')!.addEventListener('click', () => {
+    panel.hidden = true;
+  });
+  startBtn.addEventListener('click', () => {
+    if (st.endAt) {
+      st.rem = currentRem();
+      st.endAt = null;
+    } else {
+      const r = st.rem > 0 ? st.rem : st.modeMin * 60;
+      st.endAt = Date.now() + r * 1000;
+    }
+    save();
+    paint();
+  });
+  document.getElementById('pomo-reset')!.addEventListener('click', () => {
+    st.endAt = null;
+    st.rem = st.modeMin * 60;
+    save();
+    paint();
+  });
+  document.querySelectorAll<HTMLButtonElement>('.pm-btn').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('.pm-btn').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      st.modeMin = Number(b.dataset.min);
+      st.endAt = null;
+      st.rem = st.modeMin * 60;
+      save();
+      paint();
+    }),
+  );
+
+  setInterval(paint, 500);
+  paint();
+</script>
+
+<style>
+  .pomo-wrap { position: fixed; left: 16px; bottom: 16px; z-index: 60; }
+  .pomo-pill {
+    display: flex; align-items: center; gap: 0.35rem;
+    padding: 0.5rem 0.85rem; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    box-shadow: var(--shadow); font-family: ui-monospace, monospace; font-weight: 800; font-size: 0.9rem; cursor: pointer;
+  }
+  .pomo-pill:hover { border-color: var(--primary); }
+  .pomo-panel { position: absolute; left: 0; bottom: 48px; width: 230px; padding: 1rem; }
+  .pomo-head { display: flex; justify-content: space-between; align-items: center; font-size: 0.88rem; }
+  .pomo-x { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1rem; }
+  .pomo-time { font-family: ui-monospace, monospace; font-size: 2rem; font-weight: 900; text-align: center; margin: 0.5rem 0; color: var(--primary); }
+  .pomo-modes { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem; margin-bottom: 0.7rem; }
+  .pm-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text-muted);
+    padding: 0.35em; border-radius: 8px; font: inherit; font-size: 0.78rem; font-weight: 600; cursor: pointer;
+  }
+  .pm-btn.active { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+  .pomo-btns { display: flex; gap: 0.4rem; }
+  .pomo-btns .btn:first-child { flex: 1; justify-content: center; }
+  @media print { .no-print { display: none !important; } }
+</style>

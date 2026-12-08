@@ -1,0 +1,94 @@
+---
+// Isıl Denge ve Kalorimetre: Q_alınan = Q_verilen → T_denge
+---
+
+<af-calorim class="widget">
+  <div class="widget-header">🌡️ Simülasyon: Isıl Denge ve Kalorimetre (T_denge)</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıcak ve soğuk suyun karıştırılmasıyla ısıl denge sıcaklığına ulaşması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sıcak su (80 °C) kütlesi m₁ <output data-for="m1" data-unit=" g"></output></label>
+        <input type="range" name="m1" min="50" max="300" step="50" value="100" />
+      </div>
+      <div class="control">
+        <label>Soğuk su (20 °C) kütlesi m₂ <output data-for="m2" data-unit=" g"></output></label>
+        <input type="range" name="m2" min="50" max="300" step="50" value="200" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Denge sıcaklığı T_denge = <b data-r="td">40,0</b> °C</span>
+      <span class="readout">Aktarılan ısı Q = <b data-r="q">4000</b> cal</span>
+      <span class="readout">Isı akışı yönü: <b>Sıcak → Soğuk</b></span>
+    </div>
+    <p class="sim-note">Isı her zaman <b>sıcak maddeden soğuk maddeye</b> akar! Denge sıcaklığı her zaman 20 °C ile 80 °C arasında olur ve <b>ısı sığası (mc) büyük olana</b> daha yakın çıkar!</p>
+  </div>
+</af-calorim>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfCalorim extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const m1In = bindRange(this, 'm1', () => draw(), 0);
+      const m2In = bindRange(this, 'm2', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.46);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const m1 = m1In(), m2 = m2In();
+        const T1 = 80, T2 = 20;
+        const Td = (m1 * T1 + m2 * T2) / (m1 + m2);
+        const Q = m1 * 1 * (T1 - Td); // cal (c_su = 1 cal/g°C)
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // 3 termometre çubuğu: Sıcak (80°C), Denge (Td), Soğuk (20°C)
+        const items = [
+          { lbl: `Sıcak (${m1} g)`, T: T1, col: '#e03131', x: W * 0.22 },
+          { lbl: `Denge (${m1 + m2} g)`, T: Td, col: '#f76707', x: W * 0.50 },
+          { lbl: `Soğuk (${m2} g)`, T: T2, col: '#1971c2', x: W * 0.78 },
+        ];
+        const topY = 28, botY = H - 36, barH = botY - topY;
+        for (const it of items) {
+          ctx.fillStyle = c.border; ctx.globalAlpha = 0.3;
+          ctx.fillRect(it.x - 16, topY, 32, barH);
+          ctx.globalAlpha = 1;
+
+          const fh = (it.T / 100) * barH;
+          ctx.fillStyle = it.col;
+          ctx.fillRect(it.x - 16, botY - fh, 32, fh);
+
+          ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`${fmt(it.T, 1)} °C`, it.x, botY - fh - 7);
+          ctx.fillStyle = c.muted; ctx.font = '11px system-ui';
+          ctx.fillText(it.lbl, it.x, botY + 18);
+        }
+
+        // Denge yatay çizgisi
+        const yD = botY - (Td / 100) * barH;
+        ctx.strokeStyle = '#f76707'; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(W * 0.12, yD); ctx.lineTo(W * 0.88, yD); ctx.stroke();
+        ctx.setLineDash([]);
+
+        out('td').textContent = fmt(Td, 1);
+        out('q').textContent = fmt(Q, 0);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-calorim')) customElements.define('af-calorim', AfCalorim);
+</script>
+
+<style>
+  af-calorim { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,152 @@
+---
+// Newton'un 2. yasası: yatay zeminde itilen kutu (sürtünmeli)
+---
+
+<af-force class="widget">
+  <div class="widget-header">📦 Simülasyon: Kuvvet, Kütle ve İvme</div>
+  <div class="widget-body">
+    <canvas aria-label="Kuvvet uygulanan kutu ve serbest cisim diyagramı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Uygulanan kuvvet F <output data-for="F" data-unit="N"></output></label>
+        <input type="range" name="F" min="-100" max="100" step="1" value="40" />
+      </div>
+      <div class="control">
+        <label>Kütle m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="1" max="30" step="0.5" value="10" />
+      </div>
+      <div class="control">
+        <label>Kinetik sürtünme katsayısı μₖ <output data-for="mu"></output></label>
+        <input type="range" name="mu" min="0" max="0.8" step="0.01" value="0.2" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">▶ Başlat</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Sıfırla</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sürtünme f = <b data-r="f">0</b> N (<span data-r="ft">statik</span>)</span>
+      <span class="readout">Net kuvvet = <b data-r="net">0</b> N</span>
+      <span class="readout">İvme a = <b data-r="a">0</b> m/s²</span>
+      <span class="readout">Hız v = <b data-r="v">0</b> m/s</span>
+    </div>
+    <p class="sim-note">Statik sürtünme katsayısı μₛ = μₖ + 0,1 alınmıştır. g = 9,8 m/s².</p>
+  </div>
+</af-force>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8;
+
+  class AfForce extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let x = 0, v = 0, running = false, last = 0;
+      const F = bindRange(this, 'F', () => draw(), 0);
+      const m = bindRange(this, 'm', () => draw(), 1);
+      const mu = bindRange(this, 'mu', () => draw(), 2);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+
+      /** Anlık sürtünme ve ivmeyi hesaplar. */
+      const dyn = () => {
+        const N = m() * G;
+        const muS = mu() > 0 ? mu() + 0.1 : 0;
+        if (Math.abs(v) < 1e-4) {
+          if (Math.abs(F()) <= muS * N) return { f: -F(), a: 0, kind: 'statik', N };
+          const f = -Math.sign(F()) * mu() * N;
+          return { f, a: (F() + f) / m(), kind: 'kinetik', N };
+        }
+        const f = -Math.sign(v) * mu() * N;
+        return { f, a: (F() + f) / m(), kind: 'kinetik', N };
+      };
+
+      let cv = fitCanvas(canvas, 0.42);
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const d = dyn();
+        ctx.clearRect(0, 0, W, H);
+        const floorY = H * 0.72;
+        // Kayan zemin deseni (kutu merkezde kalır, zemin hareket eder)
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, floorY, W, H - floorY);
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
+        const pxPerM = 40;
+        const off = ((x * pxPerM) % 40 + 40) % 40;
+        ctx.lineWidth = 1;
+        for (let gx = -off; gx < W + 40; gx += 40) {
+          ctx.beginPath(); ctx.moveTo(gx, floorY + 4); ctx.lineTo(gx - 12, floorY + 16); ctx.stroke();
+        }
+        // Kutu
+        const size = 40 + m() * 1.6;
+        const bx = W / 2 - size / 2, by = floorY - size;
+        ctx.fillStyle = c.accent;
+        ctx.beginPath(); ctx.roundRect(bx, by, size, size, 6); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText(fmt(m(), 1) + ' kg', W / 2, by + size / 2);
+        // Kuvvet okları
+        const k = Math.min(1.2, (W * 0.32) / Math.max(100, d.N));
+        const cx = W / 2, cy = by + size / 2;
+        if (Math.abs(F()) > 0.5) {
+          const sx = F() > 0 ? bx : bx + size;
+          arrow(ctx, sx - F() * k, cy, sx, cy, c.primary, F() > 0 ? '' : '');
+          ctx.fillStyle = c.primary; ctx.font = 'bold 13px system-ui';
+          ctx.fillText('F', sx - F() * k / 2, cy - 12);
+        }
+        if (Math.abs(d.f) > 0.5) {
+          arrow(ctx, cx, floorY - 3, cx + d.f * k, floorY - 3, c.danger);
+          ctx.fillStyle = c.danger; ctx.fillText('f', cx + d.f * k / 2, floorY + 14 + 6);
+        }
+        arrow(ctx, cx, cy, cx, cy + d.N * k * 0.5, c.text, 'mg', 2);
+        arrow(ctx, cx + 8, by, cx + 8, by - d.N * k * 0.5, c.success, 'N', 2);
+        // Okunan değerler
+        r('f').textContent = fmt(Math.abs(d.f), 1);
+        r('ft').textContent = d.kind;
+        r('net').textContent = fmt(F() + d.f, 1);
+        r('a').textContent = fmt(d.a, 2);
+        r('v').textContent = fmt(v, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const steps = 10;
+        for (let i = 0; i < steps; i++) {
+          const h = dt / steps;
+          const before = v;
+          const d = dyn();
+          v += d.a * h;
+          // Sürtünme hızı sıfırın ötesine taşıyamaz
+          if (d.kind === 'kinetik' && before !== 0 && Math.sign(v) !== Math.sign(before)) {
+            const N = m() * G, muS = mu() > 0 ? mu() + 0.1 : 0;
+            if (Math.abs(F()) <= muS * N) v = 0;
+          }
+          x += v * h;
+        }
+        draw();
+        requestAnimationFrame(loop);
+      };
+      playBtn.addEventListener('click', () => {
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+        if (running) requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', () => {
+        x = 0; v = 0; running = false; playBtn.textContent = '▶ Başlat'; draw();
+      });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.42); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-force')) customElements.define('af-force', AfForce);
+</script>
+
+<style>
+  af-force { display: block; }
+  .sim-note { font-size: 0.82rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

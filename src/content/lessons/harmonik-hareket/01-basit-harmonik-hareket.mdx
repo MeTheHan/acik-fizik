@@ -1,0 +1,100 @@
+---
+title: Basit Harmonik Hareket ve Faz Çemberi
+description: İleri geri salınan bir yay ile çemberde dönen bir nokta arasında ne ilişki var? Konum, hız, ivme ve geri çağırıcı kuvvet.
+unit: harmonik-hareket
+order: 1
+duration: 16
+level: Orta
+objectives:
+  - Basit harmonik hareketi geri çağırıcı kuvvet ($F = -kx$) ile tanımlamak
+  - Konum, hız ve ivmenin uç noktalarda ve denge konumunda nasıl değiştiğini açıklamak
+  - Maksimum hız ($v_{\text{maks}} = \omega A$) ve maksimum ivmeyi ($a_{\text{maks}} = \omega^2 A$) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ShmCircleSim from '../../../components/sims/ShmCircleSim.astro';
+
+## Doğanın en sevdiği hareket: Salınım
+
+Gitarın teline vurduğunda, bir salıncakta sallandığında ya da moleküller kristal içinde titreştiğinde hepsi aynı temel kurala uyar: cisim denge konumundan ne kadar uzaklaşırsa, onu dengeye geri çeken **geri çağırıcı kuvvet** o kadar büyür!
+
+$$
+F = -k x \qquad \Rightarrow \qquad a = -\omega^2 x
+$$
+
+Buradaki eksi ($-$) işareti, kuvvetin ve ivmenin her zaman **denge konumuna doğru** (uzanımın tersi yönde) olduğunu söyler.
+
+## Konum, Hız ve İvmenin Ekstrem Değerleri
+
+Genliği $A$ ve açısal frekansı $\omega = 2\pi / T = 2\pi f$ olan bir basit harmonik harekette:
+
+<Callout type="formul" title="Basit Harmonik Hareket (BHH)">
+- **Denge konumunda ($x = 0$):** Hız **maksimum** ($v_{\text{maks}} = \omega A$), ivme ve kuvvet **sıfır**!
+- **Uç noktalarda ($x = \pm A$):** Hız **sıfır**, ivme **maksimum** ($a_{\text{maks}} = \omega^2 A$)!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Sabit ivmeli hareket formülleri BHH'de KULLANILMAZ!">
+Basit harmonik harekette ivme ($a = -\omega^2 x$) sürekli değişir! Bu yüzden $x = v_0 t + \frac{1}{2}at^2$ gibi sabit ivme denklemleri BHH'de **geçersizdir**.
+</Callout>
+
+## Simülasyonla keşfet: Çemberin gölgesi!
+
+Solda sabit süratle dönen mavi bir nokta, ortada onun yatay gölgesi olan kırmızı nokta ve sağda zamanla çizilen sinüs dalgası var. Şunları sırayla dene:
+
+1. Kırmızı nokta en tepeye ve en alta ulaştığında yeşil hız okunun (**$v$**) kaybolduğuna ($v = 0$), tam ortadan geçerken ise en uzun hâline ulaştığına bak!
+2. **Açısal frekans $\omega$** değerini $2$ katına çıkar: $v_{\text{maks}}$ kaç katına, $a_{\text{maks}}$ kaç katına çıktı? 🤔
+
+<ShmCircleSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$\omega$ iki katına çıktığında $v_{\text{maks}} = \omega A$ iki katına, $a_{\text{maks}} = \omega^2 A$ ise tam **dört katına** çıkar! Düzgün dairesel hareketin bir eksendeki izdüşümü birebir basit harmonik harekettir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Diferansiyel denklem">
+Newton'un 2. yasası $m\dfrac{d^2 x}{dt^2} = -kx \implies \ddot{x} + \omega^2 x = 0$ (burada $\omega = \sqrt{k/m}$). Genel çözüm $x(t) = A\cos(\omega t + \varphi)$'dir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Titreşen kütle">
+Genliği $A = 0{,}5\ \text{m}$ ve periyodu $T = 2\ \text{s}$ olan basit harmonik harekette ($\pi = 3$ alınız): (a) açısal frekansı ($\omega$), (b) maksimum hızı ($v_{\text{maks}}$), (c) maksimum ivmeyi ($a_{\text{maks}}$) bulunuz.
+
+<Fragment slot="cozum">
+**(a)** $\omega = \dfrac{2\pi}{T} = \dfrac{2 \cdot 3}{2} = 3\ \text{rad/s}$.
+
+**(b)** $v_{\text{maks}} = \omega A = 3 \cdot 0{,}5 = 1{,}5\ \text{m/s}$.
+
+**(c)** $a_{\text{maks}} = \omega^2 A = 3^2 \cdot 0{,}5 = 4{,}5\ \text{m/s}^2$.
+
+**Kontrol:** $a_{\text{maks}} = \omega \cdot v_{\text{maks}} = 3 \cdot 1{,}5 = 4{,}5\ \text{m/s}^2$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Basit harmonik hareket yapan bir cisim **denge konumundan ($x = 0$)** geçerken hızı ve ivmesi nasıldır?"
+  options={["Hız sıfır, ivme maksimum", "Hız maksimum, ivme sıfır", "İkisi de maksimum", "İkisi de sıfır"]}
+  answer={1}
+  explanation="Denge konumunda ($x = 0$) geri çağırıcı kuvvet $F = -kx = 0$ olduğundan **ivme sıfır**, tüm enerji kinetik olduğu için **hız maksimumdur**."
+/>
+
+<NumericQuestion
+  question="Genliği $A = 0{,}4\ \text{m}$ ve açısal frekansı $\omega = 5\ \text{rad/s}$ olan bir salınıcının maksimum hızı kaç m/s'dir?"
+  answer={2}
+  unit="m/s"
+  hint="$v_{\text{maks}} = \omega \cdot A$"
+  explanation="$v_{\text{maks}} = 5 \cdot 0{,}4 = 2\ \text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Aynı salınıcının ($A = 0{,}4\ \text{m}$, $\omega = 5\ \text{rad/s}$) uç noktalardaki maksimum ivmesi kaç $\text{m/s}^2$'dir?"
+  answer={10}
+  unit="m/s²"
+  hint="$a_{\text{maks}} = \omega^2 A$"
+  explanation="$a_{\text{maks}} = 5^2 \cdot 0{,}4 = 25 \cdot 0{,}4 = 10\ \text{m/s}^2$."
+/>
+
+## Özet
+
+- Geri çağırıcı kuvvet: $F = -kx$, ivme: $a = -\omega^2 x$.
+- Denge ($x = 0$): $v_{\text{maks}} = \omega A$, $a = 0$. Uç ($x = \pm A$): $v = 0$, $a_{\text{maks}} = \omega^2 A$.

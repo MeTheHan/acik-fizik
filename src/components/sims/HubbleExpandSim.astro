@@ -1,0 +1,138 @@
+---
+// Hubble Yasası ve Genişleyen Evren (v = H₀ d ve Kozmolojik Kırmızıya Kayma)
+---
+
+<af-hubble class="widget">
+  <div class="widget-header">🌌 Simülasyon: Genişleyen Evren ve Hubble Yasası (v = H₀ d)</div>
+  <div class="widget-body">
+    <canvas aria-label="Genişleyen uzay dokusu, galaksilerin uzaklaşma hızları ve kırmızıya kayma"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Uzay ölçek faktörü a(t) <output data-for="scale" data-unit="×"></output></label>
+        <input type="range" name="scale" min="0.7" max="1.8" step="0.05" value="1.0" />
+      </div>
+      <div class="control">
+        <label>Hedef galaksi uzaklığı d <output data-for="d" data-unit=" Mpc"></output></label>
+        <input type="range" name="d" min="10" max="200" step="10" value="60" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Uzaklaşma hızı v = H₀d = <b data-r="v">4200</b> km/s</span>
+      <span class="readout">Işık hızı oranı v/c ≈ <b data-r="z">0,014</b></span>
+      <span class="readout">Hubble süresi 1/H₀ ≈ <b data-r="age">14,0</b> milyar yıl</span>
+    </div>
+    <p class="sim-note"><b>Uzay ölçek faktörünü</b> artırdıkça tüm galaksiler arasındaki mesafe birlikte büyür — sanki kabaran bir üzümlü kek gibi! Ne kadar uzaktaki bir galaksiye bakarsan, bizden o kadar hızlı uzaklaşır ve ışığı <b>kırmızıya kayar</b>.</p>
+  </div>
+</af-hubble>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  const galaxies = [
+    { x: -0.22, y: -0.18 }, { x: 0.25, y: -0.22 }, { x: -0.30, y: 0.20 },
+    { x: 0.32, y: 0.24 }, { x: 0.05, y: -0.34 }, { x: -0.08, y: 0.32 },
+    { x: -0.45, y: -0.05 }, { x: 0.48, y: 0.02 },
+  ];
+
+  class AfHubble extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const scIn = bindRange(this, 'scale', () => draw(), 2);
+      const dIn = bindRange(this, 'd', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.5);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const sc = scIn();
+        const d = dIn();
+        const H0 = 70; // km / (s * Mpc)
+        const v = H0 * d;
+        const z = v / 300000;
+
+        // Uzay arka planı
+        const mapH = H - 46;
+        ctx.fillStyle = '#0b1020';
+        ctx.fillRect(8, 8, W - 16, mapH);
+
+        const cx = W / 2, cy = 8 + mapH / 2;
+
+        // Genişleyen uzay ızgarası
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.16)';
+        ctx.lineWidth = 1;
+        const step = 30 * sc;
+        for (let x = cx % step; x < W - 8; x += step) {
+          ctx.beginPath(); ctx.moveTo(x, 8); ctx.lineTo(x, 8 + mapH); ctx.stroke();
+        }
+        for (let y = 8 + ((cy - 8) % step); y < 8 + mapH; y += step) {
+          ctx.beginPath(); ctx.moveTo(8, y); ctx.lineTo(W - 8, y); ctx.stroke();
+        }
+
+        // Samanyolu (merkez)
+        ctx.fillStyle = '#38bdf8';
+        ctx.beginPath(); ctx.arc(cx, cy, 7, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e2e8f0'; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Samanyolu', cx, cy + 18);
+
+        // Diğer galaksiler + uzaklaşma hız okları (v ∝ r)
+        for (const g of galaxies) {
+          const gx = cx + g.x * (W * 0.65) * sc;
+          const gy = cy + g.y * (mapH * 0.72) * sc;
+          if (gx < 16 || gx > W - 16 || gy < 16 || gy > mapH) continue;
+          const dx = gx - cx, dy = gy - cy;
+          const dist = Math.hypot(dx, dy) || 1;
+          const vlen = Math.min(44, dist * 0.28);
+
+          ctx.strokeStyle = '#ff6b6b'; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(gx, gy);
+          ctx.lineTo(gx + (dx / dist) * vlen, gy + (dy / dist) * vlen);
+          ctx.stroke();
+
+          ctx.fillStyle = '#fbbf24';
+          ctx.beginPath(); ctx.ellipse(gx, gy, 5.5, 3.2, Math.atan2(dy, dx), 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Alt tayf çubuğu (Kırmızıya Kayma göstergesi)
+        const spY = H - 28, spH = 18, spX = 12, spW = W - 24;
+        const grd = ctx.createLinearGradient(spX, 0, spX + spW, 0);
+        grd.addColorStop(0, '#4c6ef5');
+        grd.addColorStop(0.35, '#22b8cf');
+        grd.addColorStop(0.6, '#94d82d');
+        grd.addColorStop(0.8, '#fcc419');
+        grd.addColorStop(1, '#f03e3e');
+        ctx.fillStyle = grd;
+        ctx.fillRect(spX, spY, spW, spH);
+
+        // Referans ve kırmızıya kaymış soğurma çizgisi
+        const basePos = spX + spW * 0.45;
+        const shiftPos = Math.min(spX + spW - 6, basePos + z * spW * 7.5);
+        ctx.strokeStyle = 'rgba(0,0,0,0.45)'; ctx.setLineDash([3, 2]); ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(basePos, spY); ctx.lineTo(basePos, spY + spH); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.strokeStyle = '#000'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(shiftPos, spY); ctx.lineTo(shiftPos, spY + spH); ctx.stroke();
+
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Tayf çizgisi: kesikli (durgun) → siyah (kırmızıya kaymış)', spX, spY - 3);
+
+        out('v').textContent = fmt(v, 0);
+        out('z').textContent = fmt(z, 3);
+        out('age').textContent = '14,0';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-hubble')) customElements.define('af-hubble', AfHubble);
+</script>
+
+<style>
+  af-hubble { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

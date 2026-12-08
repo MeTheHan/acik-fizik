@@ -1,0 +1,192 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { units } from '../data/units';
+import { unitBadges } from '../data/unitQuizzes';
+import { getLessons } from '../utils/lessons';
+import { url } from '../utils/paths';
+
+const lessons = await getLessons();
+const idsOf = (slug: string) => lessons.filter((l) => l.data.unit === slug).map((l) => l.id);
+---
+
+<BaseLayout title="İlerlemem" description="Tamamladığın dersleri, günlük çalışma serini ve kazandığın rozetleri gör.">
+  <div class="container narrow">
+    <h1>İlerlemem</h1>
+    <p class="muted">İlerlemen yalnızca bu cihazdaki tarayıcında saklanır. Hiçbir veri sunucuya gönderilmez.</p>
+
+    <div class="top-cards">
+      <div class="summary card">
+        <div class="ring" id="ring"><span id="pct">0%</span></div>
+        <div>
+          <strong id="count">0 / {lessons.length} ders tamamlandı</strong>
+          <div class="muted" id="msg">Haydi başlayalım! 🚀</div>
+        </div>
+      </div>
+
+      <div class="streak card">
+        <div class="flame" aria-hidden="true">🔥</div>
+        <div>
+          <strong id="streak-num">0 gün seri</strong>
+          <div class="muted">Her gün en az 1 ders tamamla!</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="badges-sec">
+      <h2>🏆 Ünite Rozetleri</h2>
+      <div class="badge-grid">
+        {
+          units.map((u) => {
+            const b = unitBadges[u.slug] ?? { title: u.title, icon: u.icon };
+            return (
+              <div class="ubadge card" data-unit-ids={JSON.stringify(idsOf(u.slug))} style={`--u:${u.color}`}>
+                <span class="ub-icon">{b.icon}</span>
+                <strong>{b.title}</strong>
+                <small>{u.title}</small>
+                <span class="ub-stat">Kilitli 🔒</span>
+              </div>
+            );
+          })
+        }
+      </div>
+    </section>
+
+    {
+      units.map((u) => (
+        <section>
+          <h2>{u.icon} {u.title}</h2>
+          <ul class="plist">
+            {lessons
+              .filter((l) => l.data.unit === u.slug)
+              .map((l) => (
+                <li data-lesson={l.id}>
+                  <span class="dot" />
+                  <a href={url(`/ders/${l.id}/`)}>{l.data.title}</a>
+                </li>
+              ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <div class="backup-row">
+      <button class="btn btn-outline" id="export-btn">💾 Yedeği İndir (JSON)</button>
+      <label class="btn btn-ghost">📂 Yedekten Yükle <input type="file" id="import-inp" accept=".json" hidden /></label>
+      <button class="btn btn-ghost" id="reset">🗑️ İlerlememi sıfırla</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  import { getProgress, getStreak, resetProgress } from '../scripts/progress';
+
+  const paint = () => {
+    const done = getProgress();
+    const items = [...document.querySelectorAll<HTMLElement>('[data-lesson]')];
+    let n = 0;
+    items.forEach((li) => {
+      const d = done.includes(li.dataset.lesson!);
+      li.classList.toggle('done', d);
+      if (d) n++;
+    });
+    const pct = items.length ? Math.round((n / items.length) * 100) : 0;
+    document.getElementById('pct')!.textContent = pct + '%';
+    document.getElementById('count')!.textContent = `${n} / ${items.length} ders tamamlandı`;
+    document.getElementById('ring')!.style.setProperty('--p', String(pct));
+    document.getElementById('msg')!.textContent =
+      pct === 100 ? 'Tebrikler! Tüm dersleri bitirdin 🏆' : pct >= 50 ? 'Yarıyı geçtin, harika gidiyorsun! 💪' : n > 0 ? 'Güzel başlangıç, devam! ✨' : 'Haydi başlayalım! 🚀';
+
+    const streak = getStreak();
+    document.getElementById('streak-num')!.textContent = `${streak} gün seri`;
+
+    document.querySelectorAll<HTMLElement>('.ubadge').forEach((el) => {
+      const ids: string[] = JSON.parse(el.dataset.unitIds || '[]');
+      const unlocked = ids.length > 0 && ids.every((id) => done.includes(id));
+      el.classList.toggle('unlocked', unlocked);
+      el.querySelector('.ub-stat')!.textContent = unlocked ? 'Kazanıldı ✨' : `${ids.filter((id) => done.includes(id)).length}/${ids.length} ders 🔒`;
+    });
+  };
+
+  document.getElementById('export-btn')!.addEventListener('click', () => {
+    const data = {
+      progress: localStorage.getItem('af-progress') || '[]',
+      streak: localStorage.getItem('af-streak') || '{}',
+      exportedAt: new Date().toISOString(),
+    };
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+    a.download = 'acik-fizik-yedek.json';
+    a.click();
+  });
+
+  document.getElementById('import-inp')!.addEventListener('change', async (e) => {
+    const file = (e.target as HTMLInputElement).files?.[0];
+    if (!file) return;
+    try {
+      const data = JSON.parse(await file.text());
+      if (data.progress) localStorage.setItem('af-progress', data.progress);
+      if (data.streak) localStorage.setItem('af-streak', data.streak);
+      paint();
+      alert('✅ İlerlemen ve rozetlerin başarıyla yüklendi!');
+    } catch {
+      alert('❌ Geçersiz yedek dosyası.');
+    }
+  });
+
+  document.getElementById('reset')!.addEventListener('click', () => {
+    if (confirm('Tüm ilerlemen ve rozetlerin silinecek. Emin misin?')) {
+      resetProgress();
+      paint();
+    }
+  });
+  paint();
+</script>
+
+<style>
+  .narrow { max-width: 820px; }
+  h1 { margin-top: 1.2em; }
+  .muted { color: var(--text-muted); font-size: 0.9rem; }
+  .top-cards { display: grid; grid-template-columns: 1.3fr 1fr; gap: 1rem; margin: 1.5rem 0; }
+  .summary, .streak { display: flex; gap: 1.1rem; align-items: center; }
+  .flame { font-size: 2.6rem; }
+  .ring {
+    --p: 0;
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    background: conic-gradient(var(--success) calc(var(--p) * 1%), var(--surface-2) 0);
+    position: relative;
+    flex: none;
+  }
+  .ring::before { content: ''; position: absolute; inset: 9px; border-radius: 50%; background: var(--surface); }
+  .ring span { position: relative; font-weight: 800; }
+  .badge-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 0.8rem; }
+  .ubadge {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 1rem 0.7rem;
+    opacity: 0.55;
+    filter: grayscale(0.8);
+    transition: all 0.25s;
+  }
+  .ubadge.unlocked {
+    opacity: 1;
+    filter: none;
+    border-color: var(--u);
+    background: color-mix(in srgb, var(--u) 10%, var(--surface));
+  }
+  .ub-icon { font-size: 2rem; }
+  .ubadge strong { margin-top: 0.35em; font-size: 0.92rem; }
+  .ubadge small { color: var(--text-muted); font-size: 0.76rem; }
+  .ub-stat { margin-top: 0.5em; font-size: 0.76rem; font-weight: 700; color: var(--primary); }
+  .plist { list-style: none; padding: 0; }
+  .plist li { display: flex; gap: 0.7em; align-items: center; padding: 0.35em 0; }
+  .dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--border); }
+  .plist li.done .dot { background: var(--success); border-color: var(--success); }
+  .backup-row { display: flex; gap: 0.6rem; flex-wrap: wrap; margin-top: 2rem; }
+  @media (max-width: 640px) { .top-cards { grid-template-columns: 1fr; } }
+</style>

@@ -1,0 +1,97 @@
+---
+title: Süperiletkenler, Meissner Etkisi ve Transistörler
+description: Elektrik direnci nasıl tam sıfıra düşer ve mıknatıslar havada nasıl süzülür? Süperiletkenlik, MRI, Maglev ve transistör.
+unit: yari-iletkenler
+order: 3
+duration: 16
+level: İleri
+objectives:
+  - Süperiletkenlikte kritik sıcaklık ($T_c$) ve sıfır direnç ($R = 0$) olgusunu açıklamak
+  - Meissner etkisinin (manyetik alanın dışlanması) manyetik levitasyona nasıl yol açtığını göstermek
+  - Transistörün akım yükseltici ($I_C = \beta I_B$) ve dijital anahtar (0 ve 1) görevini kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SuperconductorSim from '../../../components/sims/SuperconductorSim.astro';
+
+## Sıfır direnç ve havada süzülen trenler!
+
+1911'de Heike Kamerlingh Onnes cıvayı sıvı helyumla $4{,}2\ \text{K}$ ($-269^\circ\text{C}$) sıcaklığa soğuttuğunda inanılmaz bir olay gözlemledi: cıvanın elektrik direnci aniden **tam olarak sıfıra ($R = 0\ \Omega$)** düştü! Süperiletken bir halkaya başlatılan elektrik akımı, hiçbir pil bağlı olmadan **yıllarca** hiç zayıflamadan akabilir!
+
+Üstelik süperiletkenler yalnızca sıfır dirençli değildir: **kritik sıcaklığın ($T_c$)** altına indiklerinde içlerindeki tüm manyetik alan çizgilerini dışarı iterler (**Meissner Etkisi**). Hastanelerdeki dev **MRI (emar)** mıknatısları, CERN parçacık hızlandırıcısı ve saatte $600\ \text{km}$ yapan **Maglev** trenleri süperiletkenlerle çalışır!
+
+<Callout type="formul" title="Süperiletkenlik ve Transistör Akım Kazancı">
+- **Süperiletkenlik koşulu:** $T < T_c \implies R = 0\ \Omega$ ve $B_{\text{iç}} = 0$ (**Meissner Etkisi**).
+- **BJT Transistör (n–p–n / p–n–p):** Küçük bir baz akımı ($I_B$), çok daha büyük bir kollektör akımını ($I_C$) kontrol eder:
+$$
+I_C = \beta \, I_B \qquad (\beta \approx 50\text{–}300:\ \text{akım kazancı})
+$$
+Bilgisayar işlemcilerinde milyarlarca mikroskobik transistör **0 (kapalı)** ve **1 (açık)** anahtarı olarak çalışır!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Süperiletken = sadece 'çok iyi iletken' DEĞİLDİR!">
+Bakır ve altın çok iyi iletkendir ama soğutulsalar bile dirençleri hiçbir zaman tam sıfır olmaz ve manyetik alanı dışarı itmezler. Süperiletkenlik, elektronların **Cooper çiftleri** oluşturarak kristal örgüde saçılmadan aktığı bambaşka bir **kuantum fazıdır**!
+</Callout>
+
+## Simülasyonla keşfet: Sıvı azotla mıknatısı uçur!
+
+Aşağıda yüksek sıcaklıklı bir seramik süperiletken (**YBCO**, $T_c = 92\ \text{K}$) ve sağda direnç–sıcaklık grafiği ($R$–$T$) var. Şunları dene:
+
+1. Başlangıçta $T = 120\ \text{K}$'de manyetik alan çizgilerinin diskin içinden geçtiğini ve mıknatısın yere yapıştığını gör.
+2. **❄️ Sıvı Azotla Soğut (77 K)** düğmesine bas: $T_c = 92\ \text{K}$ geçildiği anda direnç **0,00 Ω**'a düşer, manyetik alan çizgileri dışarı bükülür ve mıknatıs havada süzülmeye başlar!
+3. **🔥 Isıt (130 K)** düğmesine bas: kritik sıcaklık aşılınca süperiletkenlik kaybolur ve mıknatıs geri iner.
+
+<SuperconductorSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$T \le T_c$ anında direnç kademeli olarak değil, **keskin bir faz geçişiyle** doğrudan sıfıra düşer ve Meissner etkisiyle mükemmel diyamanyetizma ($B_{\text{iç}} = 0$) ortaya çıkar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: BCS Teorisi ve Cooper Çiftleri">
+Bardeen, Cooper ve Schrieffer (BCS teorisi, 1957), klasik süperiletkenlerde iki elektronun kristal örgü titreşimleri (**fononlar**) aracılığıyla zayıf bir çekimle **Cooper çifti** oluşturduğunu gösterdi. Bozon gibi davranan bu çiftler tek bir makroskobik kuantum dalga fonksiyonuna yoğunlaşarak dirençsiz akar!
+</Callout>
+
+<Example title="Çözümlü Örnek: YBCO süperiletkeninin kritik sıcaklığı">
+Kritik sıcaklığı $T_c = 92\ \text{K}$ olan YBCO süperiletkeninin kritik sıcaklığı kaç santigrat derecedir ($^\circ\text{C}$)? Sıvı azot ($-196^\circ\text{C}$) ile bu malzeme süperiletken yapılabilir mi?
+
+<Fragment slot="cozum">
+Kelvin–Santigrat dönüşümünden ($T(\text{K}) = T(^\circ\text{C}) + 273$):
+$$
+T_c(^\circ\text{C}) = 92 - 273 = -181^\circ\text{C}
+$$
+Sıvı azot $-196^\circ\text{C}$ ($77\ \text{K}$) sıcaklıktadır ve $-181^\circ\text{C}$'den daha soğuktur; dolayısıyla ucuz sıvı azotla kolayca süperiletken yapılabilir!
+
+**Kontrol:** $-181 + 273 = 92\ \text{K}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Süperiletken bir malzeme kritik sıcaklığın ($T_c$) altına soğutulduğunda manyetik alan çizgilerini içinden tamamen dışarı atmasına ne ad verilir?"
+  options={["Fotoelektrik Etki", "Doppler Olayı", "Meissner Etkisi", "Compton Saçılması"]}
+  answer={2}
+  explanation="Süperiletkenlerin $T < T_c$ durumunda manyetik alanı dışarı iterek kusursuz diyamanyetik davranmasına **Meissner Etkisi** denir."
+/>
+
+<NumericQuestion
+  question="Kritik sıcaklığı $T_c = 73\ \text{K}$ olan bir süperiletkenin santigrat cinsinden kritik sıcaklığı kaç $^\circ\text{C}$'dir? (İşaretine dikkat et!)"
+  answer={-200}
+  unit="°C"
+  hint="$T(^\circ\text{C}) = T(\text{K}) - 273$"
+  explanation="$73 - 273 = -200^\circ\text{C}$."
+/>
+
+<NumericQuestion
+  question="Akım kazancı $\beta = I_C / I_B = 100$ olan bir transistörün bazına $I_B = 0{,}5\ \text{mA}$ akım verildiğinde kollektör akımı $I_C$ kaç mA olur?"
+  answer={50}
+  unit="mA"
+  hint="$I_C = \beta \cdot I_B$"
+  explanation="$I_C = 100 \cdot 0{,}5 = 50\ \text{mA}$."
+/>
+
+## Özet
+
+- Süperiletkenler $T < T_c$ altında **$R = 0$** ve **Meissner etkisi** ($B_{\text{iç}} = 0$) gösterir.
+- Transistörler küçük bir sinyalle büyük akımı kontrol eder ($I_C = \beta I_B$) ve dijital bilgisayarların temelini oluşturur.

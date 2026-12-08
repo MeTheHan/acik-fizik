@@ -1,0 +1,53 @@
+---
+interface Props {
+  type?: 'not' | 'ipucu' | 'dikkat' | 'formul';
+  title?: string;
+}
+const { type = 'not', title } = Astro.props;
+const meta = {
+  not: { icon: '📝', label: 'Not' },
+  ipucu: { icon: '💡', label: 'İpucu' },
+  dikkat: { icon: '⚠️', label: 'Dikkat' },
+  formul: { icon: '📐', label: 'Formül' },
+}[type];
+---
+
+<aside class={`callout callout-${type}`}>
+  <div class="callout-title">{meta.icon} {title ?? meta.label}</div>
+  <div class="callout-body"><slot /></div>
+</aside>
+
+<style>
+  .callout {
+    margin: 1.4em 0;
+    padding: 0.9em 1.1em;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    border-left-width: 5px;
+    background: var(--surface);
+  }
+  .callout-title {
+    font-weight: 700;
+    margin-bottom: 0.3em;
+  }
+  .callout-body :global(p:first-child) {
+    margin-top: 0;
+  }
+  .callout-body :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .callout-not {
+    border-left-color: var(--primary);
+  }
+  .callout-ipucu {
+    border-left-color: var(--success);
+    background: var(--success-soft);
+  }
+  .callout-dikkat {
+    border-left-color: var(--accent);
+  }
+  .callout-formul {
+    border-left-color: var(--primary);
+    background: var(--primary-soft);
+  }
+</style>

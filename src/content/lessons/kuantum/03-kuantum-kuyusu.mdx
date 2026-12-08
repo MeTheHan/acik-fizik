@@ -1,0 +1,106 @@
+---
+title: Dalga Fonksiyonu, Enerji Seviyeleri ve Tünelleme
+description: Elektronlar atomlarda neden yalnızca belirli enerjilere sahip olabilir? 1B kuantum kuyusu, |ψ|² olasılığı ve kuantum tünelleme.
+unit: kuantum
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - Born yorumuna göre $|\psi(x)|^2$'nin olasılık yoğunluğu olduğunu açıklamak
+  - 1 boyutlu sonsuz potansiyel kuyusunda enerji seviyelerini ($E_n = n^2 E_1$) hesaplamak
+  - Kuantum tünelleme olayının günlük teknoloji ve doğadaki (Güneş füzyonu, STM) rolünü kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import QuantumWellSim from '../../../components/sims/QuantumWellSim.astro';
+
+## Gitar teli ile elektronun ortak sırrı ne?
+
+İki ucu sabitlenmiş bir gitar teline vurduğunda tel her rastgele dalga boyunda titreşemez; yalnızca iki uca tam sığan **duran dalgalar** ($L = n\lambda/2$) oluşabilir!
+
+Kuantum mekaniğinde bir elektronu $L$ genişliğinde geçilmez duvarların arasına (**1B sonsuz potansiyel kuyusu**) hapsettiğinde birebir aynı şey olur: elektronun dalga fonksiyonu $\psi(x)$ duvarlarda sıfır olmak zorundadır. Bu sınır koşulu elektronun yalnızca kesikli (**kuantize**) enerji seviyelerine sahip olmasını zorunlu kılar!
+
+<Callout type="formul" title="1B Kuantum Kuyusu (Kutudaki Parçacık)">
+$$
+\psi_n(x) = \sqrt{\frac{2}{L}}\,\sin\!\left(\frac{n\pi x}{L}\right), \qquad E_n = \frac{n^2 h^2}{8 m L^2} = n^2 E_1 \quad (n = 1, 2, 3, \dots)
+$$
+**Born Yorumu:** Parçacığı $x$ konumunda bulma olasılık yoğunluğu $|\psi_n(x)|^2$'dir.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Enerji neden sıfır (n = 0) olamaz?">
+Eğer $n = 0$ olsaydı $\psi_0(x) = 0$ olurdu; yani kutunun içinde elektron **hiç bulunmazdı**! Bu yüzden kutudaki bir parçacığın en düşük enerjisi $E_1 > 0$'dır (**sıfır-nokta enerjisi**). Bu durum Heisenberg belirsizlik ilkesiyle de uyumludur: kutuya sıkışan parçacık asla tamamen duramaz.
+</Callout>
+
+## Simülasyonla keşfet: Kuantum kuyusundaki duran dalgalar
+
+Aşağıda $L$ genişliğindeki bir kuantum kuyusunun içindeki elektronun dalga fonksiyonu $\psi_n(x)$ (mavi) ve olasılık yoğunluğu $|\psi_n(x)|^2$ (turuncu) canlı olarak çiziliyor. Şunları dene:
+
+1. **$n = 1$ (Taban)** durumunda elektronu bulma olasılığının tam ortada en yüksek olduğunu gör.
+2. **$n = 2$** seç: tam ortada kırmızı bir **düğüm noktası** belirdi — elektron tam ortada **asla** bulunmaz ($|\psi_2(L/2)|^2 = 0$), ama iki yanında bulunur!
+3. **Kuyu genişliği $L$**'yi $1{,}0\ \text{nm}$'den $0{,}5\ \text{nm}$'ye (yarıya) düşür: enerji $E_n$ kaç katına fırladı?
+
+<QuantumWellSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$n$ arttıkça enerji $n^2$ ile ($1\times, 4\times, 9\times, 16\times$) büyür ve kutu içinde $n - 1$ adet sıfır-olasılıklı düğüm oluşur. Kuyu genişliği $L$ yarıya indiğinde $E_n \propto 1/L^2$ olduğu için enerji tam **$4$ katına** çıkar!
+</Callout>
+
+## Duvar sonsuz değilse: Kuantum Tünelleme
+
+Gerçek dünyada potansiyel duvarları sonsuz yükseklikte değildir. Klasik bir top, enerjisinden daha yüksek bir tepenin öbür tarafına asla geçemez. Oysa kuantum dalga fonksiyonu $\psi(x)$ duvarın içinde aniden sıfırlanmaz; üstel olarak sönümlenerek diğer tarafa **sızabilir**!
+
+Buna **kuantum tünelleme** denir ve evrenin çalışması için vazgeçilmezdir:
+- **Güneş'teki nükleer füzyon:** Protonlar elektriksel itme duvarını tünelleme sayesinde aşar; tünelleme olmasa Güneş parlamazdı!
+- **Modern teknoloji:** Flash bellekler (SSD'ler) ve tek tek atomları görüntüleyen taramalı tünelleme mikroskopları (STM) doğrudan bu etkiyle çalışır.
+
+<Callout type="not" title="Üniversite öğrencileri için: Zamandan bağımsız Schrödinger denklemi">
+1B zamandan bağımsız Schrödinger denklemi $-\dfrac{\hbar^2}{2m}\dfrac{d^2\psi}{dx^2} + V(x)\psi(x) = E\psi(x)$ biçimindedir. Sonlu $V_0 > E$ bariyerinde çözüm $\psi(x) \propto e^{-\kappa x}$ ($\kappa = \sqrt{2m(V_0 - E)}/\hbar$) olarak sönümlenir ve tünelleme olasılığı $T \approx e^{-2\kappa a}$ verir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Kuantum kuyusunda enerji sıçraması">
+1 boyutlu sonsuz bir potansiyel kuyusunda hapsolmuş bir elektronun taban durum ($n = 1$) enerjisi $E_1 = 2\ \text{eV}$'dir. (a) $n = 3$ seviyesinin enerjisi $E_3$ kaç eV'dir? (b) Elektron $n = 3$'ten $n = 1$'e inerken saldığı fotonun enerjisi kaç eV'dir?
+
+<Fragment slot="cozum">
+**(a)** $E_n = n^2 E_1$ olduğundan:
+$$
+E_3 = 3^2 \cdot E_1 = 9 \cdot 2 = 18\ \text{eV}
+$$
+**(b)** Salınan fotonun enerjisi iki seviye arasındaki farka eşittir:
+$$
+E_{\text{foton}} = E_3 - E_1 = 18 - 2 = 16\ \text{eV}
+$$
+**Kontrol:** $(3^2 - 1^2)\,E_1 = 8 \cdot 2 = 16\ \text{eV}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="1 boyutlu sonsuz bir kuantum kuyusunda hapsedilmiş elektronun enerjisi neden sıfır ($E = 0$) olamaz?"
+  options={["Kutu duvarları elektronu ısıtır", "Sıfır enerji için n = 0 gerekir, bu da ψ(x) = 0 yani parçacığın hiç olmaması demektir", "Elektronun kütlesi sıfırdır", "Kutu içinde yerçekimi vardır"]}
+  answer={1}
+  explanation="$n = 0$ durumunda $\psi_0(x) = 0$ olur ve parçacığı bulma olasılığı her yerde sıfırlanır. En düşük izinli durum $n = 1$ (sıfır-nokta enerjisi $E_1 > 0$)'dir."
+/>
+
+<NumericQuestion
+  question="Taban enerjisi $E_1 = 1{,}5\ \text{eV}$ olan 1B kuantum kuyusunda $n = 2$ enerji seviyesi kaç eV'dir?"
+  answer={6}
+  unit="eV"
+  hint="$E_n = n^2 E_1$"
+  explanation="$E_2 = 2^2 \cdot 1{,}5 = 4 \cdot 1{,}5 = 6\ \text{eV}$."
+/>
+
+<NumericQuestion
+  question="Bir kuantum kuyusunun genişliği $L$ yarıya indirilirse, taban durum enerjisi $E_1$ kaç katına çıkar?"
+  answer={4}
+  unit="kat"
+  hint="$E_1 = h^2 / (8mL^2)$ olduğundan $E_1 \propto 1/L^2$."
+  explanation="$L$ yarıya inince $L^2$ dörtte birine iner; dolayısıyla $E_1$ tam **$4$ katına** çıkar."
+/>
+
+## Özet
+
+- $|\psi(x)|^2$, parçacığı $x$ konumunda bulma olasılık yoğunluğunu verir.
+- 1B sonsuz kuyuda enerji kuantizedir: $E_n = n^2 E_1 \propto n^2 / L^2$ ($n = 1, 2, 3, \dots$).
+- Sonlu bariyerlerde dalga fonksiyonu bariyerin ötesine sızarak **kuantum tünelleme** yapabilir.

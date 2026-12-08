@@ -1,0 +1,96 @@
+---
+title: Kütle Çekim Dalgaları ve LIGO
+description: İki kara delik çarpıştığında uzay-zaman nasıl dalgalanır? 2015 LIGO keşfi, lazer interferometre ve kozmik gerinim.
+unit: genel-gorelilik
+order: 3
+duration: 16
+level: İleri
+objectives:
+  - İvmelenen büyük kütlelerin uzay-zaman dokusunda ışık hızıyla yayılan kütle çekim dalgaları ürettiğini açıklamak
+  - Kütle çekim dalgasının kuadrupol (+ modu) salınımını ve frekansını ($f_{\text{dalga}} = 2 f_{\text{yörünge}}$) yorumlamak
+  - LIGO lazer interferometresinin $h = \Delta L / L \sim 10^{-21}$ gerinimini nasıl ölçtüğünü kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GravWaveSim from '../../../components/sims/GravWaveSim.astro';
+
+## Evreni ilk kez "duyduğumuz" gün: 14 Eylül 2015
+
+Yüzyıllarca evrene yalnızca *ışıkla* (elektromanyetik dalgalarla) baktık. 14 Eylül 2015'te ABD'deki **LIGO** gözlemevleri $1{,}3\ \text{milyar ışık yılı}$ ötede iki dev kara deliğin ($36\,M_\odot$ ve $29\,M_\odot$) birleşmesinden doğan **kütle çekim dalgalarını (GW150914)** ilk kez doğrudan yakaladı — ve 2017 Nobel Fizik Ödülü'nü kazandı!
+
+Bu çarpışmada tek bir saniyeden kısa sürede tam **$3$ Güneş kütlesi**, Einstein'ın $E = mc^2$ yasasıyla doğrudan saf uzay-zaman dalgası enerjisine dönüştü!
+
+<Callout type="formul" title="Kütle Çekim Dalgaları ve LIGO Gerinimi">
+- **Yayılma hızı:** Boşlukta tam ışık hızı **$c = 3{,}00 \times 10^8\ \text{m/s}$** ($\lambda = c / f$).
+- **Frekans ilişkisi:** İkili bir sistemin yörünge frekansı $f_{\text{yör}}$ ise her yarım turda aynı kütle dağılımı tekrarlandığından yayılan dalganın frekansı:
+$$
+f_{\text{dalga}} = 2 \, f_{\text{yörünge}}
+$$
+- **Uzay-zaman gerinimi ($h$):** $L$ uzunluğundaki bir kolun uzayıp kısalma oranı $h = \dfrac{\Delta L}{L} \sim 10^{-21}$.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Kütle çekim dalgası ses dalgası değildir!">
+LIGO sinyalleri insan kulağının duyabileceği frekans bandında ($30\text{–}250\ \text{Hz}$, yükselen bir *"cıvıltı / chirp"*) olduğu için sese çevrilip dinlenir; ancak kendisi havada yayılan bir ses değil, **uzay-zaman dokusunun kendisinin** ışık hızıyla esneyip sıkışmasıdır!
+</Callout>
+
+## Simülasyonla keşfet: Uzay-zamanın + salınımı
+
+Solda birbirinin çevresinde dönen iki kara delik, sağda ise bu dalganın içinden geçtiği bir parçacık halkası görünüyor. Şunları dene:
+
+1. **Dalga frekansı $f$**'yi artır: iki kara delik birbirine yaklaşıp birleşirken frekansın hızla yükseldiğini ("chirp" sinyali) gör!
+2. Sağdaki sarı halkaya dikkat et: yatay eksen **uzarken** düşey eksen tam aynı anda **sıkışıyor** — LIGO'nun birbirine $90^\circ$ dik iki $4\ \text{km}$'lik lazer kolu tam bu zıt değişimi girişimle ölçer!
+
+<GravWaveSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kütle çekim dalgası enine bir **kuadrupol** dalgasıdır: geçtiği düzlemde bir yönü uzatırken ona dik yönü sıkıştırır. Bu sayede LIGO'nun dik iki kolu arasındaki lazer faz farkı ölçülebilir hâle gelir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Lineerize Genel Görelilik">
+Zayıf alan yaklaşımında metrik $g_{\mu\nu} = \eta_{\mu\nu} + h_{\mu\nu}$ ($|h_{\mu\nu}| \ll 1$) yazıldığında Einstein denklemleri boşlukta $\Box \bar{h}_{\mu\nu} = 0$ dalga denklemine indirgenir ve iki bağımsız polarizasyon ($h_+$ ve $h_\times$) verir.
+</Callout>
+
+<Example title="Çözümlü Örnek: LIGO lazer kolundaki uzama">
+LIGO interferometresinin kol uzunluğu $L = 4\ \text{km}$ ($4000\ \text{m}$)'dir. Gerinimi $h = 10^{-21}$ olan bir kütle çekim dalgası geçtiğinde koldaki uzunluk değişimi $\Delta L$ kaç metredir?
+
+<Fragment slot="cozum">
+$h = \Delta L / L$ tanımından:
+$$
+\Delta L = h \cdot L = 10^{-21} \cdot 4000 = 4 \times 10^{-18}\ \text{m}
+$$
+Bu uzunluk tek bir protonun çapından ($10^{-15}\ \text{m}$) bile yaklaşık **$1000$ kat daha küçüktür**!
+
+**Kontrol:** $\Delta L / L = (4 \times 10^{-18}) / (4 \times 10^3) = 10^{-21} = h$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kütle çekim dalgalarının boşluktaki yayılma hızı nedir?"
+  options={["Ses hızı (340 m/s)", "Işık hızının yarısı (0,5c)", "Tam olarak ışık hızı (c)", "Sonsuz hız"]}
+  answer={2}
+  explanation="Genel Görelilik kuramına göre uzay-zamandaki kütle çekim dalgaları boşlukta tam olarak **ışık hızıyla ($c = 3 \times 10^8\ \text{m/s}$)** yayılır."
+/>
+
+<NumericQuestion
+  question="Birbirinin etrafında saniyede $f_{\text{yör}} = 50\ \text{tur}$ ($50\ \text{Hz}$) dönen ikili bir kara delik sisteminin yaydığı kütle çekim dalgasının frekansı kaç Hz'dir?"
+  answer={100}
+  unit="Hz"
+  hint="$f_{\text{dalga}} = 2 \, f_{\text{yörünge}}$"
+  explanation="$f_{\text{dalga}} = 2 \cdot 50 = 100\ \text{Hz}$."
+/>
+
+<NumericQuestion
+  question="Frekansı $f = 150\ \text{Hz}$ olan bir kütle çekim dalgasının dalga boyu ($\lambda = c / f$, $c = 3 \times 10^8\ \text{m/s}$) kaç **kilometredir** (km)?"
+  answer={2000}
+  unit="km"
+  hint="Önce $\lambda = (3 \times 10^8) / 150\ \text{m}$, sonra $1000$'e böl."
+  explanation="$\lambda = 2 \times 10^6\ \text{m} = 2000\ \text{km}$."
+/>
+
+## Özet
+
+- İvmelenen büyük kütleler ışık hızıyla ($c$) yayılan kütle çekim dalgaları üretir ($f_{\text{dalga}} = 2 f_{\text{yör}}$).
+- LIGO, dik lazer kollarındaki $h = \Delta L/L \sim 10^{-21}$ gerinimini girişimle ölçer.

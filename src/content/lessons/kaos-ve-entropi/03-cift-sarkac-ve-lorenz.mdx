@@ -1,0 +1,115 @@
+---
+title: "Çift Sarkaç, Lorenz Çekicisi ve Doğada Kaos"
+unit: "kaos-ve-entropi"
+order: 3
+description: "İki çubuktan doğan mekanik kaos, faz uzayı, garip çekiciler (Lorenz kelebeği) ve hava durumu tahmini."
+duration: 14
+level: "İleri"
+objectives:
+  - Faz uzayı ve serbestlik derecelerinin kaos oluşumundaki rolünü açıklamak
+  - İkiz çift sarkaçta başlangıç koşullarına aşırı duyarlılığı gözlemlemek
+  - Garip çekicileri (Lorenz kelebeği) ve hava durumu–iklim farkını yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DoublePendulumSim from '../../../components/sims/DoublePendulumSim.astro';
+
+Kaosun ortaya çıkması için milyarlarca atmosfer molekülüne veya dev bilgisayarlara gerek yoktur. Sadece **bir sarkacın ucuna ikinci bir sarkaç** bağla — işte elinde evrenin en şaşırtıcı kaotik sistemlerinden biri var!
+
+Basit tek bir sarkaç saat gibi kusursuz periyodik salınırken, ucuna eklenen ikinci çubuk denklemleri doğrusal olmaktan çıkarır ve enerji tamamen korunduğu hâlde hareket çılgınca öngörülemez hâle gelir.
+
+## 1. Faz Uzayı ve Serbestlik Dereceleri
+
+Bir mekanik sistemin anlık durumunu tam tanımlamak için tüm konum ve momentum (veya açı ve açısal hız) koordinatlarını tek bir noktada topladığımız soyut uzaya **faz uzayı** denir:
+
+- Tek sarkaç: $(\theta, \dot{\theta})$ — 2 boyutlu faz uzayı. Poincaré–Bendixson teoremine göre 2 boyutlu sürekli ve özerk bir sistemde yörüngeler kesişemediği için **kaos oluşamaz**.
+- Çift sarkaç: $(\theta_1, \theta_2, \dot{\theta}_1, \dot{\theta}_2)$ — 4 boyutlu faz uzayı (enerji korunumuyla 3 boyutlu yüzeye iner). Artık yörüngeler birbirini kesmeden bükülüp katlanabilir ve **kaos doğar!**
+
+## 2. Etkileşimli Deney: İkiz Çift Sarkaç
+
+1. Başlangıç açısını $\theta_1 = 125^\circ$ olarak bırak ve simülasyonu izle. Mavi ve turuncu çift sarkaçlar yalnızca **$0{,}01^\circ$** (derecenin yüzde biri!) farkla bırakılıyor.
+2. İlk 2–3 saniyede ikiz sarkaçların neredeyse tek bir sarkaç gibi üst üste hareket ettiğini gör; ardından açısal ayrışma $|\Delta\theta_2|$ değerinin aniden fırlayışını izle!
+3. Şimdi başlangıç açısını $\theta_1 = 60^\circ$'ye düşürüp `🔄 Sıfırla` düğmesine bas. Daha düşük enerjide hareketin çok daha uzun süre düzenli (eşzamanlı) kaldığını fark et.
+
+<DoublePendulumSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı yerçekimi, aynı çubuk uzunlukları, aynı Newton yasaları! Yüksek enerjide ($125^\circ$) sarkaçlar tepe taklak dönmeye başlayınca faz uzayındaki katlanma hızlanır ve $0{,}01^\circ$'lik görünmez fark saniyeler içinde iki sarkacı tamamen ayrı yönlere savurur. Düşük enerjide ($60^\circ$) ise sistem neredeyse doğrusal davranır ve kaos çok zayıflar.
+</Callout>
+
+## 3. Lorenz Çekicisi ve Fraktal Geometri
+
+Sürtünmeli (disipatif) kaotik sistemlerde —örneğin atmosferdeki ısı konveksiyonunu modelleyen **Lorenz denklemlerinde**— faz uzayındaki hacim zamanla daralır, ancak yörüngeler tek bir noktaya ya da basit bir çembere değil, **garip çekici (strange attractor)** adı verilen kelebek kanadı biçimli bir geometrik yapıya çekilir:
+
+<Callout type="formul" title="Lorenz Denklemleri ve Garip Çekici">
+Atmosferik konveksiyonu modelleyen 3 boyutlu deterministik kaos denklemleri:
+$$
+\frac{dx}{dt} = \sigma(y - x), \qquad \frac{dy}{dt} = x(\rho - z) - y, \qquad \frac{dz}{dt} = xy - \beta z
+$$
+Klasik parametrelerle ($\sigma = 10, \rho = 28, \beta = 8/3$) yörüngeler fraktal boyutlu ($D \approx 2{,}06$) **Lorenz çekicisi** üzerinde dolaşır.
+</Callout>
+
+Lorenz çekicisinin iki olağanüstü özelliği vardır:
+1. Yörüngeler asla kendini tekrar etmez ve asla kesişmez, ama her zaman bu sınırlı kelebek bölgesinin içinde kalır.
+2. Çekicinin boyutu tam sayı değil, **fraktal boyuttur** ($D \approx 2{,}06$): iki boyutlu bir yüzeyden kalın, üç boyutlu bir hacimden incedir!
+
+<Callout type="dikkat" title="Kaos, 'hiçbir şey bilemeyiz' demek değildir!">
+Bir kelebeğin kanat çırpışı iki hafta sonraki bir fırtınanın tam gününü ve yerini değiştirebilir; ama **iklimi** (mevsimsel ortalama sıcaklıkları, yağış istatistiklerini) değiştirmez! Hava durumu tekil bir yörüngedir (kaotiktir), iklim ise Lorenz çekicisinin **genel şeklidir** (istatistiksel olarak kararlı ve hesaplanabilirdir).
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için">
+Güneş Sistemi de bir $N$-cisim (kütle çekimsel) sistemidir ve uzun zaman ölçeklerinde kaotiktir! İç gezegenlerin (özellikle Merkür'ün) yörüngeleri için Lyapunov zamanı yaklaşık $5$ milyon yıldır. Yani Newton ve Genel Görelilik yasalarını ne kadar kusursuz bilsek de, $100$ milyon yıl sonra Dünya'nın yörüngesindeki tam konumunu kesin olarak öngörmek prensipte imkânsızdır — buna karşın KAM (Kolmogorov–Arnold–Moser) teoremi, küçük pertürbasyonlar altında birçok kararlı torusun (düzenli yörünge adasının) korunduğunu gösterir.
+</Callout>
+
+<Example title="Çift sarkaçta ayrışma süresi (Lyapunov zamanı)">
+İkiz çift sarkaçlar başlangıçta $\delta_0 = 0{,}01^\circ$ farkla bırakılıyor. Sistemin Lyapunov üssü $\lambda = 1{,}0\ \text{s}^{-1}$ ise, açısal farkın $\Delta = 10^\circ$ büyüklüğüne ulaşması yaklaşık kaç saniye sürer? ($\ln 10 \approx 2{,}30$ al.)
+
+<Fragment slot="cozum">
+$$\Delta = \delta_0 \, e^{\lambda t} \implies \frac{\Delta}{\delta_0} = \frac{10^\circ}{0{,}01^\circ} = 1000 = 10^3$$
+
+$$t = \frac{1}{\lambda} \ln(10^3) = \frac{3 \times 2{,}30}{1{,}0} = 6{,}9\ \text{s}$$
+
+**Kontrol:** Simülasyonda $125^\circ$ ile bıraktığında ikiz sarkaçların tam da ilk $5\text{–}8$ saniye içinde görünür biçimde ayrışmaya başlamasıyla uyumlu! ✓
+</Fragment>
+</Example>
+
+## 4. Kendini Test Et
+
+<Quiz
+  question="Sürekli ve dışarıdan zorlanmayan (özerk) bir dinamik sistemde kaosun oluşabilmesi için faz uzayının boyutu en az kaç olmalıdır?"
+  options={[
+    "1",
+    "2",
+    "3",
+    "10"
+  ]}
+  answer={2}
+  explanation="Poincaré–Bendixson teoremine göre 2 boyutlu faz uzayında yörüngeler kesişemediğinden yalnızca sabit nokta veya kapalı periyodik döngü oluşabilir. Sürekli özerk bir sistemde kaos için en az 3 boyutlu faz uzayı (örneğin Lorenz sistemi) gerekir."
+/>
+
+<NumericQuestion
+  question="Her biri tek bir düzlemde salınan $n = 2$ çubuklu bir çift sarkacın (açı ve açısal hızları birlikte sayıldığında) faz uzayı kaç boyutludur?"
+  answer={4}
+  tolerance={0.01}
+  unit="boyut"
+  hint="Her serbestlik derecesi için 1 konum ($\theta$) ve 1 açısal hız ($\dot{\theta}$) koordinatı vardır: $2 \times 2 = 4$."
+  explanation="İki açı ($\theta_1, \theta_2$) ve iki açısal hız ($\dot{\theta}_1, \dot{\theta}_2$) toplamda $4$ boyutlu faz uzayı oluşturur."
+/>
+
+<NumericQuestion
+  question="Lyapunov üssü $\lambda = 0{,}5\ \text{s}^{-1}$ olan bir sistemde başlangıç farkının $e^2 \approx 7{,}39$ katına çıkması için kaç saniye gerekir?"
+  answer={4}
+  tolerance={0.05}
+  unit="s"
+  hint="$e^{\lambda t} = e^2 \Rightarrow \lambda t = 2 \Rightarrow t = 2 / 0{,}5$."
+  explanation="$t = 2 / 0{,}5 = 4\ \text{s}$."
+/>
+
+## Özet
+
+- **Çift Sarkaç:** Yalnızca iki çubuk ve Newton yasalarıyla oluşan, yüksek enerjide güçlü kaos sergileyen klasik bir mekanik sistemdir.
+- **Faz Uzayı & Garip Çekici:** Sürekli özerk sistemlerde kaos için en az 3 boyutlu faz uzayı gerekir; sürtünmeli kaotik sistemler fraktal boyutlu **garip çekicilere** (örneğin Lorenz kelebeği) oturur.
+- **Hava Durumu vs. İklim:** Kaos tekil yörüngeleri uzun vadede öngörülemez kılsa da sistemin çekici üzerindeki istatistiksel ortalamaları (iklim) kararlı ve bilinebilirdir.

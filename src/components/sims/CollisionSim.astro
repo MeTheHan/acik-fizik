@@ -1,0 +1,208 @@
+---
+// 1B Çarpışma Laboratuvarı: Esnek (e=1) ve Esnek Olmayan (e=0) çarpışmalar, canlı p ve Ek çubukları
+---
+
+<af-collision class="widget">
+  <div class="widget-header">🎱 Simülasyon: Çarpışma Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="Sürtünmesiz rayda çarpışan iki araba, momentum ve kinetik enerji çubukları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Mavi kütle m₁ <output data-for="m1" data-unit="kg"></output></label>
+        <input type="range" name="m1" min="1" max="10" step="0.5" value="2" />
+      </div>
+      <div class="control">
+        <label>Mavi hız v₁ <output data-for="v1" data-unit="m/s"></output></label>
+        <input type="range" name="v1" min="-6" max="8" step="0.5" value="4" />
+      </div>
+      <div class="control">
+        <label>Kırmızı kütle m₂ <output data-for="m2" data-unit="kg"></output></label>
+        <input type="range" name="m2" min="1" max="10" step="0.5" value="2" />
+      </div>
+      <div class="control">
+        <label>Kırmızı hız v₂ <output data-for="v2" data-unit="m/s"></output></label>
+        <input type="range" name="v2" min="-8" max="6" step="0.5" value="0" />
+      </div>
+      <div class="control">
+        <label>Esneklik e (0: yapışır, 1: tam esnek) <output data-for="e"></output></label>
+        <input type="range" name="e" min="0" max="1" step="0.1" value="1" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">▶ Çarpıştır</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Sıfırla</button>
+      <button class="btn btn-ghost" data-preset="billiard">🎱 Bilardo (e=1)</button>
+      <button class="btn btn-ghost" data-preset="stick">🚂 Yapışan vagonlar (e=0)</button>
+      <button class="btn btn-ghost" data-preset="truck">🚛 Ağır vs. hafif</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">v₁ = <b data-r="v1">0</b> m/s</span>
+      <span class="readout">v₂ = <b data-r="v2">0</b> m/s</span>
+      <span class="readout">p<sub>top</sub> = <b data-r="ptot">0</b> kg·m/s</span>
+      <span class="readout">E<sub>k,top</sub> = <b data-r="ke">0</b> J</span>
+      <span class="readout">Isı kaybı = <b data-r="loss">0</b> J</span>
+    </div>
+  </div>
+</af-collision>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfCollision extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let x1 = -3.2, x2 = 1.6, u1 = 4, u2 = 0, ke0 = 0, hit = false, running = false, last = 0;
+
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const setVal = (name: string, val: number) => {
+        const inp = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+        inp.value = String(val);
+        inp.dispatchEvent(new Event('input'));
+      };
+
+      const reset = () => {
+        x1 = -3.2; x2 = 1.6;
+        u1 = v1In(); u2 = v2In();
+        ke0 = 0.5 * m1() * u1 * u1 + 0.5 * m2() * u2 * u2;
+        hit = false; running = false;
+        draw();
+      };
+
+      const m1 = bindRange(this, 'm1', reset, 1);
+      const v1In = bindRange(this, 'v1', reset, 1);
+      const m2 = bindRange(this, 'm2', reset, 1);
+      const v2In = bindRange(this, 'v2', reset, 1);
+      const eIn = bindRange(this, 'e', reset, 1);
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Üst: Sürtünmesiz ray
+        const trackY = H * 0.44;
+        const S = W / 14; // px/m
+        const X = (m: number) => W / 2 + m * S;
+        ctx.fillStyle = c.surface; ctx.fillRect(0, trackY, W, 14);
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, trackY); ctx.lineTo(W, trackY); ctx.stroke();
+
+        const w1 = 30 + m1() * 3.5, h1 = 28 + m1() * 2;
+        const w2 = 30 + m2() * 3.5, h2 = 28 + m2() * 2;
+
+        // Blok 1 (Mavi)
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.roundRect(X(x1) - w1 / 2, trackY - h1, w1, h1, 6); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(fmt(m1(), 1) + ' kg', X(x1), trackY - h1 / 2 + 4);
+        if (Math.abs(u1) > 0.05) arrow(ctx, X(x1), trackY - h1 - 14, X(x1) + u1 * 12, trackY - h1 - 14, c.primary, 'v₁', 2.2);
+
+        // Blok 2 (Kırmızı)
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.roundRect(X(x2) - w2 / 2, trackY - h2, w2, h2, 6); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillText(fmt(m2(), 1) + ' kg', X(x2), trackY - h2 / 2 + 4);
+        if (Math.abs(u2) > 0.05) arrow(ctx, X(x2), trackY - h2 - 14, X(x2) + u2 * 12, trackY - h2 - 14, c.danger, 'v₂', 2.2);
+
+        if (hit && eIn() === 0) {
+          ctx.fillStyle = c.accent; ctx.font = 'bold 12px system-ui';
+          ctx.fillText('🔗 Birlikte hareket ediyorlar', (X(x1) + X(x2)) / 2, trackY + 28);
+        }
+
+        // Alt: Momentum ve Kinetik Enerji karşılaştırma çubukları
+        const pTot = m1() * u1 + m2() * u2;
+        const keNow = 0.5 * m1() * u1 * u1 + 0.5 * m2() * u2 * u2;
+        const loss = Math.max(0, ke0 - keNow);
+
+        const py = H * 0.62, bh = 18, bx = 135, bw = W - bx - 24;
+        const maxKE = Math.max(ke0, 1);
+
+        // E_k ve Isı çubuğu
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText('Kinetik Enerji', bx - 10, py + 13);
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(bx, py, bw, bh); ctx.strokeRect(bx, py, bw, bh);
+        const keW = (keNow / maxKE) * bw;
+        ctx.fillStyle = c.success; ctx.fillRect(bx, py, keW, bh);
+        if (loss > 0.05) {
+          ctx.fillStyle = c.danger; ctx.globalAlpha = 0.55;
+          ctx.fillRect(bx + keW, py, (loss / maxKE) * bw, bh);
+          ctx.globalAlpha = 1;
+        }
+        ctx.fillStyle = c.text; ctx.textAlign = 'left'; ctx.font = '11px system-ui';
+        ctx.fillText(`Eₖ = ${fmt(keNow, 1)} J` + (loss > 0.05 ? `  (Isı: ${fmt(loss, 1)} J)` : '  (korundu!)'), bx + 6, py + 13);
+
+        // Toplam Momentum çubuğu
+        const my = py + 32;
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText('Toplam Momentum', bx - 10, my + 13);
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border;
+        ctx.fillRect(bx, my, bw, bh); ctx.strokeRect(bx, my, bw, bh);
+        const pMid = bx + bw / 2;
+        const pSpan = Math.max(Math.abs(pTot), 20);
+        const pW = (pTot / (pSpan * 1.3)) * (bw / 2);
+        ctx.fillStyle = c.primary;
+        ctx.fillRect(pW >= 0 ? pMid : pMid + pW, my, Math.abs(pW), bh);
+        ctx.strokeStyle = c.muted; ctx.beginPath(); ctx.moveTo(pMid, my - 2); ctx.lineTo(pMid, my + bh + 2); ctx.stroke();
+        ctx.fillStyle = c.text; ctx.textAlign = 'left'; ctx.font = '11px system-ui';
+        ctx.fillText(`p_top = ${fmt(pTot, 1)} kg·m/s (her zaman sabit!)`, bx + 6, my + bh + 14);
+
+        r('v1').textContent = fmt(u1, 2);
+        r('v2').textContent = fmt(u2, 2);
+        r('ptot').textContent = fmt(pTot, 1);
+        r('ke').textContent = fmt(keNow, 1);
+        r('loss').textContent = fmt(loss, 1);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const S = cv.width / 14;
+        const halfDist = ((30 + m1() * 3.5) / 2 + (30 + m2() * 3.5) / 2) / S;
+
+        const steps = 10;
+        for (let i = 0; i < steps; i++) {
+          const h = dt / steps;
+          x1 += u1 * h;
+          x2 += u2 * h;
+          if (!hit && x2 - x1 <= halfDist && u1 > u2) {
+            // 1B çarpışma formülü (esneklik katsayısı e ile)
+            const M1 = m1(), M2 = m2(), e = eIn();
+            const n1 = (M1 * u1 + M2 * u2 + M2 * e * (u2 - u1)) / (M1 + M2);
+            const n2 = (M1 * u1 + M2 * u2 + M1 * e * (u1 - u2)) / (M1 + M2);
+            u1 = n1; u2 = n2;
+            const mid = (x1 + x2) / 2;
+            x1 = mid - halfDist / 2; x2 = mid + halfDist / 2;
+            hit = true;
+          }
+        }
+        draw();
+        if (Math.abs(x1) > 8.5 && Math.abs(x2) > 8.5) { running = false; return; }
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="play"]')!.addEventListener('click', () => {
+        reset(); running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const pr = b.dataset.preset;
+          if (pr === 'billiard') { setVal('m1', 2); setVal('v1', 5); setVal('m2', 2); setVal('v2', 0); setVal('e', 1); }
+          if (pr === 'stick') { setVal('m1', 3); setVal('v1', 4); setVal('m2', 3); setVal('v2', 0); setVal('e', 0); }
+          if (pr === 'truck') { setVal('m1', 8); setVal('v1', 4); setVal('m2', 1); setVal('v2', -2); setVal('e', 1); }
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      reset();
+    }
+  }
+  if (!customElements.get('af-collision')) customElements.define('af-collision', AfCollision);
+</script>
+
+<style>
+  af-collision { display: block; }
+</style>

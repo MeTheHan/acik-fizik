@@ -1,0 +1,198 @@
+---
+// Eğik atış simülasyonu
+interface Props {
+  angle?: number;
+  v0?: number;
+  h0?: number;
+}
+const { angle = 45, v0 = 20, h0 = 0 } = Astro.props;
+---
+
+<af-projectile class="widget">
+  <div class="widget-header">🎯 Simülasyon: Eğik Atış</div>
+  <div class="widget-body">
+    <canvas aria-label="Eğik atış yörüngesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Atış hızı v₀ <output data-for="v0" data-unit="m/s"></output></label>
+        <input type="range" name="v0" min="2" max="40" step="0.5" value={v0} />
+      </div>
+      <div class="control">
+        <label>Atış açısı θ <output data-for="ang" data-unit="°"></output></label>
+        <input type="range" name="ang" min="0" max="90" step="1" value={angle} />
+      </div>
+      <div class="control">
+        <label>Başlangıç yüksekliği h₀ <output data-for="h0" data-unit="m"></output></label>
+        <input type="range" name="h0" min="0" max="40" step="1" value={h0} />
+      </div>
+      <div class="control">
+        <label>Yerçekimi g <output data-for="g" data-unit="m/s²"></output></label>
+        <input type="range" name="g" min="1.6" max="25" step="0.1" value="9.8" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="fire">🚀 Fırlat</button>
+      <button class="btn btn-ghost" data-act="clear">🧹 İzleri temizle</button>
+      <button class="btn btn-ghost" data-g="1.6">🌙 Ay</button>
+      <button class="btn btn-ghost" data-g="9.8">🌍 Dünya</button>
+      <button class="btn btn-ghost" data-g="24.8">🪐 Jüpiter</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Uçuş süresi = <b data-r="T">0</b> s</span>
+      <span class="readout">Menzil = <b data-r="R">0</b> m</span>
+      <span class="readout">Maks. yükseklik = <b data-r="H">0</b> m</span>
+      <span class="readout">Anlık: x = <b data-r="x">0</b>, y = <b data-r="y">0</b> m</span>
+    </div>
+  </div>
+</af-projectile>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  type Shot = { pts: [number, number][] };
+
+  class AfProjectile extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const trails: Shot[] = [];
+      let current: Shot | null = null;
+      let t = 0, running = false, last = 0;
+      let p = { v0: 0, ang: 0, h0: 0, g: 9.8 };
+
+      const draw = () => drawScene();
+      const v0 = bindRange(this, 'v0', () => { stats(); draw(); }, 1);
+      const ang = bindRange(this, 'ang', () => { stats(); draw(); }, 0);
+      const h0 = bindRange(this, 'h0', () => { stats(); draw(); }, 0);
+      const g = bindRange(this, 'g', () => { stats(); draw(); }, 1);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const calc = (V: number, A: number, H0: number, G: number) => {
+        const rad = (A * Math.PI) / 180;
+        const vx = V * Math.cos(rad), vy = V * Math.sin(rad);
+        const T = (vy + Math.sqrt(vy * vy + 2 * G * H0)) / G;
+        return { vx, vy, T, R: vx * T, H: H0 + (vy * vy) / (2 * G) };
+      };
+      const stats = () => {
+        const s = calc(v0(), ang(), h0(), g());
+        r('T').textContent = fmt(s.T, 2);
+        r('R').textContent = fmt(s.R, 1);
+        r('H').textContent = fmt(s.H, 1);
+      };
+
+      let cv = fitCanvas(canvas, 0.55);
+
+      const drawScene = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        const s = calc(v0(), ang(), h0(), g());
+        let maxX = Math.max(s.R, 10), maxY = Math.max(s.H, 5);
+        for (const tr of trails) for (const [x, y] of tr.pts) { maxX = Math.max(maxX, x); maxY = Math.max(maxY, y); }
+        const left = 44, bottom = 30, top = 20, right = 20;
+        const scale = Math.min((W - left - right) / (maxX * 1.05), (H - bottom - top) / (maxY * 1.1));
+        const X = (x: number) => left + x * scale;
+        const Y = (y: number) => H - bottom - y * scale;
+
+        // Zemin ve ölçek
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(0, H - bottom, W, bottom);
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, H - bottom); ctx.lineTo(W, H - bottom); ctx.stroke();
+        const span = (W - left) / scale;
+        const step = [1, 2, 5, 10, 20, 50, 100, 200].find((st) => span / st <= 10) ?? 500;
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let x = 0; X(x) < W - 10; x += step) {
+          ctx.beginPath(); ctx.moveTo(X(x), H - bottom); ctx.lineTo(X(x), H - bottom + 5); ctx.stroke();
+          ctx.fillText(x + ' m', X(x), H - bottom + 8);
+        }
+        // Kule
+        if (h0() > 0) {
+          ctx.fillStyle = c.border;
+          ctx.fillRect(X(0) - 14, Y(h0()), 14, h0() * scale);
+        }
+        // Tahmini yörünge (kesikli)
+        ctx.strokeStyle = c.muted; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        for (let i = 0; i <= 60; i++) {
+          const tt = (i / 60) * s.T;
+          const x = s.vx * tt, y = h0() + s.vy * tt - 0.5 * g() * tt * tt;
+          i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y));
+        }
+        ctx.stroke(); ctx.setLineDash([]);
+        // Eski izler
+        trails.forEach((tr, i) => {
+          ctx.strokeStyle = tr === current ? c.primary : c.accent;
+          ctx.globalAlpha = tr === current ? 1 : 0.35 + (0.4 * i) / Math.max(trails.length, 1);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          tr.pts.forEach(([x, y], j) => (j ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y))));
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+        // Top
+        const sp = running ? p : { v0: v0(), ang: ang(), h0: h0(), g: g() };
+        const cs = calc(sp.v0, sp.ang, sp.h0, sp.g);
+        const tt = running || current ? t : 0;
+        const bx = cs.vx * tt, by = Math.max(0, sp.h0 + cs.vy * tt - 0.5 * sp.g * tt * tt);
+        const vyNow = cs.vy - sp.g * tt;
+        // Namlu
+        const rad = (sp.ang * Math.PI) / 180;
+        ctx.strokeStyle = c.text; ctx.lineWidth = 7; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(X(0), Y(sp.h0)); ctx.lineTo(X(0) + Math.cos(rad) * 26, Y(sp.h0) - Math.sin(rad) * 26); ctx.stroke();
+        ctx.lineCap = 'butt';
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.arc(X(bx), Y(by), 7, 0, Math.PI * 2); ctx.fill();
+        // Hız vektörleri
+        if (running || (current && t > 0)) {
+          const k = 2.2;
+          arrow(ctx, X(bx), Y(by), X(bx) + cs.vx * k, Y(by), c.primary, 'vₓ');
+          arrow(ctx, X(bx), Y(by), X(bx), Y(by) - vyNow * k, c.success, 'vᵧ');
+          arrow(ctx, X(bx), Y(by), X(bx) + cs.vx * k, Y(by) - vyNow * k, c.text, 'v', 1.5);
+        }
+        r('x').textContent = fmt(bx, 1);
+        r('y').textContent = fmt(by, 1);
+      };
+
+      const loop = (now: number) => {
+        if (!running || !current) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const cs = calc(p.v0, p.ang, p.h0, p.g);
+        // Uzun uçuşlar ~4 sn'de bitsin diye zamanı hızlandır
+        t = Math.min(t + dt * Math.max(1, cs.T / 4), cs.T);
+        current.pts.push([cs.vx * t, Math.max(0, p.h0 + cs.vy * t - 0.5 * p.g * t * t)]);
+        if (t >= cs.T) running = false;
+        drawScene();
+        if (running) requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="fire"]')!.addEventListener('click', () => {
+        p = { v0: v0(), ang: ang(), h0: h0(), g: g() };
+        current = { pts: [[0, p.h0]] };
+        trails.push(current);
+        if (trails.length > 6) trails.shift();
+        t = 0; running = true; last = performance.now();
+        requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="clear"]')!.addEventListener('click', () => {
+        trails.length = 0; current = null; running = false; t = 0; drawScene();
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-g]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="g"]')!;
+          inp.value = b.dataset.g!;
+          inp.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.55); drawScene(); }).observe(canvas);
+      window.addEventListener('af-theme-change', drawScene);
+      stats();
+      drawScene();
+    }
+  }
+  if (!customElements.get('af-projectile')) customElements.define('af-projectile', AfProjectile);
+</script>
+
+<style>
+  af-projectile { display: block; }
+</style>

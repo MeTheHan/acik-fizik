@@ -1,0 +1,132 @@
+---
+// Fren mesafesi: iki aracın aynı anda fren yapması, d = v²/(2μg)
+---
+
+<af-brake class="widget">
+  <div class="widget-header">🚗💨 Simülasyon: Fren Mesafesi Yarışı</div>
+  <div class="widget-body">
+    <canvas aria-label="Fren yapan iki araba ve durma mesafeleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Mavi aracın hızı <output data-for="v1" data-unit="km/sa"></output></label>
+        <input type="range" name="v1" min="10" max="150" step="5" value="50" />
+      </div>
+      <div class="control">
+        <label>Kırmızı aracın hızı <output data-for="v2" data-unit="km/sa"></output></label>
+        <input type="range" name="v2" min="10" max="150" step="5" value="100" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="go">🛑 Fren!</button>
+      <button class="btn btn-ghost" data-mu="0.7">☀️ Kuru asfalt</button>
+      <button class="btn btn-ghost" data-mu="0.4">🌧️ Islak yol</button>
+      <button class="btn btn-ghost" data-mu="0.1">🧊 Buzlu yol</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yol: <b data-r="road">Kuru asfalt (μ = 0,7)</b></span>
+      <span class="readout">Mavi: <b data-r="d1">0</b> m</span>
+      <span class="readout">Kırmızı: <b data-r="d2">0</b> m</span>
+      <span class="readout">Hız oranı = <b data-r="rv">0</b> → mesafe oranı = <b data-r="rd">0</b></span>
+    </div>
+  </div>
+</af-brake>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8;
+  const ROADS: Record<string, string> = { '0.7': 'Kuru asfalt', '0.4': 'Islak yol', '0.1': 'Buzlu yol' };
+
+  class AfBrake extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let mu = 0.7, t = 0, running = false, last = 0;
+      const reset = () => { t = 0; running = false; draw(); };
+      const v1 = bindRange(this, 'v1', reset, 0);
+      const v2 = bindRange(this, 'v2', reset, 0);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      const car = (vk: number) => {
+        const v0 = vk / 3.6, a = mu * G, ts = v0 / a, d = (v0 * v0) / (2 * a);
+        const tt = Math.min(t, ts);
+        return { v0, d, ts, x: v0 * tt - 0.5 * a * tt * tt, v: v0 - a * tt };
+      };
+
+      const drawCar = (ctx: CanvasRenderingContext2D, px: number, y: number, col: string, wheel: string) => {
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.roundRect(px - 40, y - 22, 40, 16, 5); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px - 32, y - 32, 22, 12, 4); ctx.fill();
+        ctx.fillStyle = wheel;
+        ctx.beginPath(); ctx.arc(px - 31, y - 5, 5, 0, Math.PI * 2); ctx.arc(px - 9, y - 5, 5, 0, Math.PI * 2); ctx.fill();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        const A = car(v1()), B = car(v2());
+        const maxD = Math.max(A.d, B.d, 10) * 1.08;
+        const left = 50, right = 20;
+        const X = (x: number) => left + (x / maxD) * (W - left - right);
+        const lanes = [H * 0.36, H * 0.72];
+        [A, B].forEach((cr, i) => {
+          const y = lanes[i];
+          const col = i ? c.danger : c.primary;
+          ctx.fillStyle = c.surface; ctx.fillRect(0, y - 44, W, 48);
+          ctx.strokeStyle = c.border; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+          // Fren izi
+          ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.5; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(X(0), y - 2); ctx.lineTo(X(cr.x), y - 2); ctx.stroke();
+          ctx.globalAlpha = 1; ctx.lineWidth = 1;
+          // Durma noktası işareti
+          ctx.strokeStyle = col; ctx.setLineDash([4, 4]);
+          ctx.beginPath(); ctx.moveTo(X(cr.d), y - 46); ctx.lineTo(X(cr.d), y + 4); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = col; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(fmt(cr.d, 1) + ' m', X(cr.d), y - 48);
+          drawCar(ctx, X(cr.x), y, col, c.text);
+          // Kinetik enerji çubuğu (başlangıca göre)
+          const frac = (cr.v * cr.v) / (Math.max(A.v0, B.v0) ** 2);
+          ctx.fillStyle = c.border; ctx.fillRect(8, y - 40, 10, 36);
+          ctx.fillStyle = c.success; ctx.fillRect(8, y - 4 - 36 * frac, 10, 36 * frac);
+        });
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Eₖ', 6, lanes[0] - 48);
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(X(0), 8); ctx.lineTo(X(0), H - 6); ctx.stroke();
+        ctx.fillStyle = c.text; ctx.textAlign = 'center'; ctx.fillText('FREN', X(0), H - 8 > 0 ? 12 : 12);
+        ctx.lineWidth = 1;
+
+        r('road').textContent = `${ROADS[String(mu)]} (μ = ${String(mu).replace('.', ',')})`;
+        r('d1').textContent = fmt(A.d, 1);
+        r('d2').textContent = fmt(B.d, 1);
+        r('rv').textContent = fmt(v2() / v1(), 2);
+        r('rd').textContent = fmt(B.d / A.d, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const tMax = Math.max(car(v1()).ts, car(v2()).ts);
+        const speed = Math.max(1, tMax / 5); // uzun frenlemeler en fazla ~5 sn sürsün
+        t = Math.min(t + dt * speed, tMax);
+        draw();
+        if (t < tMax) requestAnimationFrame(loop); else running = false;
+      };
+      this.querySelector('[data-act="go"]')!.addEventListener('click', () => {
+        t = 0; running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-mu]').forEach((b) =>
+        b.addEventListener('click', () => { mu = Number(b.dataset.mu); reset(); }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-brake')) customElements.define('af-brake', AfBrake);
+</script>
+
+<style>
+  af-brake { display: block; }
+</style>

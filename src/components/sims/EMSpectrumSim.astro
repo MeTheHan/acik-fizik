@@ -1,0 +1,174 @@
+---
+// Elektromanyetik Dalga (E ⊥ B ⊥ c) ve Tam Elektromanyetik Spektrum Gezgini
+---
+
+<af-emspec class="widget">
+  <div class="widget-header">📡 Simülasyon: Elektromanyetik Dalga (E ⊥ B) ve Spektrum</div>
+  <div class="widget-body">
+    <canvas aria-label="Birbirine dik salınan elektrik ve manyetik alan dalgası ile elektromanyetik spektrum"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Frekans log₁₀(f / Hz) <output data-for="lf" data-unit=""></output></label>
+        <input type="range" name="lf" min="6" max="20" step="0.5" value="14.5" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-lf="8">📻 Radyo</button>
+      <button type="button" class="btn-sm" data-lf="10">📡 Mikrodalga</button>
+      <button type="button" class="btn-sm" data-lf="14.5">🌈 Görünür Işık</button>
+      <button type="button" class="btn-sm" data-lf="17.5">🩻 X-Işını</button>
+      <button type="button" class="btn-sm" data-lf="19.5">☢️ Gama</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Bölge: <b data-r="band">Görünür Işık</b></span>
+      <span class="readout">Frekans f ≈ <b data-r="freq">3×10¹⁴</b> Hz</span>
+      <span class="readout">Dalga boyu λ = c/f ≈ <b data-r="lam">1 µm</b></span>
+    </div>
+    <p class="sim-note">Tüm elektromanyetik dalgalar boşlukta aynı <b>c = 3×10⁸ m/s</b> hızla yayılır! Mavi oklar <b>Elektrik alanı (E)</b>, kırmızı oklar buna dik <b>Manyetik alanı (B)</b> gösterir.</p>
+  </div>
+</af-emspec>
+
+<script>
+  import { fitCanvas, themeColors, bindRange } from '../../scripts/canvas';
+
+  const bands = [
+    { min: 6, max: 9, name: 'Radyo Dalgaları (FM/TV)', col: '#495057' },
+    { min: 9, max: 11.5, name: 'Mikrodalga (Wi-Fi / Radar)', col: '#1c7ed6' },
+    { min: 11.5, max: 14.3, name: 'Kızılötesi (Termal)', col: '#e8590c' },
+    { min: 14.3, max: 15.0, name: 'Görünür Işık 🌈', col: '#2b8a3e' },
+    { min: 15.0, max: 16.5, name: 'Morötesi (UV)', col: '#7950f2' },
+    { min: 16.5, max: 19.0, name: 'X-Işınları (Röntgen)', col: '#ae3ec9' },
+    { min: 19.0, max: 21, name: 'Gama Işınları (Nükleer)', col: '#e03131' },
+  ];
+
+  function fmtLen(m: number): string {
+    if (m >= 1) return `${m.toPrecision(2).replace('.', ',')} m`;
+    if (m >= 1e-3) return `${(m * 1e3).toPrecision(2).replace('.', ',')} mm`;
+    if (m >= 1e-6) return `${(m * 1e6).toPrecision(2).replace('.', ',')} µm`;
+    if (m >= 1e-9) return `${(m * 1e9).toPrecision(2).replace('.', ',')} nm`;
+    return `${(m * 1e12).toPrecision(2).replace('.', ',')} pm`;
+  }
+
+  class AfEmSpec extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const lfIn = bindRange(this, 'lf', () => {}, 1);
+      const slider = this.querySelector<HTMLInputElement>('input[name="lf"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-lf]').forEach((b) =>
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.lf!;
+          slider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      let phase = 0;
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        phase += 0.06;
+
+        const lf = lfIn();
+        const freq = Math.pow(10, lf);
+        const lam = 3e8 / freq;
+        const band = bands.find((b) => lf >= b.min && lf < b.max) ?? bands[bands.length - 1];
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Üst: 3B perspektifli E ⊥ B dalgası
+        const midY = H * 0.42;
+        const x0 = 22, x1 = W - 22, span = x1 - x0;
+        const cycles = 1.5 + ((lf - 6) / 14) * 5.5;
+        const amp = Math.min(46, H * 0.24);
+
+        // Yayılma ekseni
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x0, midY); ctx.lineTo(x1, midY); ctx.stroke();
+
+        // E (düşey mavi) ve B (çapraz kırmızı — 3B perspektif) okları
+        for (let i = 0; i <= 36; i++) {
+          const u = i / 36;
+          const x = x0 + u * span;
+          const s = Math.sin(u * Math.PI * 2 * cycles - phase);
+          // E alanı (düşey)
+          ctx.strokeStyle = c.primary; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(x, midY); ctx.lineTo(x, midY - s * amp); ctx.stroke();
+          // B alanı (perspektif yatay)
+          ctx.strokeStyle = c.danger; ctx.lineWidth = 1.4;
+          ctx.beginPath(); ctx.moveTo(x, midY); ctx.lineTo(x - s * amp * 0.45, midY + s * amp * 0.38); ctx.stroke();
+        }
+
+        // Zarf eğrileri
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const u = i / 120;
+          const px = x0 + u * span, py = midY - Math.sin(u * Math.PI * 2 * cycles - phase) * amp;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 2.1;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const u = i / 120;
+          const s = Math.sin(u * Math.PI * 2 * cycles - phase);
+          const px = x0 + u * span - s * amp * 0.45, py = midY + s * amp * 0.38;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Mavi: Elektrik Alanı E (↑)  ·  Kırmızı: Manyetik Alan B (↗)  ·  Yayılma hızı: c →', 14, 16);
+
+        // Alt: Elektromanyetik Spektrum Şeridi
+        const barY = H - 40, barH = 22, barX = 16, barW = W - 32;
+        for (const b of bands) {
+          const bx0 = barX + ((b.min - 6) / 14) * barW;
+          const bx1 = barX + ((Math.min(20, b.max) - 6) / 14) * barW;
+          ctx.fillStyle = b.col;
+          ctx.fillRect(bx0, barY, Math.max(2, bx1 - bx0), barH);
+        }
+        const markerX = barX + ((lf - 6) / 14) * barW;
+        ctx.fillStyle = '#fff'; ctx.strokeStyle = '#000'; ctx.lineWidth = 2;
+        ctx.fillRect(markerX - 3, barY - 4, 6, barH + 8);
+        ctx.strokeRect(markerX - 3, barY - 4, 6, barH + 8);
+
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui';
+        ctx.textAlign = 'left'; ctx.fillText('← Uzun λ / Düşük Enerji (Radyo)', barX, H - 5);
+        ctx.textAlign = 'right'; ctx.fillText('Kısa λ / Yüksek Enerji (Gama) →', barX + barW, H - 5);
+
+        out('band').textContent = band.name;
+        out('freq').textContent = `10^${lf.toFixed(1).replace('.', ',')}`;
+        out('lam').textContent = fmtLen(lam);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-emspec')) customElements.define('af-emspec', AfEmSpec);
+</script>
+
+<style>
+  af-emspec { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

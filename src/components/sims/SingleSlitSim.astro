@@ -1,0 +1,98 @@
+---
+// Tek Yarıkta Kırınım: Genişliği 2Δx Olan Parlak Merkezi Aydınlık Saçak
+---
+
+<af-sslit class="widget">
+  <div class="widget-header">✨ Simülasyon: Tek Yarıkta Kırınım (Merkez = 2Δx!)</div>
+  <div class="widget-body">
+    <canvas aria-label="Tek yarık kırınımında geniş ve çok parlak merkezi aydınlık saçak"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yarık genişliği w <output data-for="w" data-unit=" mm"></output></label>
+        <input type="range" name="w" min="0.1" max="0.5" step="0.05" value="0.2" />
+      </div>
+      <div class="control">
+        <label>Dalga boyu λ <output data-for="lam" data-unit=" nm"></output></label>
+        <input type="range" name="lam" min="440" max="660" step="20" value="560" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yan saçak aralığı Δx = <b data-r="dx">2,80</b> mm</span>
+      <span class="readout">Merkezi aydınlık (2Δx) = <b data-r="c2">5,60</b> mm</span>
+      <span class="readout">Parlaklık: <b>Merkez çok baskın!</b></span>
+    </div>
+    <p class="sim-note">Yarık genişliğini (<b>w</b>) daralttıkça kırınım artar ve merkezi aydınlık saçak (<b>2Δx = 2Lλ/w</b>) şaşırtıcı biçimde <b>genişler</b>! Çift yarıktan farklı olarak tek yarıkta merkez, diğer tüm saçakların <b>iki katı</b> genişliğindedir.</p>
+  </div>
+</af-sslit>
+
+<script>
+  import { fitCanvas, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfSSlit extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const wIn = bindRange(this, 'w', () => draw(), 2);
+      const lamIn = bindRange(this, 'lam', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.46);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        ctx.clearRect(0, 0, W, H);
+
+        const w = wIn(); // mm
+        const lam = lamIn(); // nm
+        const L = 1.0; // m
+        const dxMm = (L * lam * 1e-6) / w; // mm
+
+        ctx.fillStyle = '#0b1020';
+        ctx.fillRect(0, 0, W, H);
+
+        const padX = 24, bandY = 22, bandH = 62, bandW = W - padX * 2;
+        const col = lam < 490 ? [80, 140, 255] : lam < 580 ? [50, 220, 110] : [250, 75, 65];
+        const sinc2 = (yMm: number) => {
+          const beta = (Math.PI * yMm) / dxMm;
+          if (Math.abs(beta) < 1e-4) return 1;
+          const s = Math.sin(beta) / beta;
+          return s * s;
+        };
+
+        for (let px = 0; px < bandW; px++) {
+          const yMm = ((px / bandW) * 2 - 1) * 14;
+          const I = Math.pow(sinc2(yMm), 0.55); // görsel kontrast
+          ctx.fillStyle = `rgba(${col[0]}, ${col[1]}, ${col[2]}, ${I.toFixed(3)})`;
+          ctx.fillRect(padX + px, bandY, 1.5, bandH);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.strokeRect(padX, bandY, bandW, bandH);
+
+        const baseY = H - 26, plotH = H - bandY - bandH - 46;
+        ctx.strokeStyle = `rgb(${col[0]}, ${col[1]}, ${col[2]})`;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let px = 0; px <= bandW; px += 2) {
+          const yMm = ((px / bandW) * 2 - 1) * 14;
+          const x = padX + px, y = baseY - sinc2(yMm) * plotH;
+          px ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`Merkezi Aydınlık Genişliği = 2Δx = ${fmt(2 * dxMm, 2)} mm`, W / 2, H - 8);
+
+        out('dx').textContent = fmt(dxMm, 2);
+        out('c2').textContent = fmt(2 * dxMm, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-sslit')) customElements.define('af-sslit', AfSSlit);
+</script>
+
+<style>
+  af-sslit { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

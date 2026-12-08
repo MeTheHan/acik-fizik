@@ -1,0 +1,124 @@
+---
+title: Akım Taşıyan Teller ve Elektrik Motoru
+description: Elektrik akımı mıknatıs gibi davranır mı? Telin manyetik alanı, paralel tellerin etkileşimi ve motorun çalışma prensibi.
+unit: manyetizma
+order: 2
+duration: 15
+level: Orta
+objectives:
+  - Düz bir akım telinin etrafında dairesel manyetik alan oluşturduğunu ($B = \mu_0 I / 2\pi r$) açıklamak
+  - Manyetik alandaki akım teline etki eden kuvveti ($F = B I L \sin\theta$) hesaplamak
+  - Paralel iki akım telinin aynı yönde çektiğini, zıt yönde ittiğini yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import WireForceSim from '../../../components/sims/WireForceSim.astro';
+
+## Elektrik ile manyetizma aslında aynı paranın iki yüzü!
+
+1820 yılında Danimarkalı fizikçi Hans Christian Oersted ders anlatırken tesadüfen büyük bir keşif yaptı: elektrik akımı geçen bir telin yanındaki **pusula iğnesi aniden saptı!**
+
+O güne kadar elektrik ve manyetizma tamamen ayrı iki konu sanılıyordu. Oersted şunu kanıtladı: **Her elektrik akımı etrafında bir manyetik alan oluşturur!**
+
+## 1. Düz telin oluşturduğu manyetik alan
+
+Üzerinden $I$ akımı geçen çok uzun, düz bir telden $r$ kadar uzaklıktaki manyetik alanın büyüklüğü:
+
+$$
+B = \frac{\mu_0 I}{2\pi r} \qquad (\mu_0 = 4\pi \times 10^{-7}\ \text{T}\cdot\text{m/A})
+$$
+
+Alan çizgileri telin etrafında eş merkezli **çemberler** oluşturur (yönü sağ el kuralıyla: başparmak akım yönünde, kıvrılan dört parmak $\vec{B}$ yönünde).
+
+## 2. Manyetik alandaki tele etki eden kuvvet (Elektrik Motoru!)
+
+Akım zaten tel içinde hareket eden milyonlarca yük olduğuna göre, manyetik alana konulan bir akım teline de kuvvet etki eder:
+
+<Callout type="formul" title="Akım Taşıyan Tele Etki Eden Kuvvet">
+$$
+F = B \cdot I \cdot L \cdot \sin\theta
+$$
+- $B$: Manyetik alan ($\text{T}$), $I$: Akım ($\text{A}$), $L$: Telin alan içindeki uzunluğu ($\text{m}$)
+- **Elektrik motorları** (vantilatör, matkap, elektrikli araba) işte bu kuvvetle döner!
+</Callout>
+
+## 3. Paralel iki akım teli: Çeker mi, iter mi?
+
+İki paralel tel yan yanayken, 1. tel 2. telin üzerinde bir manyetik alan oluşturur ve ona kuvvet uygular (2. tel de 1. tele eşit ve zıt kuvvet uygular):
+
+$$
+\frac{F}{L} = \frac{\mu_0 I_1 I_2}{2\pi d}
+$$
+
+- Akımlar **AYNI yönde** ise teller birbirini **ÇEKER!**
+- Akımlar **ZIT yönde** ise teller birbirini **İTER!**
+
+<Callout type="dikkat" title="Elektrik yükleriyle karıştırma!">
+Elektrik yüklerinde "aynı işaret iter, zıt işaret çeker" demiştik. Paralel akım tellerinde ise tam **tersidir**: **aynı yönlü akımlar ÇEKER**, **zıt yönlü akımlar İTER**!
+</Callout>
+
+## Simülasyonla keşfet: İki akım telini etkileştir!
+
+Aşağıdaki simülasyonda yan yana iki uzun tel ve üzerlerinden akan akımlar ($I_1, I_2$) görüyorsun. Teller aralarındaki kuvvete göre hafifçe esniyor! Şunları sırayla dene:
+
+1. **🧲 Aynı yönlü (Çeker!)** düğmesine bas: iki telin nasıl birbirine doğru esnediğine ve turuncu kuvvet oklarına bak.
+2. Şimdi **💥 Zıt yönlü (İter!)** seç: teller bu kez birbirini dışarı itiyor!
+3. Akımları sabit tutup **Teller arası mesafe $d$** değerini $6\ \text{cm}$'den $12\ \text{cm}$'ye (iki katına) çıkar. $F/L$ değeri $4$ kat mı, yoksa **$2$ kat mı** azaldı? 🤔
+
+<WireForceSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Paralel iki tel arasındaki kuvvet uzaklığın karesiyle değil, **kendisiyle ters orantılıdır** ($F/L \propto 1/d$)! Bu yüzden mesafe $2$ katına çıkınca kuvvet tam **yarıya iner** ($2$ kat azalır).
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Biot–Savart ve Ampère Yasaları">
+Keyfi şekilli bir telin manyetik alanı **Biot–Savart Yasası** ile ($d\vec{B} = \dfrac{\mu_0 I}{4\pi}\dfrac{d\vec{\ell}\times\hat{r}}{r^2}$), yüksek simetrili akım dağılımları (sonsuz tel, solenoid, toroid) ise **Ampère Yasası** ile hesaplanır:
+$$
+\oint \vec{B} \cdot d\vec{\ell} = \mu_0 I_{\text{iç}}
+$$
+</Callout>
+
+<Example title="Çözümlü Örnek: Manyetik alandaki bakır çubuk">
+$B = 0{,}4\ \text{T}$ büyüklüğündeki düzgün manyetik alana dik olarak yerleştirilmiş $L = 0{,}5\ \text{m}$ uzunluğundaki bir telden $I = 10\ \text{A}$ akım geçiyor. Tele etki eden manyetik kuvvet kaç Newton'dur?
+
+<Fragment slot="cozum">
+Tel manyetik alana dik olduğundan $\sin 90^\circ = 1$:
+$$
+F = B I L = 0{,}4 \cdot 10 \cdot 0{,}5 = 2\ \text{N}
+$$
+
+**Kontrol:** $0{,}4 \cdot 10 = 4$ ve $4 \cdot 0{,}5 = 2\ \text{N}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Yan yana paralel iki uzun telden **aynı yönde** elektrik akımı geçmektedir. Bu iki tel birbirine nasıl kuvvet uygular?"
+  options={["Birbirini iterler", "Birbirini çekerler", "Birbirine kuvvet uygulamazlar", "Yalnızca büyük akımlı tel diğerini çeker"]}
+  answer={1}
+  explanation="Aynı yönde akım taşıyan paralel teller birbirini **eşit büyüklükte kuvvetle çeker**; zıt yönlü akım taşıyanlar ise birbirini iter."
+/>
+
+<NumericQuestion
+  question="$B = 0{,}5\ \text{T}$ manyetik alana dik yerleştirilen $L = 2\ \text{m}$ uzunluğundaki bir telden $I = 3\ \text{A}$ akım geçiyor. Tele etki eden kuvvet kaç Newton'dur?"
+  answer={3}
+  unit="N"
+  hint="$F = B \cdot I \cdot L$"
+  explanation="$F = 0{,}5 \cdot 3 \cdot 2 = 3\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="Paralel iki tel arasındaki çekme kuvveti, aralarındaki mesafe $d = 4\ \text{cm}$ iken $60\ \mu\text{N}$'dur. Akımlar sabit kalırken mesafe $d = 12\ \text{cm}$ yapılırsa kuvvet kaç $\mu\text{N}$ olur?"
+  answer={20}
+  unit="μN"
+  hint="$F \propto 1/d$ (ters orantılı, karesi değil!)"
+  explanation="Mesafe $3$ katına çıktığı için kuvvet $3$ kat azalır: $60 / 3 = 20\ \mu\text{N}$."
+/>
+
+## Özet
+
+- Düz telin manyetik alanı: $B = \dfrac{\mu_0 I}{2\pi r}$ (tel etrafında çemberler).
+- Tele etki eden kuvvet: $F = B I L \sin\theta$ (elektrik motorlarının temeli).
+- Paralel teller: **Aynı yön → çeker**, **zıt yön → iter** ($F/L \propto I_1 I_2 / d$).

@@ -1,0 +1,90 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import UnitCard from '../../components/UnitCard.astro';
+import { units } from '../../data/units';
+import { getLessons } from '../../utils/lessons';
+
+const lessons = await getLessons();
+const idsOf = (slug: string) => lessons.filter((l) => l.data.unit === slug).map((l) => l.id);
+const liseUnits = units.filter((u) => u.track === 'lise' || u.track === 'ortak');
+const uniOnlyUnits = units.filter((u) => u.track === 'universite');
+---
+
+<BaseLayout title="Konular" description="Açık Fizik'teki tüm lise (TYT/AYT) ve üniversite (Fizik I–II, Modern) konuları.">
+  <div class="container">
+    <h1>Konular</h1>
+    <p class="lead">Seviyeni seç ve üniteleri sırayla takip et. Her derste hem sade lise anlatımı hem de üniversite düzeyinde derinleşme notları bulunur.</p>
+
+    <div class="track-tabs" role="tablist" aria-label="Seviye filtresi">
+      <button type="button" class="t-tab active" data-filter="all">🌐 Tüm Müfredat ({units.length} Ünite)</button>
+      <button type="button" class="t-tab" data-filter="lise">🎒 Lise · TYT / AYT ({liseUnits.length} Ünite)</button>
+      <button type="button" class="t-tab" data-filter="universite">🎓 Üniversite · İleri & Modern ({uniOnlyUnits.length} Ünite)</button>
+    </div>
+    <p class="filter-info" id="filter-info" hidden>
+      💡 Not: Klasik Mekanik, Elektrik, Manyetizma ve Dalgalar derslerinin tamamında <strong>Üniversite öğrencileri için</strong> kalkülüs/diferansiyel kutuları da yer alır.
+    </p>
+
+    <div class="unit-grid" id="unit-grid">
+      {units.map((u) => <UnitCard unit={u} lessonIds={idsOf(u.slug)} />)}
+    </div>
+
+    <div class="soon card">
+      <strong>🌟 {units.length} Ünitelik Tam Müfredat Yayında!</strong> Madde ve Isı'dan Klasik Mekaniğe, Elektromanyetizma ve Dalga Optiğinden Kuantum, Parçacık Fiziği, Genel Görelilik ve Kaos Teorisine kadar her ünitede interaktif simülasyonlar ve SAT tarzı sınav motoru seni bekliyor.
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  const tabs = [...document.querySelectorAll<HTMLButtonElement>('.t-tab')];
+  const cards = [...document.querySelectorAll<HTMLElement>('#unit-grid .unit-card')];
+  const info = document.getElementById('filter-info')!;
+  tabs.forEach((t) =>
+    t.addEventListener('click', () => {
+      tabs.forEach((x) => x.classList.remove('active'));
+      t.classList.add('active');
+      const f = t.dataset.filter!;
+      info.hidden = f !== 'universite';
+      cards.forEach((c) => {
+        const tr = c.dataset.track!;
+        const show =
+          f === 'all' ? true
+            : f === 'lise' ? (tr === 'lise' || tr === 'ortak')
+            : tr === 'universite';
+        c.hidden = !show;
+        if (show) {
+          c.classList.add('is-visible');
+          c.setAttribute('data-reveal', 'in');
+        }
+      });
+    }),
+  );
+</script>
+
+<style>
+  .lead { color: var(--text-muted); font-size: 1.08rem; max-width: 720px; }
+  .track-tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 1.3rem 0; }
+  .t-tab {
+    border: 1.5px solid var(--border);
+    background: var(--surface);
+    color: var(--text-muted);
+    padding: 0.55em 1em;
+    border-radius: 12px;
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s var(--ease-out);
+  }
+  .t-tab:hover { border-color: var(--primary); color: var(--primary); }
+  .t-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .unit-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+    gap: 1.2rem;
+    margin-top: 1.2rem;
+  }
+  .unit-grid :global([hidden]) { display: none !important; }
+  .filter-info { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 0.6rem; padding: 0.65rem 0.95rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; }
+  .soon { margin-top: 2rem; color: var(--text-muted); }
+  h1 { margin-top: 1.2em; }
+</style>

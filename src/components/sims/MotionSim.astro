@@ -1,0 +1,153 @@
+---
+// Sabit ivmeli doğrusal hareket simülasyonu: araba + x–t ve v–t grafikleri
+---
+
+<af-motion class="widget">
+  <div class="widget-header">🚗 Simülasyon: Sabit İvmeli Hareket</div>
+  <div class="widget-body">
+    <canvas aria-label="Hareket eden araba ve konum-zaman, hız-zaman grafikleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Başlangıç konumu x₀ <output data-for="x0" data-unit="m"></output></label>
+        <input type="range" name="x0" min="-20" max="40" step="1" value="0" />
+      </div>
+      <div class="control">
+        <label>Başlangıç hızı v₀ <output data-for="v0" data-unit="m/s"></output></label>
+        <input type="range" name="v0" min="-15" max="20" step="0.5" value="5" />
+      </div>
+      <div class="control">
+        <label>İvme a <output data-for="a" data-unit="m/s²"></output></label>
+        <input type="range" name="a" min="-4" max="4" step="0.1" value="1" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">▶ Başlat</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Sıfırla</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">t = <b data-r="t">0</b> s</span>
+      <span class="readout">x = <b data-r="x">0</b> m</span>
+      <span class="readout">v = <b data-r="v">0</b> m/s</span>
+      <span class="readout">Yer değiştirme Δx = <b data-r="dx">0</b> m</span>
+    </div>
+  </div>
+</af-motion>
+
+<script>
+  import { fitCanvas, themeColors, arrow, plot, bindRange, fmt } from '../../scripts/canvas';
+
+  const T_MAX = 10;
+
+  class AfMotion extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0;
+      let running = false;
+      let last = 0;
+      const reset = () => {
+        t = 0;
+        running = false;
+        playBtn.textContent = '▶ Başlat';
+        draw();
+      };
+      const x0 = bindRange(this, 'x0', reset, 0);
+      const v0 = bindRange(this, 'v0', reset, 1);
+      const a = bindRange(this, 'a', reset, 1);
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const pos = (tt: number) => x0() + v0() * tt + 0.5 * a() * tt * tt;
+      const vel = (tt: number) => v0() + a() * tt;
+
+      let cv = fitCanvas(canvas, 0.62);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Tüm hareket boyunca konum ve hız aralığı
+        let xmin = Infinity, xmax = -Infinity, vmin = Infinity, vmax = -Infinity;
+        for (let i = 0; i <= 100; i++) {
+          const tt = (i / 100) * T_MAX;
+          xmin = Math.min(xmin, pos(tt)); xmax = Math.max(xmax, pos(tt));
+          vmin = Math.min(vmin, vel(tt)); vmax = Math.max(vmax, vel(tt));
+        }
+        xmin = Math.min(xmin, 0) - 5; xmax = Math.max(xmax, 10) + 5;
+        vmin = Math.min(vmin, 0) - 1; vmax = Math.max(vmax, 0) + 1;
+
+        // Pist
+        const trackY = H * 0.26;
+        const pad = 30;
+        const sx = (x: number) => pad + ((x - xmin) / (xmax - xmin)) * (W - 2 * pad);
+        ctx.strokeStyle = c.muted;
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(pad, trackY); ctx.lineTo(W - pad, trackY); ctx.stroke();
+        const span = xmax - xmin;
+        const step = [5, 10, 20, 50, 100, 200, 500].find((s) => span / s <= 10) ?? 1000;
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+        for (let x = Math.ceil(xmin / step) * step; x <= xmax; x += step) {
+          ctx.beginPath(); ctx.moveTo(sx(x), trackY); ctx.lineTo(sx(x), trackY + (x === 0 ? 10 : 6)); ctx.stroke();
+          ctx.fillText(x + ' m', sx(x), trackY + 12);
+        }
+        // Başlangıç işareti
+        ctx.strokeStyle = c.accent; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(sx(x0()), trackY - 40); ctx.lineTo(sx(x0()), trackY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Araba
+        const px = sx(pos(t));
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.roundRect(px - 20, trackY - 26, 40, 16, 5); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(px - 11, trackY - 36, 22, 12, 4); ctx.fill();
+        ctx.fillStyle = c.text;
+        ctx.beginPath(); ctx.arc(px - 11, trackY - 7, 5, 0, Math.PI * 2); ctx.arc(px + 11, trackY - 7, 5, 0, Math.PI * 2); ctx.fill();
+        const v = vel(t);
+        arrow(ctx, px, trackY - 50, px + v * 4, trackY - 50, c.success, Math.abs(v) > 1 ? 'v' : undefined);
+        if (Math.abs(a()) > 0.05) arrow(ctx, px, trackY - 64, px + a() * 12, trackY - 64, c.danger, 'a', 2);
+
+        // Grafikler
+        const gy = H * 0.44, gh = H - gy - 8, gap = 14, gw = (W - gap) / 2;
+        const ghost = (f: (t: number) => number) => Array.from({ length: 101 }, (_, i) => ({ t: (i / 100) * T_MAX, v: f((i / 100) * T_MAX) }));
+        const traced = (f: (t: number) => number) => Array.from({ length: 81 }, (_, i) => ({ t: (i / 80) * t, v: f((i / 80) * t) }));
+        const faded = c.border;
+        plot(ctx, { x: 0, y: gy, w: gw, h: gh }, ghost(pos), { tMax: T_MAX, vMin: xmin, vMax: xmax, color: faded, label: 'Konum – zaman (x–t)', colors: c });
+        if (t > 0) plot(ctx, { x: 0, y: gy, w: gw, h: gh }, traced(pos), { tMax: T_MAX, vMin: xmin, vMax: xmax, color: c.primary, label: 'Konum – zaman (x–t)', colors: { ...c, surface: 'transparent', border: 'transparent' } });
+        plot(ctx, { x: gw + gap, y: gy, w: gw, h: gh }, ghost(vel), { tMax: T_MAX, vMin: vmin, vMax: vmax, color: faded, label: 'Hız – zaman (v–t)', colors: c });
+        if (t > 0) plot(ctx, { x: gw + gap, y: gy, w: gw, h: gh }, traced(vel), { tMax: T_MAX, vMin: vmin, vMax: vmax, color: c.success, label: 'Hız – zaman (v–t)', colors: { ...c, surface: 'transparent', border: 'transparent' } });
+
+        r('t').textContent = fmt(t, 1);
+        r('x').textContent = fmt(pos(t), 1);
+        r('v').textContent = fmt(v, 1);
+        r('dx').textContent = fmt(pos(t) - x0(), 1);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        t = Math.min(t + dt, T_MAX);
+        draw();
+        if (t >= T_MAX) { running = false; playBtn.textContent = '▶ Başlat'; return; }
+        requestAnimationFrame(loop);
+      };
+
+      playBtn.addEventListener('click', () => {
+        if (running) { running = false; playBtn.textContent = '▶ Devam'; return; }
+        if (t >= T_MAX) t = 0;
+        running = true; playBtn.textContent = '⏸ Duraklat';
+        last = performance.now();
+        requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.62); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-motion')) customElements.define('af-motion', AfMotion);
+</script>
+
+<style>
+  af-motion { display: block; }
+</style>

@@ -1,0 +1,101 @@
+---
+title: Enerji Bant Teorisi ve Yarı İletkenler
+description: Bakır neden elektriği kolayca iletir, elmas neden yalıtkandır ve silisyum nasıl tüm bilgisayarların kalbi oldu?
+unit: yari-iletkenler
+order: 1
+duration: 16
+level: İleri
+objectives:
+  - Valans bandı, iletim bandı ve yasak enerji aralığı ($E_g$) kavramlarını açıklamak
+  - İletken, yarı iletken ve yalıtkanları bant aralığına göre ayırt etmek
+  - Katkılama (n-tipi ve p-tipi yarı iletken) ile iletkenliğin nasıl ayarlandığını kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BandGapSim from '../../../components/sims/BandGapSim.astro';
+
+## Neden bakır kablo, cam yalıtkan, silisyum ise işlemci?
+
+Tek bir izole atomda elektronlar kesikli enerji seviyelerindeydi. Ancak milyarlarca atom bir araya gelip bir **kristal katı** oluşturduğunda bu seviyeler üst üste binip geniş **enerji bantlarına** dönüşür:
+
+- **Valans Bandı:** Atomlara bağlı elektronların oturduğu alt enerji bandı.
+- **İletim Bandı:** Elektronların kristal içinde serbestçe akıp elektrik akımı taşıyabildiği üst bant.
+- **Yasak Enerji Aralığı ($E_g$):** İki bant arasındaki boşluk!
+
+<Callout type="formul" title="Bant Aralığına Göre Katılar ve Optik Eşik">
+- **İletken (Metal):** $E_g = 0$ (bantlar çakışıktır, serbest elektron bol).
+- **Yarı İletken (Si, Ge):** $E_g \approx 0{,}7\text{–}3{,}0\ \text{eV}$ (Silisyum: $1{,}1\ \text{eV}$).
+- **Yalıtkan (Cam, Elmas):** $E_g > 4\ \text{eV}$ (elektronlar atlayamaz).
+
+Bir fotonun elektronu iletim bandına çıkarabilmesi için en büyük dalga boyu:
+$$
+E_{\text{foton}} = \frac{hc}{\lambda} \ge E_g \qquad \Longrightarrow \qquad \lambda_{\text{maks}} = \frac{1240\ \text{eV}\cdot\text{nm}}{E_g\text{ (eV)}}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Yarı iletkenler ısındıkça dirençleri AZALIR!">
+Bakır gibi metaller ısındığında atom titreşimleri elektronları daha çok saçtığı için dirençleri **artar**. Oysa Silisyum gibi saf yarı iletkenler ısındığında çok daha fazla elektron yasak aralığı ($E_g$) atlayıp iletim bandına geçer — bu yüzden yarı iletkenlerin direnci **düşer**, iletkenliği **artar**!
+</Callout>
+
+## Simülasyonla keşfet: Bant aralığı ve termal sıçrama
+
+Aşağıda valans bandı (yeşil), yasak aralık ($E_g$) ve iletim bandını (mavi) canlı görüyorsun. Şunları sırayla dene:
+
+1. **⚡ Bakır (0 eV)** seç: yasak aralık yok, iletim bandı serbest elektronlarla dolu!
+2. **💎 Elmas (5,5 eV)** seç ve sıcaklığı $800\ \text{K}$'ye kadar çıkar: yasak aralık o kadar geniş ki tek bir elektron bile atlayamıyor (mükemmel yalıtkan).
+3. **💻 Silisyum (1,1 eV)** seç ve sıcaklığı $200\ \text{K}$'den $700\ \text{K}$'ye kaydır: iletim bandına geçen mavi elektronların ve altta bıraktıkları kırmızı **pozitif oyukların** hızla arttığını izle!
+
+<BandGapSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Yarı iletkende her bir elektron iletim bandına sıçradığında valans bandında geride pozitif yüklü bir boşluk (**oyuk / hole**) bırakır. Ayrıca Silisyuma çok az Fosfor (5 valans elektronu) ekleyerek **n-tipi**, Bor (3 valans elektronu) ekleyerek **p-tipi** yarı iletken üretilir (**katkılama / doping**)!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Fermi–Dirac dağılımı">
+$T$ sıcaklığında $E$ enerjili bir durumun elektron tarafından doldurulma olasılığı **Fermi–Dirac fonksiyonu** ile verilir: $f(E) = \dfrac{1}{e^{(E - E_F)/(k_B T)} + 1}$. Saf yarı iletkenlerde Fermi seviyesi $E_F$ yasak aralığın tam ortasındadır ve taşıyıcı yoğunluğu $n_i \propto T^{3/2} e^{-E_g / (2k_B T)}$ ile sıcaklığa üstel olarak bağlıdır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Silisyum güneş pilinin dalga boyu sınırı">
+Silisyumun yasak enerji aralığı $E_g = 1{,}1\ \text{eV}$'dir ($hc = 1240\ \text{eV}\cdot\text{nm}$). Bir fotonun Silisyumda elektronu iletim bandına çıkarabilmesi için dalga boyu en fazla kaç nm olabilir?
+
+<Fragment slot="cozum">
+Eşik koşulu $hc / \lambda_{\text{maks}} = E_g$:
+$$
+\lambda_{\text{maks}} = \frac{1240}{1{,}1} \approx 1127\ \text{nm}
+$$
+Görünür ışık $400\text{–}700\ \text{nm}$ aralığında olduğundan Silisyum güneş panelleri tüm görünür ışığı ve yakın kızılötesini elektriğe çevirebilir!
+
+**Kontrol:** $1240 / 1127 \approx 1{,}10\ \text{eV}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Sıcaklık artırıldığında **saf bir yarı iletkenin** (örneğin Silisyumun) elektrik iletkenliği nasıl değişir?"
+  options={["Azalır", "Artar (direnci düşer)", "Hiç değişmez", "Sıfıra düşer"]}
+  answer={1}
+  explanation="Sıcaklık arttıkça daha fazla elektron $E_g$ yasak aralığını aşarak iletim bandına geçer; yük taşıyıcı sayısı hızla büyüdüğü için iletkenlik **artar**."
+/>
+
+<NumericQuestion
+  question="Yasak enerji aralığı $E_g = 2{,}0\ \text{eV}$ olan bir yarı iletkende elektron uyarabilecek fotonun maksimum dalga boyu kaç nm'dir? ($hc = 1240\ \text{eV}\cdot\text{nm}$)"
+  answer={620}
+  unit="nm"
+  hint="$\lambda_{\text{maks}} = 1240 / E_g$"
+  explanation="$\lambda_{\text{maks}} = 1240 / 2{,}0 = 620\ \text{nm}$."
+/>
+
+<NumericQuestion
+  question="Yasak aralığı $E_g = 3{,}1\ \text{eV}$ olan geniş bantlı bir yarı iletkeni uyarabilecek en büyük dalga boyu kaç nm'dir? ($hc = 1240\ \text{eV}\cdot\text{nm}$)"
+  answer={400}
+  unit="nm"
+  hint="$\lambda_{\text{maks}} = 1240 / 3{,}1$"
+  explanation="$\lambda_{\text{maks}} = 1240 / 3{,}1 = 400\ \text{nm}$ (mor ışık sınırı)."
+/>
+
+## Özet
+
+- Katılar yasak aralık $E_g$'ye göre iletken ($0$), yarı iletken ($1\text{–}3\ \text{eV}$) ve yalıtkan ($>4\ \text{eV}$) olarak ayrılır.
+- Yarı iletkenlerin iletkenliği sıcaklıkla ve katkılama (n-tipi / p-tipi) ile kontrol edilir.

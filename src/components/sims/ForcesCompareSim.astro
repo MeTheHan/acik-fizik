@@ -1,0 +1,131 @@
+---
+// Doğanın 4 Temel Kuvveti: Menzil ve Göreli Şiddet Karşılaştırması
+---
+
+<af-forces class="widget">
+  <div class="widget-header">⚡ Simülasyon: Doğanın 4 Temel Kuvveti (Menzil ve Şiddet)</div>
+  <div class="widget-body">
+    <canvas aria-label="Uzaklığa göre Güçlü, Elektromanyetik, Zayıf ve Kütle Çekimi kuvvetlerinin karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Ölçek log₁₀(r / m) <output data-for="lr" data-unit=""></output></label>
+        <input type="range" name="lr" min="-16" max="0" step="1" value="-15" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-lr="-15">☢️ Çekirdek (10⁻¹⁵ m)</button>
+      <button type="button" class="btn-sm" data-lr="-10">⚛️ Atom (10⁻¹⁰ m)</button>
+      <button type="button" class="btn-sm" data-lr="0">🌍 Makro Ölçek (1 m)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Uzaklık r = <b data-r="r">10⁻¹⁵ m</b></span>
+      <span class="readout">Baskın kuvvet: <b data-r="dom">Güçlü Nükleer</b></span>
+      <span class="readout">Aracı bozon: <b data-r="bos">Gluon (g)</b></span>
+    </div>
+    <p class="sim-note"><b>10⁻¹⁵ m</b>'de Güçlü Nükleer kuvvet protonların elektriksel itmesini $100\times$ yener! Ama menzili kısadır: <b>10⁻¹⁰ m</b>'ye çıkınca sıfırlanır ve atomda <b>Elektromanyetik kuvvet</b> (foton) hüküm sürer!</p>
+  </div>
+</af-forces>
+
+<script>
+  import { fitCanvas, themeColors, bindRange } from '../../scripts/canvas';
+
+  class AfForces extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const lrIn = bindRange(this, 'lr', () => draw(), 0);
+      const slider = this.querySelector<HTMLInputElement>('input[name="lr"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-lr]').forEach((b) =>
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.lr!;
+          slider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.46);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const lr = lrIn();
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Göreli etki çubukları (görsel log ölçeği 0..100%)
+        const strong = lr <= -15 ? 100 : lr === -14 ? 32 : 0;
+        const em = 78; // sonsuz menzil (1/r²)
+        const weak = lr <= -16 ? 55 : lr === -15 ? 24 : 0;
+        const grav = lr >= -2 ? 46 : 12; // makro ölçekte nötr kütlelerle baskın!
+
+        const bars = [
+          { name: 'Güçlü Nükleer (Gluon)', val: strong, col: '#e03131', range: 'Menzil: ~10⁻¹⁵ m' },
+          { name: 'Elektromanyetik (Foton)', val: em, col: '#1971c2', range: 'Menzil: ∞' },
+          { name: 'Zayıf Nükleer (W±, Z⁰)', val: weak, col: '#f08c00', range: 'Menzil: ~10⁻¹⁸ m' },
+          { name: 'Kütle Çekimi (Graviton?)', val: grav, col: '#2b8a3e', range: 'Menzil: ∞ (hep çeker!)' },
+        ];
+
+        const padL = 16, padR = 16, topY = 24;
+        const rowH = (H - 42) / 4;
+        const maxBarW = W - padL - padR - 180;
+
+        bars.forEach((b, i) => {
+          const y = topY + i * rowH;
+          ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+          ctx.fillText(b.name, padL, y + 14);
+          ctx.fillStyle = c.muted; ctx.font = '10px system-ui';
+          ctx.fillText(b.range, padL, y + 27);
+
+          const bx = padL + 172;
+          ctx.fillStyle = c.border; ctx.globalAlpha = 0.35;
+          ctx.fillRect(bx, y + 4, maxBarW, 18);
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = b.col;
+          const bw = (b.val / 100) * maxBarW;
+          ctx.fillRect(bx, y + 4, bw, 18);
+          if (b.val === 0) {
+            ctx.fillStyle = c.muted; ctx.font = '10px system-ui';
+            ctx.fillText('Menzil dışı (≈ 0)', bx + 6, y + 17);
+          }
+        });
+
+        out('r').textContent = lr === 0 ? '1 m' : `10^${lr} m`;
+        if (lr <= -15) {
+          out('dom').textContent = 'Güçlü Nükleer';
+          out('bos').textContent = 'Gluon (g)';
+        } else if (lr <= -3) {
+          out('dom').textContent = 'Elektromanyetik';
+          out('bos').textContent = 'Foton (γ)';
+        } else {
+          out('dom').textContent = 'EM & Kütle Çekimi (Gezegenlerde!)';
+          out('bos').textContent = 'Foton / Graviton';
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-forces')) customElements.define('af-forces', AfForces);
+</script>
+
+<style>
+  af-forces { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

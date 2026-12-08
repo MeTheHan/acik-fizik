@@ -1,0 +1,98 @@
+---
+title: Isı, Sıcaklık, Özısı ve Isıl Denge
+description: Isı ile sıcaklık neden aynı şey değildir? Özısı (Q = mcΔT), kalorimetre ve iki sıvının denge sıcaklığı.
+unit: isi-ve-sicaklik
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Isı (aktarılan enerji) ile sıcaklık (ortalama kinetik enerji göstergesi) arasındaki farkı açıklamak
+  - $Q = m c \Delta T$ formülüyle ısı alışverişi hesaplamak
+  - Isıca yalıtılmış ortamda ısıl denge sıcaklığını ($T_{\text{denge}}$) bulmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CalorimetrySim from '../../../components/sims/CalorimetrySim.astro';
+
+## Deniz neden kumsaldan daha geç ısınır?
+
+Yazın öğle vakti kumsalda çıplak ayakla yürümek imkânsızken denizin suyu hâlâ serindir! İkisi de aynı Güneş'in altında durduğu hâlde kum hızla kavrulur, su ise sıcaklığını çok yavaş değiştirir. Bunun sırrı suyun çok büyük **özısısıdır ($c$)**!
+
+Günlük dilde çok karıştırılan iki kavramı netleştirelim:
+- **Sıcaklık ($T$):** Madde moleküllerinin ortalama kinetik enerjisinin göstergesidir (**termometre** ile ölçülür, birimi $\text{K}$ veya $^\circ\text{C}$).
+- **Isı ($Q$):** Sıcaklığı farklı iki madde arasında **aktarılan enerjidir** (kalorimetre ile hesaplanır, birimi $\text{J}$ veya $\text{cal}$).
+
+<Callout type="formul" title="Özısı ve Isıl Denge">
+Hâl değişimi yoksa sıcaklığı $\Delta T$ kadar değiştirmek için gereken ısı:
+$$
+Q = m \, c \, \Delta T \qquad (c_{\text{su}} = 1\ \text{cal/(g}\cdot^\circ\text{C)} \approx 4186\ \text{J/(kg}\cdot\text{K)})
+$$
+Isıca yalıtılmış ortamda iki madde karıştırıldığında **alınan ısı = verilen ısı** ($Q_{\text{alınan}} = Q_{\text{verilen}}$):
+$$
+T_{\text{denge}} = \frac{m_1 c_1 T_1 + m_2 c_2 T_2}{m_1 c_1 + m_2 c_2}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Bir maddenin 'ısısı' olmaz, iç enerjisi olur!">
+"Suyun ısısı $40^\circ\text{C}$'dir" ifadesi fizikçe **yanlıştır**! $40^\circ\text{C}$ olan şey suyun **sıcaklığıdır**. Isı yalnızca sıcaklık farkı nedeniyle bir cisimden diğerine **akarken** tanımlanır.
+</Callout>
+
+## Simülasyonla keşfet: Sıcak ve soğuk suyu karıştır!
+
+Aşağıda $80^\circ\text{C}$ sıcak su ile $20^\circ\text{C}$ soğuk suyu karıştırıp denge sıcaklığını ($T_{\text{denge}}$) canlı izliyorsun. Şunları sırayla dene:
+
+1. İki kütleyi de **$150\ \text{g}$** (eşit kütle) yap: denge sıcaklığının tam ortalama ($50{,}0^\circ\text{C}$) olduğunu gör!
+2. Soğuk su kütlesini **$300\ \text{g}$**, sıcak suyu **$100\ \text{g}$** yap: denge sıcaklığı $20^\circ\text{C}$'ye doğru kayarak **$35{,}0^\circ\text{C}$**'ye düşer!
+
+<CalorimetrySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Isı her zaman sıcak maddeden soğuk maddeye akar; sıcaklıklar eşitlendiğinde ($T_{\text{denge}}$) ısı akışı durur. Denge sıcaklığı daima **ısı sığası ($C = mc$) büyük olan** maddenin ilk sıcaklığına daha yakın çıkar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sabit hacim ve sabit basınç özısıları">
+Gazlarda ısı eklenirken hacmin sabit tutulması ($C_V = (\partial U/\partial T)_V$) ile basıncın sabit tutulması ($C_P = C_V + R$, Mayer bağıntısı) farklıdır; çünkü sabit basınçta genleşen gaz dışarıya ek $P\Delta V$ işi yapar.
+</Callout>
+
+<Example title="Çözümlü Örnek: Sıcak ve soğuk suyun karışımı">
+$80^\circ\text{C}$ sıcaklıktaki $m_1 = 100\ \text{g}$ su ile $20^\circ\text{C}$ sıcaklıktaki $m_2 = 200\ \text{g}$ su ısıca yalıtılmış kapta karıştırılıyor. Denge sıcaklığı $T_{\text{denge}}$ kaç $^\circ\text{C}$ olur?
+
+<Fragment slot="cozum">
+İkisi de su olduğu için $c_1 = c_2 = 1$ sadeleşir:
+$$
+T_{\text{denge}} = \frac{m_1 T_1 + m_2 T_2}{m_1 + m_2} = \frac{100 \cdot 80 + 200 \cdot 20}{100 + 200} = \frac{8000 + 4000}{300} = \frac{12\,000}{300} = 40^\circ\text{C}
+$$
+**Kontrol:** Verilen ısı $100(80-40) = 4000\ \text{cal}$, alınan ısı $200(40-20) = 4000\ \text{cal}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Isı ve sıcaklık kavramlarıyla ilgili aşağıdakilerden hangisi **doğrudur**?"
+  options={["Sıcaklık kalorimetreyle ölçülür", "Isı bir enerji türüdür ve sıcak maddeden soğuk maddeye akar", "İki cismin sıcaklığı eşitse aralarında ısı akışı olur", "Özısı kütle arttıkça artar"]}
+  answer={1}
+  explanation="Isı, sıcaklık farkından dolayı aktarılan enerjidir; sıcaklıklar eşitlenince (ısıl denge) ısı akışı durur."
+/>
+
+<NumericQuestion
+  question="Kütlesi $m = 200\ \text{g}$ olan suyun ($c = 1\ \text{cal/(g}\cdot^\circ\text{C)}$) sıcaklığını $15^\circ\text{C}$ artırmak için kaç kalori ısı verilmelidir?"
+  answer={3000}
+  unit="cal"
+  hint="$Q = m \cdot c \cdot \Delta T$"
+  explanation="$Q = 200 \cdot 1 \cdot 15 = 3000\ \text{cal}$."
+/>
+
+<NumericQuestion
+  question="$60^\circ\text{C}$'deki $100\ \text{g}$ su ile $20^\circ\text{C}$'deki $100\ \text{g}$ su ısıca yalıtılmış kapta karıştırılırsa denge sıcaklığı kaç $^\circ\text{C}$ olur?"
+  answer={40}
+  unit="°C"
+  hint="Eşit kütleli aynı sıvılarda $T_{\text{denge}} = (T_1 + T_2) / 2$."
+  explanation="$T_{\text{denge}} = (60 + 20) / 2 = 40^\circ\text{C}$."
+/>
+
+## Özet
+
+- Sıcaklık $T$ (termometre), ısı $Q$ (aktarılan enerji); $Q = mc\Delta T$.
+- Isıl dengede $Q_{\text{alınan}} = Q_{\text{verilen}}$.

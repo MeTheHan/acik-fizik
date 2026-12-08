@@ -1,0 +1,95 @@
+---
+title: Hâl Değişimi ve Isınma Grafikleri
+description: Ocak yanmaya devam ederken kaynayan suyun sıcaklığı neden 100 °C'de takılı kalır? Erime ve buharlaşma ısısı.
+unit: isi-ve-sicaklik
+order: 2
+duration: 15
+level: Temel
+objectives:
+  - Hâl değişimi sırasında sıcaklığın neden sabit kaldığını kinetik ve potansiyel enerjiyle açıklamak
+  - Erime ısısı ($Q = m L_e$) ve buharlaşma ısısı ($Q = m L_b$) hesaplamaları yapmak
+  - Sıcaklık–ısı grafiğindeki eğimli ve yatay bölgeleri yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PhaseChangeSim from '../../../components/sims/PhaseChangeSim.astro';
+
+## Kaynayan suyun altını daha çok açarsan su $120^\circ\text{C}$ olur mu?
+
+**Hayır!** Deniz seviyesinde açık bir tencerede kaynayan suyun altını ne kadar açarsan aç, termometre tam **$100^\circ\text{C}$**'de çakılı kalır! Peki ocağın verdiği tüm o ısı nereye gidiyor?
+
+Verilen ısı moleküllerin hızını (kinetik enerji / sıcaklık) artırmak yerine, sıvı molekülleri arasındaki çekim bağlarını koparıp onları gaza dönüştürmeye (**potansiyel enerjiye**) harcanıyor!
+
+<Callout type="formul" title="Hâl Değişimi Isısı">
+Saf bir maddenin sabit sıcaklıkta tamamen hâl değiştirmesi için gereken ısı:
+$$
+Q = m \cdot L
+$$
+Su için temel sabitler:
+- **Erime ısısı ($0^\circ\text{C}$):** $L_e = 80\ \text{cal/g}$
+- **Buharlaşma ısısı ($100^\circ\text{C}$):** $L_b = 540\ \text{cal/g}$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Kaynar su buharı neden kaynar sudan çok daha ağır yakar?">
+$100^\circ\text{C}$'deki $1\ \text{g}$ su buharı eline değip $100^\circ\text{C}$ suya yoğuştuğunda bile fazladan **$540\ \text{cal}$** gizli buharlaşma ısısını derine bırakır — $100^\circ\text{C}$ sudan $0^\circ\text{C}$ suya soğumaktan ($100\ \text{cal}$) $5$ kat fazla enerji!
+</Callout>
+
+## Simülasyonla keşfet: Buzdan buhara ısınma eğrisi
+
+Aşağıda $-20^\circ\text{C}$'deki $1\ \text{g}$ buza ısı verdikçe sıcaklığın nasıl değiştiğini izliyorsun. Şunları sırayla dene:
+
+1. **🧊 Erime Platosu (0 °C)** ve **♨️ Kaynama Platosu (100 °C)** düğmelerine bas: bu iki yatay bölgede $Q$ arttığı hâlde sıcaklığın **hiç değişmediğini** gör!
+2. Kaynama platosunun ($540\ \text{cal}$) erime platosundan ($80\ \text{cal}$) neredeyse **$7$ kat daha uzun** olduğuna dikkat et!
+
+<PhaseChangeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Sıcaklık–ısı grafiğinde **eğimli bölgelerde** tek bir hâl vardır ($Q = mc\Delta T$, kinetik enerji artar); **yatay platolarda** ise iki hâl bir arada bulunur ($Q = mL$, sıcaklık sabit, potansiyel enerji artar)!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Clausius–Clapeyron Bağıntısı">
+Kaynama ve erime noktaları basınca bağlıdır (düdüklü tencerede basınç arttığı için su $\sim 120^\circ\text{C}$'de kaynar!). Faz sınır eğrisinin eğimi $\dfrac{dP}{dT} = \dfrac{L}{T\Delta v}$ ile verilir. Buzun hacmi suyunkinden büyük olduğu için ($\Delta v < 0$) basınç artınca buzun erime noktası **düşer**!
+</Callout>
+
+<Example title="Çözümlü Örnek: $0^\circ\text{C}$ buzu tamamen eritmek">
+$0^\circ\text{C}$ sıcaklıktaki $m = 50\ \text{g}$ buzu tamamen $0^\circ\text{C}$ suya dönüştürmek için kaç kalori ısı gerekir? ($L_e = 80\ \text{cal/g}$)
+
+<Fragment slot="cozum">
+Sıcaklık değişmeden yalnızca hâl değişimi gerçekleştiği için:
+$$
+Q = m \cdot L_e = 50 \cdot 80 = 4000\ \text{cal}
+$$
+**Kontrol:** $4000 / 80 = 50\ \text{g}$ buz ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Saf bir katı madde erime sıcaklığında ısıtılırken tamamen eriyene kadar geçen sürede aşağıdakilerden hangisi gerçekleşir?"
+  options={["Sıcaklığı sürekli artar", "Sıcaklığı sabit kalır, iç potansiyel enerjisi artar", "Kinetik enerjisi artar, potansiyel enerjisi azalır", "Kütlesi azalır"]}
+  answer={1}
+  explanation="Saf maddeler hâl değiştirirken sıcaklıkları (ortalama kinetik enerji) **sabit kalır**; alınan ısı bağları kırmak için **potansiyel enerjiye** dönüşür."
+/>
+
+<NumericQuestion
+  question="$100^\circ\text{C}$ kaynama sıcaklığındaki $m = 10\ \text{g}$ suyu tamamen $100^\circ\text{C}$ su buharına dönüştürmek için kaç kalori ısı gerekir? ($L_b = 540\ \text{cal/g}$)"
+  answer={5400}
+  unit="cal"
+  hint="$Q = m \cdot L_b$"
+  explanation="$Q = 10 \cdot 540 = 5400\ \text{cal}$."
+/>
+
+<NumericQuestion
+  question="$0^\circ\text{C}$'deki $m = 20\ \text{g}$ buzu önce tamamen eritip ardından sıcaklığını $20^\circ\text{C}$'ye çıkarmak için toplam kaç kalori ısı gerekir? ($L_e = 80\ \text{cal/g}$, $c_{\text{su}} = 1\ \text{cal/(g}\cdot^\circ\text{C)}$)"
+  answer={2000}
+  unit="cal"
+  hint="$Q_{\text{top}} = m L_e + m c \Delta T$"
+  explanation="$Q = 20 \cdot 80 + 20 \cdot 1 \cdot 20 = 1600 + 400 = 2000\ \text{cal}$."
+/>
+
+## Özet
+
+- Hâl değişiminde sıcaklık sabit kalır: $Q = mL$ (su için $L_e = 80\ \text{cal/g}$, $L_b = 540\ \text{cal/g}$).
+- Eğimli bölgeler $Q = mc\Delta T$ (kinetik), yatay platolar $Q = mL$ (potansiyel) değişimidir.

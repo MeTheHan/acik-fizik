@@ -1,0 +1,121 @@
+---
+// Güç yarışı: aynı yükü aynı yüksekliğe farklı güçteki iki motor kaldırır
+---
+
+<af-power class="widget">
+  <div class="widget-header">🏗️ Simülasyon: Güç Yarışı</div>
+  <div class="widget-body">
+    <canvas aria-label="Farklı güçteki iki vinç aynı yükü kaldırıyor"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yükün kütlesi m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="50" max="500" step="10" value="200" />
+      </div>
+      <div class="control">
+        <label>Yükseklik h <output data-for="h" data-unit="m"></output></label>
+        <input type="range" name="h" min="5" max="30" step="1" value="15" />
+      </div>
+      <div class="control">
+        <label>Mavi vinç gücü P₁ <output data-for="p1" data-unit="kW"></output></label>
+        <input type="range" name="p1" min="1" max="20" step="0.5" value="6" />
+      </div>
+      <div class="control">
+        <label>Turuncu vinç gücü P₂ <output data-for="p2" data-unit="kW"></output></label>
+        <input type="range" name="p2" min="1" max="20" step="0.5" value="3" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="go">🏁 Yarışı başlat</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Her vincin yaptığı iş W = mgh = <b data-r="W">0</b> J</span>
+      <span class="readout">Mavi: <b data-r="t1">0</b> s</span>
+      <span class="readout">Turuncu: <b data-r="t2">0</b> s</span>
+      <span class="readout">Kronometre: <b data-r="t">0</b> s</span>
+    </div>
+    <p class="sim-note">İki vinç de <b>aynı işi</b> yapar; daha güçlü olan bu işi <b>daha kısa sürede</b> bitirir: t = W / P. (g = 9,8 m/s²)</p>
+  </div>
+</af-power>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8;
+
+  class AfPower extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0, running = false, last = 0;
+      const reset = () => { t = 0; running = false; draw(); };
+      const m = bindRange(this, 'm', reset, 0);
+      const h = bindRange(this, 'h', reset, 0);
+      const p1 = bindRange(this, 'p1', reset, 1);
+      const p2 = bindRange(this, 'p2', reset, 1);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+      const W = () => m() * G * h();
+      const times = () => [W() / (p1() * 1000), W() / (p2() * 1000)];
+
+      const draw = () => {
+        const { ctx, width: Wd, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, Wd, H);
+        const ground = H - 24, top = 34, maxH = 30;
+        const Y = (y: number) => ground - (y / maxH) * (ground - top);
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, ground); ctx.lineTo(Wd, ground); ctx.stroke();
+        // Hedef yükseklik
+        ctx.setLineDash([5, 4]); ctx.strokeStyle = c.success;
+        ctx.beginPath(); ctx.moveTo(0, Y(h())); ctx.lineTo(Wd, Y(h())); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = c.success; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(`hedef: ${h()} m`, 6, Y(h()) - 6);
+        const [t1, t2] = times();
+        const cols = [c.primary, c.accent];
+        [t1, t2].forEach((tt, i) => {
+          const cx = Wd * (i ? 0.7 : 0.3);
+          const y = h() * Math.min(1, t / tt);
+          // Vinç kulesi ve kolu
+          ctx.fillStyle = c.border;
+          ctx.fillRect(cx - 70, top - 14, 8, ground - top + 14);
+          ctx.fillRect(cx - 70, top - 14, 80, 6);
+          ctx.strokeStyle = c.text; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(cx, top - 8); ctx.lineTo(cx, Y(y) - 20); ctx.stroke();
+          // Yük
+          const s = 22 + m() / 25;
+          ctx.fillStyle = cols[i]; ctx.beginPath(); ctx.roundRect(cx - s / 2, Y(y) - 20, s, s * 0.8, 4); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`${m()} kg`, cx, Y(y) - 20 + s * 0.45);
+          // Güç etiketi ve durum
+          ctx.fillStyle = cols[i]; ctx.font = 'bold 13px system-ui';
+          ctx.fillText(`P = ${fmt(i ? p2() : p1(), 1)} kW`, cx - 30, top - 20);
+          if (t >= tt && t > 0) { ctx.fillStyle = c.success; ctx.fillText(`✓ ${fmt(tt, 2)} s`, cx + 40, Y(h()) + 18); }
+        });
+        r('W').textContent = fmt(W(), 0);
+        r('t1').textContent = fmt(t1, 2);
+        r('t2').textContent = fmt(t2, 2);
+        r('t').textContent = fmt(t, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const tMax = Math.max(...times());
+        t = Math.min(t + dt * Math.max(1, tMax / 8), tMax);
+        draw();
+        if (t < tMax) requestAnimationFrame(loop); else running = false;
+      };
+      this.querySelector('[data-act="go"]')!.addEventListener('click', () => {
+        t = 0; running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-power')) customElements.define('af-power', AfPower);
+</script>
+
+<style>
+  af-power { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

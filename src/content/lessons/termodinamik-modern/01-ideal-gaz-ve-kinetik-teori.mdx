@@ -1,0 +1,111 @@
+---
+title: İdeal Gaz Yasası ve Kinetik Teori
+description: Sıcaklık mikroskobik düzeyde aslında nedir? Zıplayan gaz molekülleri, Kelvin ölçeği ve PV = nRT.
+unit: termodinamik-modern
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - Sıcaklığı moleküllerin ortalama kinetik enerjisinin ölçüsü olarak açıklamak
+  - Santigrat (°C) ile Kelvin (K) sıcaklık ölçekleri arasında dönüşüm yapmak
+  - İdeal Gaz Yasasını ($PV = nRT$) basınç, hacim ve sıcaklık ilişkilerinde kullanmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import IdealGasSim from '../../../components/sims/IdealGasSim.astro';
+
+## Sıcaklık aslında nedir?
+
+Bir fincan sıcak çay ile bir bardak soğuk su arasındaki mikroskobik fark nedir? Çaydaki su molekülleri **çok daha hızlı** titreşir ve çarpışır; soğuk sudakiler ise daha yavaştır!
+
+Yani **sıcaklık**, maddedeki moleküllerin **ortalama öteleme kinetik enerjisinin** bir ölçüsüdür. Bir balonun içindeki **basınç** ise saniyede milyarlarca gaz molekülünün balonun duvarına çarpıp uyguladığı toplam itmedir!
+
+## Mutlak sıcaklık (Kelvin) ve İdeal Gaz Yasası
+
+Gaz yasalarında sıcaklığı asla Santigrat ($^\circ\text{C}$) cinsinden kullanmayız — her zaman **Kelvin ($\text{K}$)** kullanırız:
+
+$$
+T(\text{K}) = T(^\circ\text{C}) + 273
+$$
+
+$0\ \text{K}$ ($-273^\circ\text{C}$), moleküllerin kinetik enerjisinin minimuma indiği **mutlak sıfır** noktasıdır.
+
+Bir ideal gazın basıncı ($P$), hacmi ($V$), mol sayısı ($n$) ve Kelvin sıcaklığı ($T$) tek bir ünlü denklemle bağlıdır:
+
+<Callout type="formul" title="İdeal Gaz Yasası">
+$$
+P V = n R T \qquad \Rightarrow \qquad \frac{P_1 V_1}{T_1} = \frac{P_2 V_2}{T_2} \quad (\text{sabit } n \text{ için})
+$$
+Burada evrensel gaz sabiti $R \approx 8{,}31\ \text{J/(mol}\cdot\text{K)}$ (veya $0{,}082\ \text{L}\cdot\text{atm/(mol}\cdot\text{K)}$).
+</Callout>
+
+<Callout type="dikkat" title="En sık yapılan hata: 20°C'nin iki katı 40°C değildir!">
+Bir gazın sıcaklığını $20^\circ\text{C}$'den $40^\circ\text{C}$'ye çıkardığında basınç **iki katına çıkmaz!** Çünkü Kelvin cinsinden $293\ \text{K}$'den sadece $313\ \text{K}$'ye çıktın (yaklaşık %7 artış). Basıncı iki katına çıkarmak için Kelvin sıcaklığını iki katına ($293 \to 586\ \text{K}$, yani $313^\circ\text{C}$) çıkarman gerekir!
+</Callout>
+
+## Simülasyonla keşfet: Gazı ısıt ve sıkıştır!
+
+Aşağıdaki pistonlu silindirde gerçek gaz molekülleri duvarlara çarpıyor ve sağdaki manometre basıncı ($P$) canlı ölçüyor. Şunları sırayla dene:
+
+1. **🌡️ Oda (300 K, 6 L)** düğmesine bas: basınç tam $1{,}00\ \text{atm}$.
+2. Şimdi **🔥 Isıt (600 K → P×2)** düğmesine bas: sıcaklık Kelvin cinsinden $2$ katına çıktığında moleküllerin hızına ve basıncın tam **$2{,}00\ \text{atm}$** oluşuna bak!
+3. **⬇️ Sıkıştır (3 L → P×2)** düğmesine bas: sıcaklık sabitken hacmi yarıya indirdiğinde moleküller duvarlara $2$ kat daha sık çarpar → basınç yine **$2{,}00\ \text{atm}$** (Boyle Yasası)! 🤔
+
+<IdealGasSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$P \propto NT/V$: Basıncı artırmanın üç yolu vardır — daha fazla molekül eklemek ($N \uparrow$), sıcaklığı yükseltmek ($T \uparrow$) veya hacmi küçültmek ($V \downarrow$).
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kinetik teori ve $v_{\text{rms}}$">
+Tek atomlu bir ideal gazda molekül başına ortalama öteleme kinetik enerjisi yalnızca sıcaklığa bağlıdır:
+$$
+\overline{E}_k = \frac{1}{2}m v_{\text{rms}}^2 = \frac{3}{2} k_B T \qquad \Rightarrow \qquad v_{\text{rms}} = \sqrt{\frac{3 k_B T}{m}}
+$$
+Burada Boltzmann sabiti $k_B = R / N_A \approx 1{,}38 \times 10^{-23}\ \text{J/K}$.
+</Callout>
+
+<Example title="Çözümlü Örnek: Sıkıştırılan araba lastiği">
+Sabit sıcaklıkta ($T = \text{sabit}$) $V_1 = 6\ \text{L}$ hacminde ve $P_1 = 2\ \text{atm}$ basınçtaki bir ideal gaz, pistonla $V_2 = 2\ \text{L}$ hacme sıkıştırılıyor. Yeni basınç ($P_2$) kaç atm olur?
+
+<Fragment slot="cozum">
+Sıcaklık ve mol sayısı sabit olduğundan Boyle Yasası ($P_1 V_1 = P_2 V_2$):
+$$
+2 \cdot 6 = P_2 \cdot 2 \;\Rightarrow\; 12 = 2 P_2 \;\Rightarrow\; P_2 = 6\ \text{atm}
+$$
+
+**Kontrol:** Hacim $3$ kat azaldığı için basınç $3$ kat arttı ($2 \cdot 3 = 6\ \text{atm}$) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kapalı ve sabit hacimli bir kaptaki ideal gazın Kelvin sıcaklığı $300\ \text{K}$'den $600\ \text{K}$'ye çıkarılıyor. Gazın basıncı nasıl değişir?"
+  options={["Yarıya iner", "Değişmez", "2 katına çıkar", "4 katına çıkar"]}
+  answer={2}
+  explanation="$PV = nRT$ denkleminde $V$ ve $n$ sabitken $P \propto T$ (Kelvin). Sıcaklık $2$ katına çıktığı için basınç da **$2$ katına çıkar**."
+/>
+
+<NumericQuestion
+  question="Oda sıcaklığı olan $27^\circ\text{C}$, Kelvin ölçeğinde kaç Kelvin'dir?"
+  answer={300}
+  unit="K"
+  hint="$T(\text{K}) = T(^\circ\text{C}) + 273$"
+  explanation="$27 + 273 = 300\ \text{K}$."
+/>
+
+<NumericQuestion
+  question="Sabit sıcaklıkta $P_1 = 4\ \text{atm}$ basınç ve $V_1 = 3\ \text{L}$ hacimdeki bir ideal gazın hacmi $V_2 = 6\ \text{L}$'ye genişletiliyor. Son basınç kaç atm olur?"
+  answer={2}
+  unit="atm"
+  hint="$P_1 V_1 = P_2 V_2$"
+  explanation="$4 \cdot 3 = P_2 \cdot 6 \Rightarrow P_2 = 12 / 6 = 2\ \text{atm}$."
+/>
+
+## Özet
+
+- Sıcaklık, moleküllerin ortalama kinetik enerjisinin ölçüsüdür; gaz yasalarında daima **Kelvin** ($T = t + 273$) kullanılır.
+- İdeal Gaz Yasası: $PV = nRT$.
+- Sabit $T$'de $P \propto 1/V$ (Boyle); sabit $V$'de $P \propto T$.

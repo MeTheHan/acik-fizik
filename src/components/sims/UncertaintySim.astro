@@ -1,0 +1,186 @@
+---
+// Heisenberg Belirsizlik İlkesi: Konum dalga paketi |ψ(x)|² ve Momentum dağılımı |φ(p)|²
+---
+
+<af-uncertainty class="widget">
+  <div class="widget-header">🎯 Simülasyon: Heisenberg Belirsizlik İlkesi (Δx · Δp ≥ ħ/2)</div>
+  <div class="widget-body">
+    <canvas aria-label="Konum ve momentum olasılık dağılımlarının ters orantılı genişliği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Konum belirsizliği Δx <output data-for="dx" data-unit=""></output></label>
+        <input type="range" name="dx" min="0.25" max="2.20" step="0.05" value="1.00" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-set="0.30">Çok Dar (Δx = 0,30)</button>
+      <button type="button" class="btn-sm" data-set="1.00">Dengeli (Δx = 1,00)</button>
+      <button type="button" class="btn-sm" data-set="2.00">Geniş Dalga (Δx = 2,00)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Konum Δx = <b data-r="dx">1,00</b></span>
+      <span class="readout">Momentum Δp = <b data-r="dp">0,50</b> ħ</span>
+      <span class="readout">Çarpım Δx · Δp = <b data-r="prod">0,50</b> ħ</span>
+    </div>
+    <p class="sim-note">Parçacığın konumunu ne kadar keskinleştirirsen (<b>Δx küçülür</b>), momentum dağılımı o kadar patlayarak genişler (<b>Δp büyür</b>). İkisini aynı anda sıfırlamak doğanın yasalarına aykırıdır!</p>
+  </div>
+</af-uncertainty>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfUncertainty extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const dxIn = bindRange(this, 'dx', () => draw(), 2);
+      const slider = this.querySelector<HTMLInputElement>('input[name="dx"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-set]').forEach((b) =>
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.set!;
+          slider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.48);
+
+      const drawPanel = (
+        ctx: CanvasRenderingContext2D,
+        x0: number,
+        y0: number,
+        w: number,
+        h: number,
+        sigma: number,
+        range: number,
+        color: string,
+        title: string,
+        axisLabel: string,
+        showOsc: boolean,
+        c: ReturnType<typeof themeColors>,
+      ) => {
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(x0, y0, w, h);
+        ctx.strokeRect(x0, y0, w, h);
+
+        const baseY = y0 + h - 24;
+        const plotH = h - 50;
+        const cx = x0 + w / 2;
+        const toX = (u: number) => cx + (u / range) * (w * 0.45);
+
+        // Eksen
+        ctx.strokeStyle = c.border;
+        ctx.beginPath();
+        ctx.moveTo(x0 + 8, baseY);
+        ctx.lineTo(x0 + w - 8, baseY);
+        ctx.stroke();
+
+        // ±sigma gölge bandı
+        const sLeft = Math.max(x0 + 8, toX(-sigma));
+        const sRight = Math.min(x0 + w - 8, toX(sigma));
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.14;
+        ctx.fillRect(sLeft, y0 + 24, sRight - sLeft, baseY - (y0 + 24));
+        ctx.globalAlpha = 1;
+
+        // Gauss olasılık yoğunluğu (görsel tepe yüksekliği normalize + alan hissi)
+        const peak = Math.min(plotH, plotH * (0.45 / Math.max(0.22, sigma)) * 0.55 + plotH * 0.38);
+        ctx.fillStyle = color;
+        ctx.globalAlpha = 0.22;
+        ctx.beginPath();
+        ctx.moveTo(x0 + 8, baseY);
+        for (let i = 0; i <= 120; i++) {
+          const u = ((i / 120) * 2 - 1) * range;
+          const val = Math.exp(-(u * u) / (2 * sigma * sigma));
+          ctx.lineTo(toX(u), baseY - val * peak);
+        }
+        ctx.lineTo(x0 + w - 8, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        // Ana eğri
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const u = ((i / 120) * 2 - 1) * range;
+          const val = Math.exp(-(u * u) / (2 * sigma * sigma));
+          const px = toX(u), py = baseY - val * peak;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        // İsteğe bağlı Re ψ(x) dalga salınımı
+        if (showOsc) {
+          ctx.strokeStyle = c.muted;
+          ctx.lineWidth = 1.1;
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          for (let i = 0; i <= 140; i++) {
+            const u = ((i / 140) * 2 - 1) * range;
+            const env = Math.exp(-(u * u) / (4 * sigma * sigma));
+            const py = baseY - (0.35 * plotH) * env * Math.cos(9 * u) - 0.35 * plotH * env;
+            const clampedY = Math.min(baseY, Math.max(y0 + 26, py));
+            i ? ctx.lineTo(toX(u), clampedY) : ctx.moveTo(toX(u), clampedY);
+          }
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        }
+
+        // Başlık ve eksen etiketi
+        ctx.fillStyle = c.text;
+        ctx.font = 'bold 12px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText(title, x0 + 10, y0 + 17);
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(axisLabel, cx, y0 + h - 8);
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const dx = dxIn();
+        const dp = 0.5 / dx; // Minimum belirsizlik paketi: Δx · Δp = ħ/2
+
+        const gap = 14;
+        const pw = (W - gap - 20) / 2;
+        drawPanel(ctx, 10, 10, pw, H - 20, dx, 4.5, c.primary, 'Konum Uzayı |ψ(x)|²', 'Konum x', true, c);
+        drawPanel(ctx, 10 + pw + gap, 10, pw, H - 20, dp, 4.5, c.danger, 'Momentum Uzayı |φ(p)|²', 'Momentum p', false, c);
+
+        out('dx').textContent = fmt(dx, 2);
+        out('dp').textContent = fmt(dp, 2);
+        out('prod').textContent = fmt(dx * dp, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-uncertainty')) customElements.define('af-uncertainty', AfUncertainty);
+</script>
+
+<style>
+  af-uncertainty { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

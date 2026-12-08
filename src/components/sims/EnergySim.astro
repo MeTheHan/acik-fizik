@@ -1,0 +1,155 @@
+---
+// Basit sarkaç ile enerji dönüşümü ve korunumu
+---
+
+<af-energy class="widget">
+  <div class="widget-header">🎢 Simülasyon: Sarkaçta Enerji Korunumu</div>
+  <div class="widget-body">
+    <canvas aria-label="Sarkaç ve enerji çubuk grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Başlangıç açısı <output data-for="th0" data-unit="°"></output></label>
+        <input type="range" name="th0" min="5" max="85" step="1" value="50" />
+      </div>
+      <div class="control">
+        <label>İp uzunluğu L <output data-for="L" data-unit="m"></output></label>
+        <input type="range" name="L" min="1" max="5" step="0.1" value="3" />
+      </div>
+      <div class="control">
+        <label>Kütle m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="0.5" max="5" step="0.1" value="1" />
+      </div>
+      <div class="control">
+        <label>Hava direnci / sürtünme <output data-for="b"></output></label>
+        <input type="range" name="b" min="0" max="0.5" step="0.01" value="0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">▶ Bırak</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Sıfırla</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yükseklik h = <b data-r="h">0</b> m</span>
+      <span class="readout">Hız v = <b data-r="v">0</b> m/s</span>
+      <span class="readout">Eₖ = <b data-r="ke">0</b> J</span>
+      <span class="readout">Eₚ = <b data-r="pe">0</b> J</span>
+      <span class="readout">Isı = <b data-r="q">0</b> J</span>
+    </div>
+  </div>
+</af-energy>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8;
+
+  class AfEnergy extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let th = 0, om = 0, running = false, last = 0;
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const reset = () => {
+        th = (th0() * Math.PI) / 180; om = 0; running = false;
+        playBtn.textContent = '▶ Bırak'; draw();
+      };
+      const th0 = bindRange(this, 'th0', () => reset(), 0);
+      const L = bindRange(this, 'L', () => reset(), 1);
+      const m = bindRange(this, 'm', () => reset(), 1);
+      const b = bindRange(this, 'b', () => draw(), 2);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      let cv = fitCanvas(canvas, 0.55);
+      const E0 = () => m() * G * L() * (1 - Math.cos((th0() * Math.PI) / 180));
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        const pendW = W * 0.62;
+        const scale = (H - 50) / 5.4;
+        const px = pendW / 2, py = 18;
+        const len = L() * scale;
+        const bx = px + Math.sin(th) * len, by = py + Math.cos(th) * len;
+        // Tavan
+        ctx.fillStyle = c.border; ctx.fillRect(px - 50, py - 8, 100, 8);
+        // En alt seviye referansı
+        ctx.strokeStyle = c.border; ctx.setLineDash([4, 4]); ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(px - len - 20, py + len); ctx.lineTo(px + len + 20, py + len); ctx.stroke();
+        // Başlangıç yüksekliği
+        const t0 = (th0() * Math.PI) / 180;
+        const y0 = py + Math.cos(t0) * len;
+        ctx.strokeStyle = c.accent;
+        ctx.beginPath(); ctx.moveTo(px - len - 20, y0); ctx.lineTo(px + len + 20, y0); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('h = 0', px + len * 0.2 + 30, py + len - 4);
+        ctx.fillStyle = c.accent; ctx.fillText('başlangıç yüksekliği', px - len - 18, y0 - 4);
+        // İp ve top
+        ctx.strokeStyle = c.text; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(bx, by); ctx.stroke();
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.arc(bx, by, 9 + m() * 2.4, 0, Math.PI * 2); ctx.fill();
+
+        // Enerjiler
+        const h = L() * (1 - Math.cos(th));
+        const v = Math.abs(om) * L();
+        const pe = m() * G * h, ke = 0.5 * m() * v * v;
+        const q = Math.max(0, E0() - pe - ke);
+        const bars = [
+          { n: 'Eₖ', val: ke, col: c.success },
+          { n: 'Eₚ', val: pe, col: c.primary },
+          { n: 'Isı', val: q, col: c.danger },
+          { n: 'Toplam', val: ke + pe + q, col: c.accent },
+        ];
+        const bx0 = pendW + 10, bw = (W - bx0 - 10) / bars.length;
+        const top = 24, bottom = H - 26, maxE = Math.max(E0(), 0.001);
+        bars.forEach((bar, i) => {
+          const x = bx0 + i * bw + bw * 0.18, w = bw * 0.64;
+          const hgt = ((bottom - top) * bar.val) / maxE;
+          ctx.fillStyle = c.surface; ctx.fillRect(x, top, w, bottom - top);
+          ctx.strokeStyle = c.border; ctx.strokeRect(x, top, w, bottom - top);
+          ctx.fillStyle = bar.col; ctx.fillRect(x, bottom - hgt, w, hgt);
+          ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(bar.n, x + w / 2, bottom + 15);
+        });
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Enerji (J)', bx0 + (W - bx0) / 2, 14);
+
+        r('h').textContent = fmt(h, 2);
+        r('v').textContent = fmt(v, 2);
+        r('ke').textContent = fmt(ke, 1);
+        r('pe').textContent = fmt(pe, 1);
+        r('q').textContent = fmt(q, 1);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const n = 20, hstep = dt / n;
+        for (let i = 0; i < n; i++) {
+          const alpha = -(G / L()) * Math.sin(th) - b() * om;
+          om += alpha * hstep;
+          th += om * hstep;
+        }
+        draw();
+        requestAnimationFrame(loop);
+      };
+      playBtn.addEventListener('click', () => {
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+        if (running) requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.55); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      th = (th0() * Math.PI) / 180;
+      draw();
+    }
+  }
+  if (!customElements.get('af-energy')) customElements.define('af-energy', AfEnergy);
+</script>
+
+<style>
+  af-energy { display: block; }
+</style>

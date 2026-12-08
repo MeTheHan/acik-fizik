@@ -1,0 +1,172 @@
+---
+// İnsan Gözü, Miyop/Hipermetrop Kusurları ve Gözlük Diyoptrisi (P = 1/f)
+---
+
+<af-eyefix class="widget">
+  <div class="widget-header">👁️ Simülasyon: Göz Kusurları ve Gözlükle Odak Düzeltme</div>
+  <div class="widget-body">
+    <canvas aria-label="İnsan gözü kesiti, ışınların retina üzerinde veya önünde/arkasında odaklanması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Gözlük camı gücü P (Diyoptri) <output data-for="P" data-unit=" D"></output></label>
+        <input type="range" name="P" min="-4.0" max="4.0" step="0.5" value="0.0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm active" data-eye="normal">👁️ Normal Göz</button>
+      <button type="button" class="btn-sm" data-eye="myopia">👓 Miyop (Uzağı Bulanık)</button>
+      <button type="button" class="btn-sm" data-eye="hyperopia">📖 Hipermetrop (Yakını Bulanık)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Göz durumu: <b data-r="eye">Normal</b></span>
+      <span class="readout">Gözlük türü: <b data-r="lens">Gözlüksüz (0 D)</b></span>
+      <span class="readout">Netlik: <b data-r="sharp">✅ Tam Retinada (Net!)</b></span>
+    </div>
+    <p class="sim-note"><b>Miyop</b> gözde ışınlar retinanın <b>önüne</b> düşer → <b>eksi (−) kalın kenarlı</b> gözlükle geriye itilir. <b>Hipermetrop</b> gözde retinanın <b>arkasına</b> düşer → <b>artı (+) ince kenarlı</b> gözlükle öne çekilir!</p>
+  </div>
+</af-eyefix>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfEyeFix extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let eyeMode: 'normal' | 'myopia' | 'hyperopia' = 'normal';
+      const PIn = bindRange(this, 'P', () => draw(), 1);
+      const PSlider = this.querySelector<HTMLInputElement>('input[name="P"]')!;
+
+      const eyeBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-eye]')];
+      eyeBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          eyeMode = b.dataset.eye as typeof eyeMode;
+          eyeBtns.forEach((x) => x.classList.toggle('active', x === b));
+          PSlider.value = '0';
+          PSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const P = PIn(); // -4 .. +4 D
+        const cy = H * 0.52;
+        const eyeCx = W * 0.66;
+        const eyeR = Math.min(H * 0.36, W * 0.22);
+        const corneaX = eyeCx - eyeR;
+        const retinaX = eyeCx + eyeR;
+        const glassX = corneaX - 42;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Göz küresi
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.14)';
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.arc(eyeCx, cy, eyeR, 0, Math.PI * 2); ctx.stroke(); ctx.fill();
+
+        // Retina yayı (sağ arka duvar)
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 4;
+        ctx.beginPath(); ctx.arc(eyeCx, cy, eyeR - 1, -0.75, 0.75); ctx.stroke();
+
+        // Göz merceği
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.28)';
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.ellipse(corneaX + 16, cy, 8, eyeR * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill(); ctx.stroke();
+
+        // Gözlük camı (P != 0 ise çiz)
+        if (Math.abs(P) > 0.05) {
+          const gh = eyeR * 0.62;
+          ctx.fillStyle = P > 0 ? 'rgba(32, 201, 151, 0.25)' : 'rgba(245, 159, 0, 0.25)';
+          ctx.strokeStyle = P > 0 ? c.success : c.accent;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          if (P > 0) {
+            ctx.moveTo(glassX, cy - gh);
+            ctx.quadraticCurveTo(glassX + 12, cy, glassX, cy + gh);
+            ctx.quadraticCurveTo(glassX - 12, cy, glassX, cy - gh);
+          } else {
+            ctx.moveTo(glassX - 7, cy - gh);
+            ctx.lineTo(glassX + 7, cy - gh);
+            ctx.quadraticCurveTo(glassX + 1, cy, glassX + 7, cy + gh);
+            ctx.lineTo(glassX - 7, cy + gh);
+            ctx.quadraticCurveTo(glassX - 1, cy, glassX - 7, cy - gh);
+          }
+          ctx.fill(); ctx.stroke();
+        }
+
+        // Hata miktarı (Diyoptri cinsinden): Miyop = +2.5 D fazla kırma, Hipermetrop = -2.5 D eksik kırma
+        const eyeError = eyeMode === 'myopia' ? 2.5 : eyeMode === 'hyperopia' ? -2.5 : 0;
+        const netError = eyeError + P; // 0 => tam retinada!
+        const focusX = retinaX - netError * (eyeR * 0.26);
+
+        // 3 paralel gelen ışın
+        const offsets = [-eyeR * 0.36, 0, eyeR * 0.36];
+        ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 2;
+        for (const dy of offsets) {
+          const yIn = cy + dy;
+          const yAtEye = yIn - P * dy * 0.06; // gözlük camında hafif yakınsama/ıraksama
+          ctx.beginPath();
+          ctx.moveTo(14, yIn);
+          ctx.lineTo(glassX, yIn);
+          ctx.lineTo(corneaX + 16, yAtEye);
+          ctx.lineTo(focusX, cy);
+          // Eğer odak retinanın önündeyse devamını hafifçe çiz
+          if (focusX < retinaX) {
+            const slope = (cy - yAtEye) / (focusX - (corneaX + 16));
+            ctx.lineTo(retinaX, cy + slope * (retinaX - focusX));
+          }
+          ctx.stroke();
+        }
+
+        // Odak noktası işareti
+        const isSharp = Math.abs(netError) <= 0.3;
+        ctx.fillStyle = isSharp ? c.success : c.danger;
+        ctx.beginPath(); ctx.arc(focusX, cy, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Etiketler
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Gözlük', glassX, cy - eyeR * 0.72);
+        ctx.fillText('Göz Merceği', corneaX + 16, cy - eyeR * 0.60);
+        ctx.fillStyle = c.danger; ctx.textAlign = 'left';
+        ctx.fillText('Retina', retinaX + 8, cy - 10);
+        ctx.fillStyle = isSharp ? c.success : c.danger; ctx.font = 'bold 11px system-ui';
+        ctx.fillText(isSharp ? 'Odak (NET!)' : focusX < retinaX ? 'Odak (Önde)' : 'Odak (Arkada)', Math.min(W - 85, focusX - 24), cy + eyeR + 18);
+
+        out('eye').textContent = eyeMode === 'normal' ? 'Normal Göz' : eyeMode === 'myopia' ? 'Miyop (−2,5 D gerekir)' : 'Hipermetrop (+2,5 D gerekir)';
+        out('lens').textContent = Math.abs(P) < 0.05 ? 'Gözlüksüz (0 D)' : P < 0 ? `Kalın Kenarlı (${fmt(P, 1)} D)` : `İnce Kenarlı (+${fmt(P, 1)} D)`;
+        out('sharp').textContent = isSharp ? '✅ Tam Retinada (Net!)' : focusX < retinaX ? '⚠️ Retinanın Önünde (Bulanık)' : '⚠️ Retinanın Arkasında (Bulanık)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-eyefix')) customElements.define('af-eyefix', AfEyeFix);
+</script>
+
+<style>
+  af-eyefix { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover, .btn-sm.active { border-color: var(--primary); color: var(--primary); }
+  .btn-sm.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

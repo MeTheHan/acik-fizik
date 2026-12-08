@@ -1,0 +1,119 @@
+---
+// Deterministik Kaos: Lojistik Haritada Kelebek Etkisi (x_{n+1} = r x_n (1 - x_n))
+---
+
+<af-butterfly class="widget">
+  <div class="widget-header">🦋 Simülasyon: Kelebek Etkisi ve Lojistik Harita</div>
+  <div class="widget-body">
+    <canvas aria-label="Başlangıçta 0,0001 farkla başlayan iki yörüngenin kaotik ayrışması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Büyüme parametresi r <output data-for="r" data-unit=""></output></label>
+        <input type="range" name="r" min="2.5" max="4.0" step="0.01" value="3.95" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-rset="2.8">Kararlı (2,8)</button>
+        <button type="button" class="btn-secondary" data-rset="3.2">Periyot-2 (3,2)</button>
+        <button type="button" class="btn-primary" data-rset="3.95">Kaos (3,95)</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Parametre r = <b data-r="rv">3,95</b></span>
+      <span class="readout">Başlangıç farkı Δx₀ = <b>0,0001</b></span>
+      <span class="readout">30. adımda |Δx₃₀| = <b data-r="d30">0,42</b></span>
+      <span class="readout">Rejim: <b data-r="mode">Deterministik Kaos!</b></span>
+    </div>
+    <p class="sim-note">Mavi (x₀ = 0,5000) ve turuncu (x₀ = 0,5001) eğriler <b>tamamen aynı deterministik denklemle</b> hesaplanır; hiçbir rastgelelik yoktur! Yine de r &gt; 3,57 olduğunda on binde birlik fark 20 adımda tüm sistemi bambaşka bir geleceğe sürükler.</p>
+  </div>
+</af-butterfly>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  class AfButterfly extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const rSlider = this.querySelector<HTMLInputElement>('input[name="r"]')!;
+      const rIn = bindRange(this, 'r', () => draw(), 2);
+      let cv = fitCanvas(canvas, 0.48);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-rset]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          rSlider.value = btn.dataset.rset!;
+          rSlider.dispatchEvent(new Event('input'));
+        });
+      });
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        ctx.clearRect(0, 0, W, H);
+
+        const r = rIn();
+        const steps = 40;
+        const a: number[] = [0.5];
+        const b: number[] = [0.5001];
+
+        for (let i = 0; i < steps; i++) {
+          const pa = a[i], pb = b[i];
+          a.push(r * pa * (1 - pa));
+          b.push(r * pb * (1 - pb));
+        }
+
+        const padL = 36, padR = 16, padT = 24, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const X = (i: number) => padL + (i / steps) * pw;
+        const Y = (v: number) => padT + (1 - v) * ph;
+
+        const c = themeColors();
+        // Izgara
+        ctx.strokeStyle = c.border || '#e2e8f0';
+        ctx.lineWidth = 1;
+        for (const v of [0, 0.25, 0.5, 0.75, 1]) {
+          ctx.beginPath(); ctx.moveTo(padL, Y(v)); ctx.lineTo(W - padR, Y(v)); ctx.stroke();
+        }
+
+        // Eksenler
+        ctx.strokeStyle = c.muted || '#64748b';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(padL, padT); ctx.lineTo(padL, H - padB); ctx.lineTo(W - padR, H - padB);
+        ctx.stroke();
+
+        const plot = (arr: number[], color: string, width: number) => {
+          ctx.strokeStyle = color; ctx.lineWidth = width;
+          ctx.beginPath();
+          arr.forEach((v, i) => (i === 0 ? ctx.moveTo(X(i), Y(v)) : ctx.lineTo(X(i), Y(v))));
+          ctx.stroke();
+        };
+
+        plot(a, '#1971c2', 2.4);
+        plot(b, '#e8590c', 2.0);
+
+        ctx.fillStyle = c.muted || '#64748b';
+        ctx.font = '11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Mavi: x₀ = 0,5000   |   Turuncu: x₀ = 0,5001', padL + 4, 15);
+        ctx.textAlign = 'right';
+        ctx.fillText('Adım (n = 0 → 40)', W - padR, H - 8);
+
+        const diff30 = Math.abs(a[30] - b[30]);
+        out('rv').textContent = fmt(r, 2);
+        out('d30').textContent = fmt(diff30, 4);
+        out('mode').textContent =
+          r < 3.0 ? 'Kararlı Sabit Nokta' : r < 3.57 ? 'Periyodik Salınım' : 'Deterministik Kaos!';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-butterfly')) customElements.define('af-butterfly', AfButterfly);
+</script>
+
+<style>
+  af-butterfly { display: block; }
+  .btn-row { display: flex; gap: 0.4rem; flex-wrap: wrap; align-items: center; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

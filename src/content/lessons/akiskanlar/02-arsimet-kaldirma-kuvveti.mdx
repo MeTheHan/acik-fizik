@@ -1,0 +1,107 @@
+---
+title: Arşimet Kaldırma Kuvveti
+description: Bir çelik çivi suda batar da 100.000 tonluk çelik gemi neden yüzer? Arşimet prensibi ve yoğunluk.
+unit: akiskanlar
+order: 2
+duration: 15
+level: Temel
+objectives:
+  - Kaldırma kuvvetini yer değiştiren sıvının ağırlığı olarak tanımlamak ($F_k = \rho_{\text{sıvı}} V_{\text{batan}} g$)
+  - Yüzme, askıda kalma ve batma koşullarını yoğunlukla ilişkilendirmek
+  - Yüzen bir cismin batan hacim oranını ($V_{\text{batan}}/V = \rho_{\text{cisim}}/\rho_{\text{sıvı}}$) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BuoyancySim from '../../../components/sims/BuoyancySim.astro';
+
+## “Evreka!” (Buldum!)
+
+Suya girdiğinde kendini çok daha hafif hissedersin; kocaman bir taşı suyun altında tek elinle kaldırabilirsin. Çünkü sıvılar içlerindeki her cisme **yukarı doğru bir kaldırma kuvveti ($F_k$)** uygular!
+
+2200 yıl önce Arşimet bu kuvvetin büyüklüğünü keşfetti:
+
+<Callout type="formul" title="Arşimet Prensibi">
+Bir sıvıya batırılan cisme etki eden kaldırma kuvveti, cismin **yerini değiştirdiği (taşırdığı) sıvının ağırlığına** eşittir:
+$$
+F_k = \rho_{\text{sıvı}} \cdot V_{\text{batan}} \cdot g
+$$
+</Callout>
+
+## Yüzer mi, askıda mı kalır, batar mı?
+
+Cismin ortalama yoğunluğunu ($\rho_{\text{cisim}}$) sıvının yoğunluğuyla ($\rho_{\text{sıvı}}$) karşılaştır:
+- **$\rho_{\text{cisim}} \lt \rho_{\text{sıvı}}$ (Yüzer):** Cisim dengede yüzüyorsa $F_k = G$ ve batan hacim oranı $\dfrac{V_{\text{batan}}}{V} = \dfrac{\rho_{\text{cisim}}}{\rho_{\text{sıvı}}}$!
+- **$\rho_{\text{cisim}} = \rho_{\text{sıvı}}$ (Askıda kalır):** Sıvı içinde bırakıldığı yerde durur ($F_k = G$).
+- **$\rho_{\text{cisim}} \gt \rho_{\text{sıvı}}$ (Batar):** $G \gt F_k$ olduğu için dibe çöker!
+
+Peki **çelik gemiler** neden batmaz? Çünkü geminin içi tamamen **hava** doludur — çelik + havanın **ortalama yoğunluğu** suyun yoğunluğundan çok daha küçüktür!
+
+<Callout type="dikkat" title="Sık yapılan hata: Yüzen cisimde $F_k > G$ değildir!">
+Yüzen bir tahta parçası dengededir ($F_{\text{net}} = 0$)! Yani yüzen bir cisimde kaldırma kuvveti ağırlıktan büyük değil, **ağırlığına tam EŞİTTİR ($F_k = G$)**!
+</Callout>
+
+## Simülasyonla keşfet: Buzdağının görünmeyen kısmı!
+
+Aşağıdaki su tankında cismin ve sıvının yoğunluğunu değiştirebilirsin. Şunları sırayla dene:
+
+1. **🧊 Buz / Su** düğmesine bas ($\rho_{\text{buz}} = 0{,}90$, $\rho_{\text{su}} = 1{,}00$): buzun tam **%90'ının suyun altında** kaldığını gör! (“Buzdağının görünen yüzü” deyimi tam buradan gelir!)
+2. **🪵 Tahta / Su** ve **🪨 Taş / Su** seçip kırmızı $G$ ve yeşil $F_k$ oklarını karşılaştır: tahtada $F_k = G$, taşta neden $G \gt F_k$?
+3. **🌊 Tuzlu Deniz** düğmesine bas: tatlı suda batan $1{,}10\ \text{g/cm}^3$ yoğunluklu cisim, tuzlu suda ($\rho = 1{,}25$) nasıl yüzmeye başladı? 🤔
+
+<BuoyancySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Tuzlu suyun yoğunluğu tatlı sudan büyük olduğu için denizde yüzmek havuzda yüzmekten çok daha kolaydır! Ayrıca batan cisimde $F_k$, cismin ağırlığından küçük kalır; aradaki farkı kabın tabanının normal kuvveti ($N = G - F_k$) taşır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kaldırma kuvvetinin kökeni">
+Kaldırma kuvveti yeni bir doğa kuvveti değil, sıvı basıncının derinlikle artmasının ($P = \rho g h$) sonucudur! Cismin alt yüzeyine etki eden yukarı basınç kuvveti, üst yüzeyine etki eden aşağı basınç kuvvetinden $\Delta P \cdot A = (\rho_{\text{sıvı}} g \Delta h) A = \rho_{\text{sıvı}} V_{\text{batan}} g$ kadar büyüktür.
+</Callout>
+
+<Example title="Çözümlü Örnek: Kütük ne kadar batar?">
+Yoğunluğu $\rho_c = 0{,}75\ \text{g/cm}^3$ ve hacmi $V = 400\ \text{cm}^3$ olan bir tahta blok suya ($\rho_s = 1\ \text{g/cm}^3$) bırakılıyor. Bloğun kaç $\text{cm}^3$'ü suyun içinde kalır?
+
+<Fragment slot="cozum">
+$\rho_c \lt \rho_s$ olduğu için blok yüzer ve $F_k = G$:
+$$
+\frac{V_{\text{batan}}}{V} = \frac{\rho_c}{\rho_s} = \frac{0{,}75}{1} = 0{,}75
+$$
+$$
+V_{\text{batan}} = 0{,}75 \cdot 400 = 300\ \text{cm}^3
+$$
+
+**Kontrol:** Bloğun %75'i ($300\ \text{cm}^3$) su altında, %25'i ($100\ \text{cm}^3$) su üstünde kalır ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Su yüzeyinde dengede **yüzen** $20\ \text{N}$ ağırlığındaki bir tahta bloğa suyun uyguladığı kaldırma kuvveti kaç Newton'dur?"
+  options={["20 N'dan büyüktür", "Tam olarak 20 N'dur", "20 N'dan küçüktür", "Bloğun hacmine bağlıdır"]}
+  answer={1}
+  explanation="Yüzen cisim dengededir ($F_{\text{net}} = 0$), dolayısıyla yukarı kaldırma kuvveti aşağı ağırlığına tam eşittir: $F_k = G = 20\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="Hacmi $0{,}004\ \text{m}^3$ olan bir taş tamamen suya ($\rho = 1000\ \text{kg/m}^3$) batırılıyor. Taşa etki eden kaldırma kuvveti kaç Newton'dur? ($g = 10\ \text{m/s}^2$)"
+  answer={40}
+  unit="N"
+  hint="$F_k = \rho_{\text{su}} \cdot V_{\text{batan}} \cdot g$"
+  explanation="$F_k = 1000 \cdot 0{,}004 \cdot 10 = 40\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="Yoğunluğu $0{,}8\ \text{g/cm}^3$ olan bir cisim suda ($\rho = 1\ \text{g/cm}^3$) yüzmektedir. Cismin hacminin yüzde kaçı suyun altındadır?"
+  answer={80}
+  unit="%"
+  hint="$V_{\text{batan}}/V = \rho_c / \rho_s$"
+  explanation="$0{,}8 / 1 = 0{,}80 = \%80$."
+/>
+
+## Özet
+
+- Kaldırma kuvveti: $F_k = \rho_{\text{sıvı}} V_{\text{batan}} g$.
+- Yüzen ve askıda kalan cisimlerde $F_k = G$; batan cisimlerde $F_k \lt G$.
+- Yüzen cisimde batan oran: $V_{\text{batan}}/V = \rho_{\text{cisim}}/\rho_{\text{sıvı}}$.

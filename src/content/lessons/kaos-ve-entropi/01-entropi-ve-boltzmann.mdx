@@ -1,0 +1,118 @@
+---
+title: "Entropi, Boltzmann Yasası ve Zamanın Oku"
+unit: "kaos-ve-entropi"
+order: 1
+description: "Makro-durum, mikro-durum, Boltzmann entropi denklemi S = k_B ln Ω ve zamanın neden ileri aktığı."
+duration: 14
+level: "İleri"
+objectives:
+  - Makro-durum, mikro-durum ($\Omega$) ve Boltzmann entropisi ($S = k_B \ln \Omega$) kavramlarını açıklamak
+  - Zamanın okunun ve Termodinamiğin 2. Yasasının istatistiksel kökenini kavramak
+  - Sabit sıcaklıkta ısı alışverişinde toplam entropi değişimi ($\Delta S = Q/T$) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EntropyBoxSim from '../../../components/sims/EntropyBoxSim.astro';
+
+Bir fincan sıcak kahveye bir damla süt damlattığında süt hızla kahveye karışır. Peki, aynı fincanı masada bir saat bekletsen sütün kendiliğinden tek bir beyaz damlada yeniden toplandığını hiç görür müsün? **Asla!** Oysa tek tek moleküllerin çarpışmalarını yöneten Newton yasaları zamanda tamamen simetriktir — filmi geri sarsan da her çarpışma fizik kurallarına uygundur.
+
+Öyleyse evrene **zamanın okunu** veren şey nedir? Cevap, Ludwig Boltzmann'ın mezar taşında da kazılı olan modern fiziğin en derin formüllerinden biridir: **olasılık ve entropi!**
+
+## 1. Mikro-durum ($\Omega$) ve Boltzmann Entropisi
+
+Bir kutudaki gazın basıncı, sıcaklığı veya sol yarıdaki molekül sayısı gibi dışarıdan ölçtüğümüz özellikler onun **makro-durumunu** belirler. Her bir molekülün tam konum ve hız konfigürasyonu ise bir **mikro-durumdur**.
+
+<Callout type="formul" title="Boltzmann Entropi Yasası ve Klasik Entropi">
+Aynı makro-durumu gerçekleştiren mikro-durum sayısı $\Omega$ olmak üzere:
+$$
+\Omega = \binom{N}{N_L} = \frac{N!}{N_L! \, N_R!}, \qquad S = k_B \ln \Omega
+$$
+Tersinir sabit sıcaklık süreçlerinde: $\Delta S = \dfrac{Q}{T}$ ($k_B \approx 1{,}38 \times 10^{-23}\ \text{J/K}$).
+</Callout>
+
+## 2. Etkileşimli Deney: İki Odalı Gaz Kutusu
+
+1. Önce `🔒 Hepsini Sola Topla` düğmesine bas ($N = 60$). Tüm moleküller sol odada sıkışıkken $\Omega = 1$ ve $S / k_B = \ln 1 = 0$ olduğunu gör.
+2. Şimdi `🔓 Bölmeyi Aç` düğmesine tıkla ve moleküllerin sağ odaya yayılışını izle. $N_L \approx N_R \approx 30$ dengesine ulaştıklarında $S/k_B$'nin nasıl sıçradığına dikkat et.
+3. Molekül sayısını $N = 100$'e çıkarıp tekrar dene: moleküllerin hepsinin tesadüfen tekrar sol odaya dönmesini bekle — ne kadar beklersen bekle dönmeyeceklerdir!
+
+<EntropyBoxSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Molekülleri sağa iten hiçbir gizli kuvvet yoktu! Yalnızca $N = 60$ molekülün hepsinin solda olması için **1** yol varken, $30 - 30$ dağılması için yaklaşık $1{,}18 \times 10^{17}$ (118 katrilyon!) farklı mikro-durum vardır. Sistem rastgele gezinirken ezici olasılıkla en kalabalık makro-duruma (maksimum entropiye) sürüklenir.
+</Callout>
+
+## 3. Termodinamiğin İkinci Yasası ve İstatistiksel Anlamı
+
+Klasik termodinamikte tersinir bir süreçte sabit $T$ sıcaklığında $Q$ ısısı alan bir sistemin entropi değişimi:
+
+$$\Delta S = \frac{Q}{T}$$
+
+Yalıtılmış bir sistemde entropi hiçbir zaman azalmaz ($\Delta S_{\text{evren}} \ge 0$). Boltzmann bu yasayı mutlak bir yasaktan çok **ezici bir istatistiksel kesinliğe** dönüştürdü: $10^{23}$ moleküllü bir odadaki havanın yarısının bir köşeye toplanma olasılığı $2^{-10^{23}}$ civarındadır — evrenin yaşı boyunca beklesen bile gerçekleşmez!
+
+<Callout type="dikkat" title="Entropi 'dağınık oda' demek değildir!">
+Günlük dilde entropi sık sık "düzensizlik" olarak özetlenir; ama bu benzetme yanıltıcı olabilir. Kırık bir camın ya da dağınık bir masanın entropisi değil, **aynı makroskobik enerji ve hacmi paylaşan erişilebilir mikro-durumların sayısı ($\Omega$)** esastır. Örneğin aşırı soğutulmuş sıvı bir tuz çözeltisi kristalleşirken dışarıya ısı verir: kristal daha düzenli görünse de çevreye yayılan ısının entropi artışı toplamda $\Delta S_{\text{evren}} > 0$ sağlar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için">
+Mikrokanonik toplulukta sıcaklık, entropinin iç enerjiye göre türeviyle tanımlanır: $\frac{1}{T} = \left(\frac{\partial S}{\partial U}\right)_{V,N}$. Bu tanım, üst enerji sınırına sahip spin sistemlerinde **negatif mutlak sıcaklığın** ($T < 0$, yani enerji arttıkça $\Omega$'nın azalması) nasıl ortaya çıkabildiğini de açıklar — ve şaşırtıcı biçimde negatif sıcaklıklı bir sistem, pozitif sıcaklıklı her sistemden daha sıcaktır (ısı her zaman $T < 0$'dan $T > 0$'a akar).
+</Callout>
+
+<Example title="İki sıcak cisim arasında ısı akışı ve toplam entropi">
+$T_1 = 600\ \text{K}$ sıcaklığındaki bir depodan $T_2 = 300\ \text{K}$ sıcaklığındaki bir depoya $Q = 1200\ \text{J}$ ısı akıyor. Evrenin (iki deponun toplam) entropi değişimini $\Delta S_{\text{toplam}}$ hesapla.
+
+<Fragment slot="cozum">
+Sıcak depo ısı kaybettiği için entropisi azalır, soğuk depo ısı kazandığı için entropisi artar:
+
+$$\Delta S_1 = \frac{-Q}{T_1} = \frac{-1200}{600} = -2\ \text{J/K}$$
+
+$$\Delta S_2 = \frac{+Q}{T_2} = \frac{+1200}{300} = +4\ \text{J/K}$$
+
+Toplam entropi değişimi:
+
+$$\Delta S_{\text{toplam}} = \Delta S_1 + \Delta S_2 = -2 + 4 = +2\ \text{J/K}$$
+
+**Kontrol:** $\Delta S_{\text{toplam}} > 0$ çıktı; ısı kendiliğinden sıcaktan soğuğa aktı. Tersi olsaydı $\Delta S_{\text{toplam}} = -2\ \text{J/K} < 0$ olurdu, bu da Termodinamiğin 2. Yasasına aykırıdır. ✓
+</Fragment>
+</Example>
+
+## 4. Kendini Test Et
+
+<Quiz
+  question="Yalıtılmış bir kutudaki gazın sol yarıdan tüm kutuya kendiliğinden yayılmasının temel fiziksel nedeni nedir?"
+  options={[
+    "Moleküllerin birbirini elektriksel olarak itmesi",
+    "Eşit dağılmış makro-duruma karşılık gelen mikro-durum sayısının (Ω) astronomik derecede fazla olması",
+    "Newton yasalarının sadece ileri zaman yönünde geçerli olması",
+    "Gazın toplam kinetik enerjisinin yayılırken artması"
+  ]}
+  answer={1}
+  explanation="İdeal gazda moleküller arası itme yoktur ve enerji korunur. Gazı dengeye sürükleyen şey, yarı yarıya dağılımın erişilebilir mikro-durum sayısının (Ω) tek taraflı duruma kıyasla akıl almaz derecede büyük olmasıdır."
+/>
+
+<NumericQuestion
+  question="$T = 400\ \text{K}$ sabit sıcaklığındaki bir depoya $Q = 2400\ \text{J}$ ısı aktarılıyor. Deponun entropi değişimi $\Delta S$ kaç J/K olur?"
+  answer={6}
+  tolerance={0.05}
+  unit="J/K"
+  hint="$\Delta S = Q / T$ formülünü uygula: $2400 / 400$."
+  explanation="$\Delta S = Q / T = 2400 / 400 = 6\ \text{J/K}$."
+/>
+
+<NumericQuestion
+  question="4 özdeş molekülün 2'sinin sol, 2'sinin sağ bölmede bulunması için kaç farklı mikro-durum ($\Omega$) vardır?"
+  answer={6}
+  tolerance={0.01}
+  unit="mikro-durum"
+  hint="$\Omega = 4! / (2! \cdot 2!) = 24 / 4$."
+  explanation="$\Omega = \binom{4}{2} = \frac{24}{2 \cdot 2} = 6$."
+/>
+
+## Özet
+
+- **Boltzmann Entropisi:** $S = k_B \ln \Omega$; bir makro-durumu oluşturan mikro-durumların sayısının logaritmasıdır.
+- **Zamanın Oku:** Mikroskobik fizik yasaları zaman-simetrik olsa da yalıtılmış sistemler ezici olasılıkla daha yüksek $\Omega$'ya (maksimum entropiye) evrilir.
+- **Klasik Entropi Değişimi:** Sabit sıcaklıkta tersinir ısı alışverişinde $\Delta S = Q / T$ ve doğal her süreçte $\Delta S_{\text{evren}} > 0$.

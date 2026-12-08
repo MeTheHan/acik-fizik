@@ -1,0 +1,144 @@
+---
+title: Kuvvet ve Newton'un Birinci Yasası
+description: Cisimler neden hareket eder ya da durur? Kuvvet, net kuvvet, serbest cisim diyagramı ve eylemsizlik.
+unit: newton-yasalari
+order: 1
+duration: 14
+level: Temel
+objectives:
+  - Kuvvetin vektörel bir büyüklük olduğunu ve net kuvveti hesaplamayı öğrenmek
+  - Serbest cisim diyagramı (SCD) çizmeyi kavramak
+  - Newton'un 1. yasasını (eylemsizlik) ve denge koşulunu açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import NetForceSim from '../../../components/sims/NetForceSim.astro';
+
+## Kuvvet nedir?
+
+Kinematiği bitirdik: artık hareketi *nasıl* tanımlayacağımızı biliyoruz. Şimdi **dinamiğe** geçiyoruz: hareket *neden* değişir?
+
+En basit tanımıyla **kuvvet**, bir itme ya da çekmedir. Yönü ve büyüklüğü vardır, yani **vektörel** bir büyüklüktür. SI birimi **Newton (N)**'dur.
+
+Kuvvetleri iki ana grupta toplayabiliriz:
+- **Temas kuvvetleri:** Doğrudan dokunmayla etki eder (itme, ip gerilmesi, normal kuvvet, sürtünme).
+- **Alan (temas gerektirmeyen) kuvvetleri:** Uzaktan etki eder (yerçekimi, elektrik ve manyetik kuvvetler).
+
+## Net kuvvet ($\vec{F}_{net}$)
+
+Bir cisme aynı anda birden fazla kuvvet etki edebilir. Bu kuvvetlerin vektörel toplamına **net kuvvet** (bileşke kuvvet) denir:
+
+$$
+\vec{F}_{net} = \sum \vec{F} = \vec{F}_1 + \vec{F}_2 + \dots
+$$
+
+Aynı doğrultudaki kuvvetler için:
+- Aynı yöndeki kuvvetler **toplanır**.
+- Zıt yöndeki kuvvetler **çıkarılır** (sonuç büyük olanın yönündedir).
+
+## Serbest Cisim Diyagramı (SCD)
+
+Dinamik problemlerini çözmenin en güçlü aracı **serbest cisim diyagramı**dır. İncelediğimiz cismi çevresinden soyutlayıp sadece **o cisme etki eden** tüm kuvvetleri oklarla gösteririz.
+
+<Callout type="ipucu" title="İyi bir SCD nasıl çizilir?">
+1. Cismi basit bir kutu veya nokta olarak çiz.
+2. Yalnızca **cisme etki eden** kuvvetleri çiz (cismin başkasına uyguladığı kuvvetleri değil!).
+3. Ağırlık ($m\vec{g}$) her zaman düşey aşağı doğrudur.
+4. Bir yüzeye değiyorsa yüzeyin uyguladığı dik tepki (normal kuvvet $\vec{N}$) yüzeye diktir.
+5. İp varsa gerilme ($\vec{T}$) her zaman ip boyunca, cismi **çekecek** yöndedir.
+</Callout>
+
+## Newton'un Birinci Yasası (Eylemsizlik)
+
+Günlük hayatta yuvarlanan bir top bir süre sonra durur. Bu yüzden insanlar uzun süre “hareketin sürmesi için sürekli kuvvet gerekir” sandı. Oysa topu durduran şey **sürtünme kuvvetidir**. Sürtünmesiz bir buz pistinde (ya da uzay boşluğunda) top sonsuza dek aynı hızla gider!
+
+<Callout type="formul" title="Newton'un 1. Yasası (Eylemsizlik Yasası)">
+Bir cisme etki eden **net kuvvet sıfır** ise ($\vec{F}_{net} = 0$):
+- Cisim duruyorsa **durmaya devam eder**,
+- Hareket ediyorsa **sabit hızla** (aynı sürat ve aynı yönde) hareketine devam eder.
+</Callout>
+
+Cisimlerin hareket durumlarını koruma isteğine **eylemsizlik** denir. Bir cismin kütlesi ($m$) ne kadar büyükse eylemsizliği de o kadar büyüktür — bir kamyonu durdurmak bisikleti durdurmaktan bu yüzden zordur!
+
+Otobüs aniden fren yaptığında öne doğru savrulman, seni öne iten gizemli bir kuvvet yüzünden değil; vücudunun mevcut hızını koruma (eylemsizlik) eğilimi yüzündendir.
+
+<Callout type="dikkat" title="Sık yapılan hata: Sabit hızla gitmek için net kuvvet gerekmez!">
+Bir araç düz yolda **sabit hızla** gidiyorsa motor itişi ile hava/yol direnci tam dengededir ($\vec{F}_{net} = 0$). Hareketi sürdürmek için değil, yalnızca hızı **değiştirmek** için net kuvvet gerekir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Eylemsiz referans çerçeveleri">
+Newton'un 1. yasası aslında 2. yasanın özel bir hâli değildir; yasaların geçerli olduğu **eylemsiz (ataletli) referans çerçevelerini** tanımlar. İvmelenen bir sistemde (örneğin hızlanan bir otobüsün içinde) gözlemci, Newton yasalarını koruyabilmek için gerçek bir etkileşimden kaynaklanmayan *eylemsizlik kuvvetleri* (fiktif kuvvetler) tanımlamak zorunda kalır.
+</Callout>
+
+## Denge durumu
+
+$\vec{F}_{net} = 0$ olduğunda cisim **dengededir**. İki tür denge vardır:
+- **Statik denge:** Cisim duruyor ($v = 0$, $a = 0$).
+- **Dinamik denge:** Cisim sabit hızla gidiyor ($v = \text{sabit}$, $a = 0$).
+
+## Simülasyonla keşfet: Buz pistinde disk
+
+Aşağıdaki simülasyonda solda diskin **serbest cisim diyagramı**, sağda ise **sürtünmesiz buz pisti** var. Ok uçlarını sürükleyerek kuvvetleri değiştirebilirsin. Şu deneyleri sırayla yap:
+
+1. **Dengele** düğmesine bas, sonra **Başlat**. Üç kuvvet var ama net kuvvet sıfır — disk kıpırdamıyor mu? (Statik denge)
+2. **Sıfırla**, şimdi kuvvetleri olduğu gibi bırak ve başlat: disk **net kuvvet yönünde** hızlanır.
+3. Disk hızlanırken **Tüm kuvvetleri kaldır** düğmesine bas. Disk duruyor mu, yoksa **sabit hızla düz bir çizgide** gitmeye devam mı ediyor? 🤔
+
+<NetForceSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kuvvetler kalktığı anda disk durmaz; **o andaki hızını korur**. İşte eylemsizlik budur! Hareketi sürdürmek için kuvvet gerekmez — kuvvet yalnızca hızı **değiştirmek** için gerekir. Ayrıca ivme oku (a) her zaman **net kuvvetle aynı yönde**, hız oku (v) ise farklı yönde olabilir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Halat çekme">
+İki takım halat çekme oynuyor. Sol takım halatı $320\ \text{N}$ ve $280\ \text{N}$ kuvvetlerle sola, sağ takım ise $450\ \text{N}$ ve $150\ \text{N}$ kuvvetlerle sağa çekiyor. Halat üzerindeki net kuvvet nedir ve halat hareket eder mi?
+
+<Fragment slot="cozum">
+Sağ yönü pozitif ($+$), sol yönü negatif ($-$) seçelim:
+
+$$
+F_{sol} = -(320 + 280) = -600\ \text{N}
+$$
+$$
+F_{\text{sağ}} = +(450 + 150) = +600\ \text{N}
+$$
+$$
+F_{net} = +600 - 600 = 0\ \text{N}
+$$
+
+Net kuvvet sıfır olduğundan halat **dengededir** ve hareketsiz kalır. ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir uzay aracı yıldızlararası boşlukta (sürtünme ve yerçekimi yok) $1000\ \text{m/s}$ hızla gidiyor. Motorlarını tamamen kapatırsa ne olur?"
+  options={["Hemen durur", "Yavaşlayarak bir süre sonra durur", "1000 m/s sabit hızla sonsuza dek gider", "Hızlanmaya devam eder"]}
+  answer={2}
+  explanation="Net kuvvet sıfır olduğundan eylemsizlik yasasına göre araç hızını ve yönünü koruyarak **$1000\ \text{m/s}$ sabit hızla** gitmeye devam eder."
+/>
+
+<NumericQuestion
+  question="Bir kutuya sağa doğru $25\ \text{N}$ ve $15\ \text{N}$, sola doğru ise $18\ \text{N}$ kuvvet etki ediyor. Net kuvvetin büyüklüğü kaç Newton'dur?"
+  answer={22}
+  unit="N"
+  hint="Aynı yöndekileri topla, zıt yöndekini çıkar."
+  explanation="$F_{net} = (25 + 15) - 18 = 40 - 18 = 22\ \text{N}$ (sağa doğru)."
+/>
+
+<NumericQuestion
+  question="Düz bir yolda sabit $80\ \text{km/sa}$ hızla giden bir otomobile etki eden toplam hava ve yol direnci $900\ \text{N}$'dur. Motorun tekerlekler aracılığıyla öne doğru uyguladığı itme kuvveti kaç Newton'dur?"
+  answer={900}
+  unit="N"
+  hint="Hız sabitse ivme sıfırdır, yani net kuvvet sıfırdır!"
+  explanation="Araç sabit hızla gittiği için dinamik dengededir: $F_{net} = F_{motor} - F_{\text{direnç}} = 0 \Rightarrow F_{motor} = 900\ \text{N}$."
+/>
+
+## Özet
+
+- Kuvvet vektöreldir; birimi Newton (N)'dur.
+- Net kuvvet sıfırsa cisim ya durur ya da sabit hızla hareket eder (**Newton'un 1. Yasası**).
+- Hareketi sürdürmek için değil, hareketi **değiştirmek** için net kuvvet gerekir.
+- Eylemsizliğin ölçüsü kütledir.

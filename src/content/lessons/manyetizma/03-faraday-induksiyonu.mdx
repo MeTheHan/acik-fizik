@@ -1,0 +1,119 @@
+---
+title: Faraday İndüksiyonu ve Lenz Yasası
+description: Barajlar, rüzgâr türbinleri ve santraller elektrik enerjisini nasıl üretir? Manyetik akı, Faraday ve Lenz yasaları.
+unit: manyetizma
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - Manyetik akı ($\Phi = B A \cos\theta$) kavramını tanımlamak
+  - Faraday İndüksiyon Yasasını ($\varepsilon = -N \Delta\Phi / \Delta t$) açıklamak
+  - İndüksiyon akımının yalnızca manyetik alan varken değil, akı DEĞİŞİRKEN oluştuğunu göstermek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FaradaySim from '../../../components/sims/FaradaySim.astro';
+
+## Prizdeki elektrik nereden geliyor?
+
+Önceki derste **elektrik akımının manyetik alan yarattığını** gördük. 1831'de Michael Faraday ters soruyu sordu: *“Peki bir mıknatıs kullanarak **elektrik akımı** üretebilir miyiz?”*
+
+Cevap: **EVET — ama bir şartla!** Mıknatısı bir bakır bobinin içine koyup bırakırsan **hiçbir şey olmaz**! Ancak mıknatısı **hareket ettirdiğin anda** telde elektrik akımı akar! Bugün evlerimize gelen elektriğin neredeyse tamamı (hidroelektrik, rüzgâr, termik, nükleer santraller) dev mıknatısların bobinler içinde döndürülmesiyle — yani **Faraday Yasası** ile — üretilir!
+
+## Manyetik akı ($\Phi$)
+
+Bir tel çerçevenin ($A$ alanlı) içinden geçen manyetik alan çizgilerinin toplam miktarına **manyetik akı ($\Phi$)** denir:
+
+$$
+\Phi = B \cdot A \cdot \cos\theta \qquad (\text{birimi: Weber, Wb} = \text{T}\cdot\text{m}^2)
+$$
+
+Burada $\theta$, manyetik alan $\vec{B}$ ile yüzey normali arasındaki açıdır.
+
+## Faraday İndüksiyon Yasası ve Lenz Yasası
+
+$N$ sarımlı bir bobinden geçen manyetik akı $\Delta t$ sürede $\Delta\Phi$ kadar **değişirse**, bobinin uçlarında bir **indüksiyon elektromotor kuvveti (emk, $\varepsilon$)** oluşur:
+
+<Callout type="formul" title="Faraday İndüksiyon Yasası">
+$$
+\varepsilon = -N \frac{\Delta\Phi}{\Delta t}
+$$
+- Akı ne kadar **hızlı** değişirse (küçük $\Delta t$) veya sarım sayısı ($N$) ne kadar büyükse üretilen gerilim ($\varepsilon$) o kadar **büyük** olur!
+- Başındaki **eksi ($-$) işareti Lenz Yasasıdır:** İndüklenen akım her zaman kendisini oluşturan akı değişimine **karşı koyacak** yönde akar (enerjinin korunumu!).
+</Callout>
+
+<Callout type="dikkat" title="En büyük yanılgı: Güçlü mıknatıs tek başına akım üretmez!">
+Dünyanın en güçlü mıknatısını bir bobinin tam ortasına koyup **hareketsiz** tutarsan $\Delta\Phi = 0 \implies \varepsilon = 0$! Akım üretmek için manyetik akının mutlaka **değişmesi** gerekir (mıknatısı hareket ettirmek, bobini döndürmek veya manyetik alanı açıp kapamak).
+</Callout>
+
+## Simülasyonla keşfet: Kendi elektriğini üret!
+
+Aşağıdaki laboratuvarda **N–S mıknatısını fareyle/parmağınla tutup** bakır bobinin içine doğru sürükleyebilirsin. Şunları sırayla dene:
+
+1. Mıknatısı bobinin tam ortasına getir ve **bırak (durdur)**. Manyetik akı ($\Phi$) en büyük değerinde ama ampul neden **tamamen sönük**?
+2. Şimdi mıknatısı bobinin içine doğru **hızla it**, sonra **hızla geri çek**. Üstteki galvanometre ibresinin itme ve çekmede **zıt yönlere** saptığına (Lenz Yasası!) ve hızlı hareket ettirdikçe ampulün **daha parlak** yandığına bak!
+3. **🔄 Otomatik salla (Jeneratör!)** düğmesine bas ve **Sarım sayısı $N$** kaydırıcısını artır. İşte bir **alternatif akım (AC) jeneratörü** yaptın! 🤔
+
+<FaradaySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Ampul yalnızca mıknatıs **hareket hâlindeyken** (akı değişirken) yandı; mıknatıs durduğu anda söndü. Otomatik sallama modunda ibre sürekli $+$ ve $-$ arasında gidip geliyor — evimizdeki prizlerdeki **alternatif akım (AC)** tam olarak böyle üretilir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Diferansiyel ve Maxwell formu">
+Anlık indüksiyon emk'si manyetik akının zamana göre türevidir:
+$$
+\varepsilon = -N \frac{d\Phi_B}{dt} = \oint \vec{E} \cdot d\vec{\ell}
+$$
+Yani zamanla değişen bir manyetik alan, tel olmasa bile uzayda dönen bir elektrik alan indükler (Maxwell'in 3. denklemi — elektromanyetik dalgaların ve ışığın var oluş sebebi!).
+</Callout>
+
+<Example title="Çözümlü Örnek: Akısı değişen bobin">
+$N = 50$ sarımlı bir bobinden geçen manyetik akı $0{,}2\ \text{s}$ içinde $0{,}04\ \text{Wb}$'den $0{,}12\ \text{Wb}$'ye çıkıyor. Bobinde indüklenen ortalama emk'nin büyüklüğü kaç Volt'tur?
+
+<Fragment slot="cozum">
+**1. Akı değişimi:**
+$$
+\Delta\Phi = 0{,}12 - 0{,}04 = 0{,}08\ \text{Wb}
+$$
+
+**2. Faraday Yasası:**
+$$
+|\varepsilon| = N \frac{|\Delta\Phi|}{\Delta t} = 50 \cdot \frac{0{,}08}{0{,}2} = 50 \cdot 0{,}4 = 20\ \text{V}
+$$
+
+**Kontrol:** $0{,}08 / 0{,}2 = 0{,}4\ \text{Wb/s}$, sarım başına $0{,}4\ \text{V}$, $50$ sarımda $20\ \text{V}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir çubuk mıknatıs, kapalı bir bakır bobinin tam ortasında **hareketsiz** tutulmaktadır. Bobinde oluşan indüksiyon akımı hakkında ne söylenebilir?"
+  options={["Maksimum değerindedir", "Sıfırdır", "Sürekli yön değiştirir", "Mıknatısın kutbuna bağlıdır"]}
+  answer={1}
+  explanation="Faraday yasasına göre $\varepsilon = -N\Delta\Phi/\Delta t$. Mıknatıs hareketsiz olduğundan manyetik akı değişmez ($\Delta\Phi = 0$), dolayısıyla indüksiyon akımı **sıfırdır**."
+/>
+
+<NumericQuestion
+  question="Alanı $A = 0{,}5\ \text{m}^2$ olan bir tel çerçeve, $B = 4\ \text{T}$ düzgün manyetik alana dik ($\theta = 0^\circ$, $\cos 0^\circ = 1$) yerleştirilmiştir. Çerçeveden geçen manyetik akı kaç Weber'dir?"
+  answer={2}
+  unit="Wb"
+  hint="$\Phi = B \cdot A \cdot \cos 0^\circ$"
+  explanation="$\Phi = 4 \cdot 0{,}5 \cdot 1 = 2\ \text{Wb}$."
+/>
+
+<NumericQuestion
+  question="$N = 100$ sarımlı bir bobindeki manyetik akı $0{,}5\ \text{s}$ içinde $0{,}15\ \text{Wb}$ azalıyor. İndüklenen ortalama emk'nin büyüklüğü kaç Volt'tur?"
+  answer={30}
+  unit="V"
+  hint="$|\varepsilon| = N \dfrac{|\Delta\Phi|}{\Delta t}$"
+  explanation="$|\varepsilon| = 100 \cdot \dfrac{0{,}15}{0{,}5} = 100 \cdot 0{,}3 = 30\ \text{V}$."
+/>
+
+## Özet
+
+- Manyetik akı: $\Phi = BA\cos\theta$ (Weber, $\text{Wb}$).
+- Faraday Yasası: $\varepsilon = -N\dfrac{\Delta\Phi}{\Delta t}$ (akı **değişirse** akım oluşur).
+- Lenz Yasası ($-$ işareti): İndüksiyon akımı, akı değişimine karşı koyacak yönde akar.

@@ -1,0 +1,124 @@
+---
+title: "Deterministik Kaos ve Kelebek Etkisi"
+unit: "kaos-ve-entropi"
+order: 2
+description: "Başlangıç koşullarına üstel duyarlılık, Lyapunov üssü λ, lojistik harita ve öngörülebilirlik ufku."
+duration: 14
+level: "İleri"
+objectives:
+  - Deterministik kaos ile rastgelelik arasındaki farkı ayırt etmek
+  - Lojistik haritada sabit nokta, periyot katlanması ve kaos geçişini incelemek
+  - Lyapunov üssü (λ) ile öngörülebilirlik ufkunu hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ButterflySim from '../../../components/sims/ButterflySim.astro';
+
+1961 yılında meteorolog Edward Lorenz, hava durumu simülasyonunu yarıdan devam ettirmek için bilgisayara $0{,}506127$ yerine yuvarlayıp $0{,}506$ yazdı. Binde birlik bu minik yuvarlamanın sonucu neredeyse hiç değiştirmemesini bekliyordu. Oysa kahvesini alıp döndüğünde, yeni grafiğin eskisiyle hiçbir ilgisi kalmadığını gördü!
+
+Bu tesadüf, 20. yüzyılın en büyük bilimsel devrimlerinden biri olan **Kaos Teorisi**ni doğurdu: Bir sistem tamamen deterministik (rastgeleliksiz) kurallarla yönetilse bile, uzun vadede öngörülemez olabilir.
+
+## 1. Lojistik Harita ve Çatallanma
+
+<Callout type="formul" title="Lojistik Harita, Lyapunov Üssü ve Öngörü Ufku">
+$$
+x_{n+1} = r \, x_n (1 - x_n), \qquad \delta(t) \approx \delta_0 \, e^{\lambda t}, \qquad t_{\text{ufuk}} \approx \frac{1}{\lambda} \ln\!\left(\frac{\Delta}{\delta_0}\right)
+$$
+$\lambda > 0$ olması başlangıç farklarının üstel büyüdüğünü (deterministik kaos) kanıtlar.
+</Callout>
+
+Burada $x_n \in (0, 1)$ bir popülasyon oranını (veya boyutsuz bir fiziksel değişkeni), $r \in [0, 4]$ ise büyüme parametresini gösterir:
+
+- $r < 3$: Sistem tek bir **kararlı sabit noktaya** oturur.
+- $3 < r < 3{,}57$: Önce 2 değer, sonra 4, 8, 16 değer arasında gidip gelen **periyot katlanması (çatallanma)** yaşanır.
+- $r > 3{,}57$: **Deterministik kaos!** Değerler asla tekrar etmez ve başlangıçtaki minicik bir fark çığ gibi büyür.
+
+## 2. Etkileşimli Deney: Kelebek Etkisi
+
+1. Önce `Kararlı (2,8)` düğmesine bas: mavi ($x_0 = 0{,}5000$) ve turuncu ($x_0 = 0{,}5001$) eğrilerin tek bir çizgi gibi üst üste çakıştığını gör.
+2. `Periyot-2 (3,2)` düğmesine bas: sistem iki değer arasında düzenli salınır ama iki eğri hâlâ birbirinden ayrılmaz.
+3. Şimdi `Kaos (3,95)` düğmesine tıkla! İlk 10–15 adımda neredeyse yapışık giden mavi ve turuncu yörüngelerin, 20. adımdan sonra tamamen koptuğunu ve $|\Delta x_{30}|$ farkının devasa büyüdüğünü incele.
+
+<ButterflySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı denklemi, sıfır rastgelelik ve sıfır gürültüyle çalıştırdın! Yine de $r = 3{,}95$ bölgesinde başlangıçtaki $10^{-4}$'lük (on binde birlik) ölçüm belirsizliği yaklaşık 20 adımda tüm sistemi kaplayacak kadar büyüdü. İşte **Kelebek Etkisi** (başlangıç koşullarına aşırı duyarlılık) tam olarak budur.
+</Callout>
+
+## 3. Lyapunov Üssü ve Öngörülebilirlik Ufku
+
+Kaotik bir sistemde başlangıçta $\delta_0$ kadar yakın iki yörünge, zamanla **üstel olarak** birbirinden ayrılır:
+
+$$\delta(t) \approx \delta_0 \, e^{\lambda t}$$
+
+Buradaki $\lambda$ sayısına **Lyapunov üssü** denir:
+- $\lambda < 0$: Yörüngeler birbirine yaklaşır (kararlı sistem).
+- $\lambda = 0$: Fark sabit kalır (düzenli periyodik hareket).
+- $\lambda > 0$: Sistem **kaotiktir**; hata her $\tau = 1/\lambda$ sürede $e \approx 2{,}718$ katına çıkar!
+
+Ölçüm hatamız $\delta_0$ ve kabul edilebilir maksimum tahmin hatası $\Delta$ ise, geleceği öngörebileceğimiz maksimum süre (**öngörülebilirlik ufku**):
+
+$$t_{\text{ufuk}} \approx \frac{1}{\lambda} \ln\!\left(\frac{\Delta}{\delta_0}\right)$$
+
+Dikkat et: Logaritma yüzünden ölçüm hassasiyetini $10$ kat artırmak ($\delta_0 \to \delta_0 / 10$), öngörü süresini $10$ kat değil, yalnızca sabit bir miktar ($\ln 10 / \lambda$) uzatır!
+
+<Callout type="dikkat" title="Kaos = Rastgelelik değildir!">
+Kaotik bir sistem zar atmak gibi rastgele (stokastik) değildir. Kuralları %100 bellidir ve başlangıç koşulunu sonsuz hassasiyetle bilseydin geleceği de sonsuz kesinlikle hesaplardın. Öngörülemezliğin kaynağı fizik yasalarının eksikliği değil, doğada **sonsuz ondalık basamaklı ölçümün imkânsız olması** ve nonlineer dinamiklerin bu küçük hatayı üstel olarak büyütmesidir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için">
+Lojistik haritada ardışık periyot katlanması eşikleri $r_1, r_2, r_3, \dots$ arasındaki oranların limiti evrensel **Feigenbaum sabiti**ne yakınsar: $\delta_F = \lim_{n \to \infty} \frac{r_n - r_{n-1}}{r_{n+1} - r_n} \approx 4{,}6692016$. Bu sayı yalnızca lojistik haritaya özgü değildir; akışkan türbülansından doğrusal olmayan RLC devrelerine kadar tek tepeli tüm haritalarda aynı evrensel değer ortaya çıkar.
+</Callout>
+
+<Example title="Lyapunov üssü ile öngörülebilirlik ufku">
+Bir atmosfer modelinde Lyapunov üssü $\lambda = 0{,}5\ \text{gün}^{-1}$ olsun. Başlangıç ölçüm hatası $\delta_0 = 10^{-3}$ ve tahminin anlamsızlaştığı hata eşiği $\Delta = 1$ ise öngörülebilirlik ufku kaç gündür? ($\ln 10 \approx 2{,}30$ al.)
+
+<Fragment slot="cozum">
+$$\frac{\Delta}{\delta_0} = \frac{1}{10^{-3}} = 10^3$$
+
+$$t_{\text{ufuk}} = \frac{1}{\lambda} \ln(10^3) = \frac{3 \ln 10}{0{,}5} = \frac{3 \times 2{,}30}{0{,}5} = 13{,}8\ \text{gün}$$
+
+**Kontrol:** Sensörleri 10 kat daha hassas yapıp $\delta_0 = 10^{-4}$ yapsak bile ufuk yalnızca $2{,}30 / 0{,}5 = 4{,}6$ gün artar ($18{,}4$ güne çıkar). Hava tahminlerinin ~2 haftayı aşamamasının matematiksel kökeni budur! ✓
+</Fragment>
+</Example>
+
+## 4. Kendini Test Et
+
+<Quiz
+  question="Bir dinamik sistemin deterministik kaotik olduğunu gösteren en kesin nicel ölçüt hangisidir?"
+  options={[
+    "Sistemin enerjisinin korunmaması",
+    "En büyük Lyapunov üssünün pozitif olması (λ > 0)",
+    "Denklemlerde rastgele (stokastik) gürültü terimi bulunması",
+    "Sistemin sürtünme nedeniyle durması"
+  ]}
+  answer={1}
+  explanation="Pozitif Lyapunov üssü ($\lambda > 0$), sonsuz küçük başlangıç farklarının zamanla üstel olarak ($\delta_0 e^{\lambda t}$) büyüdüğünü kanıtlar; bu da deterministik kaosun imzasıdır."
+/>
+
+<NumericQuestion
+  question="Lojistik haritada $r = 4$ ve $x_0 = 0{,}25$ ise bir sonraki adım $x_1 = r x_0 (1 - x_0)$ kaç olur?"
+  answer={0.75}
+  tolerance={0.01}
+  unit=""
+  hint="$x_1 = 4 \times 0{,}25 \times (1 - 0{,}25) = 1 \times 0{,}75$."
+  explanation="$x_1 = 4 \cdot 0{,}25 \cdot 0{,}75 = 0{,}75$."
+/>
+
+<NumericQuestion
+  question="Başlangıç farkı $\delta_0 = 0{,}01$ olan kaotik bir sistemde hata $e^{\lambda t} = 50$ katına çıktığında yeni fark $\delta(t)$ kaç olur?"
+  answer={0.5}
+  tolerance={0.01}
+  unit=""
+  hint="$\delta(t) = \delta_0 \cdot e^{\lambda t} = 0{,}01 \times 50$."
+  explanation="$\delta(t) = 0{,}01 \times 50 = 0{,}5$."
+/>
+
+## Özet
+
+- **Deterministik Kaos:** Tamamen belirli (nonlineer) yasalarla yönetilen sistemlerin başlangıç koşullarına üstel duyarlılığıdır.
+- **Lyapunov Üssü ($\lambda > 0$):** Başlangıç farkı $\delta(t) \approx \delta_0 e^{\lambda t}$ biçiminde büyür.
+- **Öngörülebilirlik Ufku:** $t_{\text{ufuk}} \approx \frac{1}{\lambda} \ln(\Delta / \delta_0)$ logaritmik büyüdüğü için ölçümü iyileştirmek kaotik sistemlerde yalnızca sınırlı süre kazandırır.

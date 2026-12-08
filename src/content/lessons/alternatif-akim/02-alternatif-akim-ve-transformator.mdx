@@ -1,0 +1,102 @@
+---
+title: Alternatif Akım (AC) ve Transformatörler
+description: Elektrik şehirler arası neden yüksek gerilimle taşınır ve telefon adaptörü 220 V’u 5 V’a nasıl düşürür? Etkin değer ve transformatör.
+unit: alternatif-akim
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - Doğru akım (DC) ile alternatif akım (AC) arasındaki farkı ve etkin değerleri ($V_{\text{etk}} = V_{\text{maks}}/\sqrt{2}$) açıklamak
+  - İdeal transformatör denklemini ($V_2/V_1 = N_2/N_1 = I_1/I_2$) problemlerde uygulamak
+  - Elektrik iletiminde yüksek gerilimin $I^2 R$ ısı kaybını nasıl azalttığını yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TransformerACSim from '../../../components/sims/TransformerACSim.astro';
+
+## Tesla neden Edison'u yendi?
+
+19. yüzyıl sonunda "Akımlar Savaşı" yaşandı: Thomas Edison **doğru akımı (DC)**, Nikola Tesla ise yönü ve şiddeti sinüs dalgası gibi sürekli değişen **alternatif akımı (AC)** savundu. Bugün tüm dünya prizlerinde AC ($220\ \text{V}$, $50\ \text{Hz}$) kullanıyor. Neden?
+
+Çünkü elektrik santralinden evine yüzlerce kilometre kablo boyunca akım taşırken kablolarda **$P_{\text{kayıp}} = I^2 R$** kadar ısı kaybı olur! Akımı ($I$) $10$ kat küçültebilirsen ısı kaybı **$100$ kat** azalır! İşte bunu yalnızca AC ile çalışan **transformatörler** zahmetsizce yapar: santralde gerilimi yüz binlerce Volta yükseltip akımı küçültür, mahallende tekrar $220\ \text{V}$'a düşürür!
+
+<Callout type="formul" title="Alternatif Akım ve İdeal Transformatör">
+AC sinüs geriliminin etkin (RMS) değeri:
+$$
+V_{\text{etk}} = \frac{V_{\text{maks}}}{\sqrt{2}}, \qquad I_{\text{etk}} = \frac{I_{\text{maks}}}{\sqrt{2}}
+$$
+İdeal transformatörde güç korunur ($P_1 = P_2 \implies V_1 I_1 = V_2 I_2$):
+$$
+\frac{V_2}{V_1} = \frac{N_2}{N_1} = \frac{I_1}{I_2}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Transformatör doğru akımla (pil ile) ÇALIŞMAZ!">
+Transformatör, Faraday indüksiyon yasasıyla ($\varepsilon = -N\Delta\Phi/\Delta t$) çalışır. Girişe sabit bir pil (DC) bağlarsan demir çekirdekteki manyetik akı **değişmez** ($\Delta\Phi = 0$); dolayısıyla çıkışta **0 V** ölçülür! Ayrıca yükseltici transformatör enerji "üretmez": gerilim kaç kat artarsa akım o kadar azalır!
+</Callout>
+
+## Simülasyonla keşfet: Yükseltici ve Alçaltıcı Transformatör
+
+Aşağıda ortak bir demir çekirdeğe sarılı primer ($N_1$) ve sekonder ($N_2$) bobinleri ile canlı AC sinüs dalgaları görünüyor. Şunları sırayla dene:
+
+1. **⬆️ Yükseltici (2×)** düğmesine bas ($N_1 = 200, N_2 = 400$): çıkış geriliminin $120\ \text{V}$'tan **$240\ \text{V}$**'a çıktığını, buna karşılık akım oranının ($I_2/I_1$) **$0{,}50\times$**'e düştüğünü gör!
+2. **⬇️ Alçaltıcı (¼×)** seç ($N_1 = 400, N_2 = 100$): gerilim $30\ \text{V}$'a düşerken akım $4$ katına çıkar!
+3. Demir çekirdekteki kesikli manyetik akının sürekli ileri–geri salındığına dikkat et — işte AC'nin gücü budur!
+
+<TransformerACSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$N_2 > N_1$ ise **yükseltici** ($V_2 > V_1$, $I_2 < I_1$), $N_2 < N_1$ ise **alçaltıcı** ($V_2 < V_1$, $I_2 > I_1$) transformatör elde edilir. İdeal durumda giriş gücü ($V_1 I_1$) daima çıkış gücüne ($V_2 I_2$) eşittir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: RLC Empedansı ve Rezonans">
+Seri bir RLC alternatif akım devresinde bobinin indüktif reaktansı $X_L = \omega L$, sığacın kapasitif reaktansı $X_C = 1/(\omega C)$ ve toplam empedans $Z = \sqrt{R^2 + (X_L - X_C)^2}$'dir. $X_L = X_C$ olduğunda ($\omega_0 = 1/\sqrt{LC}$) empedans minimum ($Z = R$) olur ve radyo alıcılarında kullanılan **elektriksel rezonans** gerçekleşir!
+</Callout>
+
+<Example title="Çözümlü Örnek: Alçaltıcı transformatör">
+Primer sarımı $N_1 = 500$, sekonder sarımı $N_2 = 100$ olan ideal bir transformatörün girişine $V_1 = 220\ \text{V}$ AC gerilim uygulanıyor. Sekonderden $I_2 = 2\ \text{A}$ akım çekildiğine göre (a) çıkış gerilimi $V_2$, (b) primer akımı $I_1$ kaçtır?
+
+<Fragment slot="cozum">
+**(a)** Çıkış gerilimi:
+$$
+V_2 = V_1 \cdot \frac{N_2}{N_1} = 220 \cdot \frac{100}{500} = 44\ \text{V}
+$$
+**(b)** İdeal transformatörde güç korunur ($V_1 I_1 = V_2 I_2$):
+$$
+220 \cdot I_1 = 44 \cdot 2 = 88 \implies I_1 = \frac{88}{220} = 0{,}4\ \text{A}
+$$
+**Kontrol:** $P_1 = 220 \cdot 0{,}4 = 88\ \text{W} = 44 \cdot 2 = P_2$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="İdeal bir transformatörün primer girişine sabit gerilimli bir **pil (doğru akım, DC)** bağlanırsa sekonder çıkışında ne gözlenir?"
+  options={["Gerilim sarım oranı kadar yükselir", "Sürekli doğru akım akar", "Manyetik akı değişmediği için çıkış gerilimi 0 V olur", "Çıkışta alternatif akım oluşur"]}
+  answer={2}
+  explanation="Faraday yasasına göre ($\varepsilon = -N\Delta\Phi/\Delta t$) indüksiyon gerilimi yalnızca **değişen** manyetik akı ile oluşur. Sabit DC akımda $\Delta\Phi = 0$ olduğundan çıkış gerilimi sıfırdır."
+/>
+
+<NumericQuestion
+  question="Primer sarımı $N_1 = 200$, sekonder sarımı $N_2 = 600$ olan ideal bir transformatörün girişine $V_1 = 40\ \text{V}$ AC uygulandığında çıkış gerilimi $V_2$ kaç Volt olur?"
+  answer={120}
+  unit="V"
+  hint="$V_2 = V_1 \cdot (N_2 / N_1)$"
+  explanation="$V_2 = 40 \cdot (600 / 200) = 40 \cdot 3 = 120\ \text{V}$."
+/>
+
+<NumericQuestion
+  question="Gerilimi $4$ katına çıkaran ideal bir yükseltici transformatörde primer akımı $I_1 = 8\ \text{A}$ ise sekonder akımı $I_2$ kaç Amperdir?"
+  answer={2}
+  unit="A"
+  hint="Güç korunumu: $V_1 I_1 = V_2 I_2$; gerilim $4$ kat artarsa akım $4$ kat azalır."
+  explanation="$I_2 = I_1 / 4 = 8 / 4 = 2\ \text{A}$."
+/>
+
+## Özet
+
+- AC etkin değerleri: $V_{\text{etk}} = V_{\text{maks}}/\sqrt{2}$.
+- İdeal transformatör: $V_2/V_1 = N_2/N_1 = I_1/I_2$ (yalnızca AC ile çalışır!).
+- Yüksek gerilimli iletim, akımı küçülterek $I^2 R$ ısı kaybını en aza indirir.

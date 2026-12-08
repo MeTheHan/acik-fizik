@@ -1,0 +1,124 @@
+---
+title: Ohm Yasası ve Elektriksel Güç
+description: Pil, tel ve ampul içinde aslında neler oluyor? Gerilim, akım, direnç ve ampul parlaklığının sırrı.
+unit: elektrik
+order: 2
+duration: 15
+level: Temel
+objectives:
+  - Gerilim ($V$), akım ($I$) ve direnç ($R$) kavramlarını sezgisel olarak açıklamak
+  - Ohm Yasasını ($V = I R$) devre problemlerinde uygulamak
+  - Elektriksel gücü ($P = VI = I^2 R = V^2 / R$) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import OhmCircuitSim from '../../../components/sims/OhmCircuitSim.astro';
+
+## Su borusu benzetmesi: Gerilim, akım, direnç
+
+Elektrik görünmez olduğu için başta soyut gelir; ama onu bir **su tesisatına** benzetmek her şeyi kristal gibi netleştirir:
+
+- **Gerilim ($V$, Volt):** Suyu borudan iten **pompa basıncı** gibidir. Pil, devredeki yüklere enerji verir.
+- **Akım ($I$, Amper):** Borudan saniyede geçen **su miktarıdır**. Bir telin kesitinden birim zamanda geçen yük miktarıdır ($I = \Delta q / \Delta t$).
+- **Direnç ($R$, Ohm — $\Omega$):** Borudaki **daralma veya tıkanıklıktır**. Akımın geçişine karşı koyar.
+
+## Ohm Yasası
+
+Bir iletkenin uçlarına daha büyük gerilim ($V$) uygularsan daha büyük akım ($I$) akar; direnci ($R$) büyütürsen akım azalır:
+
+<Callout type="formul" title="Ohm Yasası">
+$$
+V = I \cdot R \qquad \Longleftrightarrow \qquad I = \frac{V}{R}
+$$
+- $V$: Gerilim (Volt, $\text{V}$)
+- $I$: Akım (Amper, $\text{A}$)
+- $R$: Direnç (Ohm, $\Omega$)
+</Callout>
+
+## Elektriksel güç ($P$) ve ampul parlaklığı
+
+Bir ampulün ne kadar parlak yandığını belirleyen şey yalnızca akım değil, saniyede ışık ve ısıya dönüştürdüğü **elektriksel güçtür ($P$)**. Ohm yasasını yerine yazarak gücü üç eşdeğer biçimde yazabiliriz:
+
+<Callout type="formul" title="Elektriksel Güç">
+$$
+P = V \cdot I = I^2 R = \frac{V^2}{R}
+$$
+Birimi **Watt (W)**'tır.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Akım dirençte 'tükenmez'!">
+Ampulden geçen akım harcanıp bitmez! Ampulün bir ucundan $2\ \text{A}$ giriyorsa diğer ucundan da tam **$2\ \text{A}$** çıkar. Harcanan şey yük (akım) değil, yüklerin taşıdığı **elektriksel enerjidir** (potansiyel düşer).
+</Callout>
+
+## Simülasyonla keşfet: Devreni kendin kur!
+
+Aşağıdaki devrede pil gerilimini ($V$) ve direnci ($R$) değiştirebilirsin. Mavi noktalar akım hızını, sağdaki grafik ise $I$–$V$ doğrusunu canlı gösterir. Şunları sırayla dene:
+
+1. **Parlak (12 V, 4 Ω)** ve **Loş (12 V, 20 Ω)** düğmelerine sırayla bas: aynı pil geriliminde direnç büyüyünce akım ve ampul parlaklığı ($P$) nasıl değişiyor?
+2. Direnci $6\ \Omega$'da sabit tut, gerilimi $6\ \text{V}$'tan $12\ \text{V}$'a (iki katına) çıkar. Akım $2$ katına çıktı — peki **güç ($P$)** kaç katına çıktı?
+3. **🔥 Çok yüksek akım!** düğmesine bas: direnç çok küçük ($2\ \Omega$) ve gerilim yüksek ($24\ \text{V}$) olunca neden evdeki sigortalar atar? 🤔
+
+<OhmCircuitSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Direnç sabitken gerilimi $2$ katına çıkardığında akım $2$ katına, güç ise $P = V^2/R$ gereği **$4$ katına** çıkar! Sağdaki $I$–$V$ grafiğinde doğrunun eğimi ($1/R$) direnç büyüdükçe yatıklaşır, direnç küçüldükçe dikleşir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Mikroskobik Ohm Yasası">
+Bir telin direnci malzemesine (**özdirenç $\rho$**), boyuna ($L$) ve kesit alanına ($A$) bağlıdır: $R = \rho \dfrac{L}{A}$. Vektörel/mikroskobik formda ise akım yoğunluğu $\vec{J} = \sigma \vec{E}$ (burada $\sigma = 1/\rho$ iletkenliktir).
+</Callout>
+
+<Example title="Çözümlü Örnek: Elektrikli su ısıtıcısı (kettle)">
+Ev prizinde ($V = 220\ \text{V}$) çalışan bir su ısıtıcısının direnci $R = 22\ \Omega$'dur.
+
+(a) Cihazdan geçen akımı, (b) cihazın gücünü (Watt ve kW cinsinden) bulunuz.
+
+<Fragment slot="cozum">
+**(a) Akım (Ohm Yasası):**
+$$
+I = \frac{V}{R} = \frac{220}{22} = 10\ \text{A}
+$$
+
+**(b) Güç:**
+$$
+P = V \cdot I = 220 \cdot 10 = 2200\ \text{W} = 2{,}2\ \text{kW}
+$$
+
+**Kontrol:** $P = I^2 R = 10^2 \cdot 22 = 2200\ \text{W}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Sabit bir $R$ direncine uygulanan gerilim $2$ katına çıkarılırsa direncin harcadığı güç ($P$) nasıl değişir?"
+  options={["Değişmez", "2 katına çıkar", "4 katına çıkar", "Yarıya iner"]}
+  answer={2}
+  explanation="Direnç sabitken $P = V^2 / R$ olduğundan $V$ iki katına çıkarsa güç $2^2 = 4$ katına çıkar."
+/>
+
+<NumericQuestion
+  question="$18\ \text{V}$'luk bir pil, $6\ \Omega$'luk bir dirence bağlanıyor. Devreden geçen akım kaç Amper'dir?"
+  answer={3}
+  unit="A"
+  hint="$I = V / R$"
+  explanation="$I = \dfrac{18}{6} = 3\ \text{A}$."
+/>
+
+<NumericQuestion
+  question="Üzerinden $4\ \text{A}$ akım geçen $5\ \Omega$'luk bir ısıtıcı direncin gücü kaç Watt'tır?"
+  answer={80}
+  unit="W"
+  hint="$P = I^2 R$"
+  explanation="$P = 4^2 \cdot 5 = 16 \cdot 5 = 80\ \text{W}$."
+/>
+
+## Özet
+
+| Büyüklük | Sembol | Birim | Temel İlişki |
+|---|---|---|---|
+| Gerilim | $V$ | Volt ($\text{V}$) | $V = I R$ |
+| Akım | $I$ | Amper ($\text{A}$) | $I = V / R$ |
+| Direnç | $R$ | Ohm ($\Omega$) | $R = V / I$ |
+| Güç | $P$ | Watt ($\text{W}$) | $P = VI = I^2 R = V^2/R$ |

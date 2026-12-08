@@ -1,0 +1,106 @@
+---
+title: Kütle–Enerji Eşdeğerliği ve E = mc²
+description: Bir gram maddenin içinde neden dev bir enerji saklıdır? Durgun enerji, göreli kinetik enerji ve ışık hızı duvarı.
+unit: ozel-gorelilik
+order: 3
+duration: 18
+level: İleri
+objectives:
+  - Durgun enerji ($E_0 = mc^2$) ve toplam göreli enerji ($E = \gamma mc^2$) kavramlarını ayırt etmek
+  - Göreli kinetik enerji ($E_k = (\gamma - 1)mc^2$) ile klasik $\frac{1}{2}mv^2$ formülünü karşılaştırmak
+  - Kütlesi olan bir cismin neden ışık hızına ($v = c$) ulaşamayacağını enerji açısından açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import RelativisticEnergySim from '../../../components/sims/RelativisticEnergySim.astro';
+
+## Fizik tarihinin en ünlü denklemi
+
+Güneş milyarlarca yıldır nasıl sönmeden parlıyor? İçinde her saniye yaklaşık $600\ \text{milyon ton}$ hidrojen helyuma dönüşürken kütlenin yaklaşık $4\ \text{milyon tonu}$ kaybolur — ve doğrudan saf enerjiye (ışığa ve ısıya) dönüşür!
+
+Einstein 1905'te özel göreliliğin en çarpıcı sonucunu gösterdi: **kütle, enerjinin yoğunlaşmış bir biçimidir.** Hiç hareket etmeyen $m$ kütleli bir cisim bile sırf var olduğu için muazzam bir **durgun enerjiye** sahiptir:
+
+<Callout type="formul" title="Göreli Enerji Denklemleri">
+$$
+E_0 = m c^2 \qquad \text{(Durgun enerji)}
+$$
+$$
+E = \gamma m c^2 \qquad \text{(Toplam enerji)}
+$$
+$$
+E_k = E - E_0 = (\gamma - 1) m c^2 \qquad \text{(Göreli kinetik enerji)}
+$$
+Burada $c = 3{,}00 \times 10^8\ \text{m/s}$ olduğundan $c^2 = 9 \times 10^{16}\ \text{m}^2/\text{s}^2$ dev bir dönüşüm çarpanıdır!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Klasik ½mv² ne zaman geçerlidir?">
+Günlük hızlarda ($v \ll c$) $(\gamma - 1)mc^2$ ifadesi neredeyse kusursuz biçimde $\frac{1}{2}mv^2$'ye indirgenir; bu yüzden arabalar ve roketler için Newton formülü yeterlidir. Ancak hız $0{,}5c$'yi geçtikçe klasik formül gerçek enerjiyi **çok düşük** tahmin eder!
+</Callout>
+
+## Simülasyonla keşfet: Işık hızı duvarı
+
+Aşağıdaki grafikte gri kesikli eğri klasik kinetik enerjiyi ($\frac{1}{2}mv^2$), turuncu–kırmızı eğri ise Einstein'ın gerçek göreli kinetik enerjisini ($(\gamma - 1)mc^2$) gösteriyor. Şunları dene:
+
+1. Sürgüyü **$v = 0{,}2c$** civarında tut: iki eğrinin neredeyse üst üste bindiğini gör (klasik fizik burada çok iyi çalışır).
+2. Sürgüyü **$v = 0{,}87c$**'ye çek: $\gamma \approx 2$ olduğu için kinetik enerji $E_k \approx 1{,}0\,mc^2$ olur — yani cismin hareket enerjisi kendi durgun enerjisine eşittir!
+3. Sürgüyü **$v = 0{,}98c$**'ye kadar it: kırmızı eğri $v = c$ dikey duvarına doğru dikleşerek **sonsuza** fırlar!
+
+<RelativisticEnergySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$v \to c$ iken $\gamma \to \infty$ olur. Kütlesi olan bir cismi tam ışık hızına çıkarmak için evrendeki tüm enerjiden daha fazla (**sonsuz**) enerji gerekir! Yalnızca durgun kütlesi sıfır olan parçacıklar (fotonlar) $c$ hızıyla hareket edebilir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Enerji–momentum bağıntısı ve binom açılımı">
+Göreli momentum $p = \gamma m v$ olmak üzere genel bağıntı $E^2 = (pc)^2 + (mc^2)^2$'dir. Foton için $m = 0 \implies E = pc$. Düşük hızlarda ($v \ll c$) $\gamma = (1 - v^2/c^2)^{-1/2} \approx 1 + \frac{1}{2}\frac{v^2}{c^2} + \frac{3}{8}\frac{v^4}{c^4} + \dots$ açılımından $E_k = (\gamma - 1)mc^2 \approx \frac{1}{2}mv^2$ elde edilir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Durgun enerji ve göreli kinetik enerji">
+Durgun kütlesi $m = 2\ \text{kg}$ olan bir cismin ($c = 3 \times 10^8\ \text{m/s}$): (a) durgun enerjisi $E_0$ kaç Joule'dür? (b) Cisim $v = 0{,}6c$ ($\gamma = 1{,}25$) hızına çıkarıldığında göreli kinetik enerjisi $E_k$, durgun enerjisinin yüzde kaçıdır?
+
+<Fragment slot="cozum">
+**(a)** Durgun enerji:
+$$
+E_0 = m c^2 = 2 \cdot (3 \times 10^8)^2 = 2 \cdot 9 \times 10^{16} = 1{,}8 \times 10^{17}\ \text{J}
+$$
+**(b)** Göreli kinetik enerji:
+$$
+E_k = (\gamma - 1) E_0 = (1{,}25 - 1) E_0 = 0{,}25\,E_0
+$$
+Yani kinetik enerji, cismin durgun enerjisinin **%25**'ine ($4{,}5 \times 10^{16}\ \text{J}$) eşittir.
+
+**Kontrol:** Toplam enerji $E = E_0 + E_k = 1{,}00 E_0 + 0{,}25 E_0 = 1{,}25 E_0 = \gamma E_0$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kütlesi olan bir parçacık (örneğin bir proton) neden ışık hızına ($v = c$) hiçbir zaman ulaşamaz?"
+  options={["Uzaydaki sürtünme kuvveti çok büyür", "Hız c'ye yaklaştıkça γ ve gereken kinetik enerji sonsuza gider", "Işık hızında kütle sıfıra düşer", "Mıknatıslar ışık hızında çalışmaz"]}
+  answer={1}
+  explanation="Göreli kinetik enerji $E_k = (\gamma - 1)mc^2$'dir. $v \to c$ iken $\gamma \to \infty$ olduğu için kütlesi olan bir cismi $c$ hızına ulaştırmak **sonsuz enerji** gerektirir."
+/>
+
+<NumericQuestion
+  question="Durgun enerjisi $E_0 = 100\ \text{MeV}$ olan bir parçacık $\gamma = 3$ olacak kadar hızlandırılıyor. Parçacığın göreli kinetik enerjisi $E_k$ kaç MeV'dir?"
+  answer={200}
+  unit="MeV"
+  hint="$E_k = (\gamma - 1) E_0$"
+  explanation="$E_k = (3 - 1) \cdot 100 = 2 \cdot 100 = 200\ \text{MeV}$."
+/>
+
+<NumericQuestion
+  question="Bir nükleer tepkimede $\Delta m = 1\ \text{gram}$ ($10^{-3}\ \text{kg}$) kütle tamamen enerjiye dönüşüyor ($c = 3 \times 10^8\ \text{m/s}$, $1\ \text{TJ} = 10^{12}\ \text{J}$). Açığa çıkan enerji kaç TJ'dir?"
+  answer={90}
+  unit="TJ"
+  hint="$\Delta E = \Delta m c^2 = 10^{-3} \cdot (3 \times 10^8)^2$"
+  explanation="$\Delta E = 10^{-3} \cdot 9 \times 10^{16} = 9 \times 10^{13}\ \text{J} = 90 \times 10^{12}\ \text{J} = 90\ \text{TJ}$."
+/>
+
+## Özet
+
+- Kütle enerjinin bir biçimidir: durgun enerji $E_0 = mc^2$, toplam enerji $E = \gamma mc^2$.
+- Göreli kinetik enerji $E_k = (\gamma - 1)mc^2$, küçük hızlarda $\frac{1}{2}mv^2$'ye indirgenir.
+- $v \to c$ iken enerji sonsuza gittiği için kütleli hiçbir cisim ışık hızına ulaşamaz.

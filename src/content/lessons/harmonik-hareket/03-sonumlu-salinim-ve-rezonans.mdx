@@ -1,0 +1,108 @@
+---
+title: Sönümlü Salınım ve Rezonans
+description: Rüzgâr dev bir asma köprüyü nasıl yıkabilir, opera sanatçısı sesiyle bardağı nasıl kırar? Sönümleme ve rezonans!
+unit: harmonik-hareket
+order: 3
+duration: 15
+level: Orta
+objectives:
+  - Doğal frekans ($f_0$) ve sönümlü salınım kavramlarını açıklamak
+  - Rezonans koşulunu ($f_{\text{itme}} = f_0$) günlük hayat ve mühendislik örnekleriyle yorumlamak
+  - Sönümlemenin (amortisörlerin) rezonans genliğini nasıl bastırdığını göstermek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ResonanceSim from '../../../components/sims/ResonanceSim.astro';
+
+## Bir köprüyü yıkan ritim: Tacoma Narrows
+
+1940 yılında ABD'de açılan dev **Tacoma Narrows Asma Köprüsü**, sıradan bir rüzgârda lastik bir şerit gibi dalgalanmaya başladı ve kısa süre sonra paramparça olup çöktü! Askerlerin köprüden geçerken **uygun adım yürümeyi bozmasının** sebebi de aynıdır: **Rezonans!**
+
+## Doğal frekans ve Rezonans
+
+Salınım yapabilen her cismin (salıncak, cam bardak, gitar teli, gökdelen, köprü) kendi yapısına özgü bir **doğal frekansı ($f_0$)** vardır.
+
+Bir arkadaşını salıncakta iterken her seferinde **tam salıncağın doğal ritmine ($f_0$) denk gelen** anlarda küçücük itmeler yaparsan, salıncak giderek çok yükseğe çıkar! İşte dışarıdan uygulanan itme frekansı sistemin doğal frekansına eşit olduğunda ($f = f_0$) genliğin maksimuma ulaşmasına **rezonans** denir:
+
+<Callout type="formul" title="Rezonans Koşulu">
+$$
+f_{\text{dış}} = f_0
+$$
+- **Faydalı rezonans:** Radyo alıcıları (istediğin kanalı seçmek), MRI (emar) cihazları, müzik aletleri!
+- **Tehlikeli rezonans:** Depremlerde binaların yıkılması, rüzgârda köprülerin sallanması!
+</Callout>
+
+## Sönümleme (Amortisörler)
+
+Gerçek dünyada sürtünme ve hava direnci salınımların enerjisini yavaş yavaş ısıya çevirir — buna **sönümleme** denir. Otomobillerdeki **amortisörler** ve gökdelenlerdeki **ayarlı kütle sönümleyiciler (TMD)**, rezonans tehlikesini engellemek için sisteme kontrollü sönümleme ekler!
+
+<Callout type="dikkat" title="Sık yapılan hata: Rezonans için DEV bir kuvvet gerekmez!">
+Rezonansta sistemi büyüten şey itmenin *şiddeti* değil, **zamanlamasıdır** ($f_{\text{dış}} = f_0$). Yanlış frekansta büyük bir kuvvet neredeyse hiç salınım oluşturmazken, doğru frekansta küçücük bir rüzgâr veya ses dalgası dev genlikler doğurabilir!
+</Callout>
+
+## Simülasyonla keşfet: Rezonansı yakala ve durdur!
+
+Aşağıdaki sistemin doğal frekansı **$f_0 = 1{,}00\ \text{Hz}$**'dir. Üstteki motorun itme frekansını ($f$) ve amortisör sönümlemesini ($\zeta$) değiştirebilirsin. Şunları sırayla dene:
+
+1. **💥 Tam Rezonans! ($f = f_0$)** düğmesine bas: sağdaki grafikte nokta tepenin zirvesine oturuyor ve kütle kırmızıya dönüp dev genlikle salınmaya başlıyor!
+2. Şimdi frekansı değiştirmeden **🛡️ Amortisörü aç (Sönümle)** düğmesine bas: rezonans tepesinin nasıl **basılıp güvenli hâle geldiğini** gör!
+3. **🐢 Düşük frekans** seç veya $f$'yi $2{,}0\ \text{Hz}$'ye çıkar: doğal frekanstan uzaklaşınca genlik hemen küçülüyor! 🤔
+
+<ResonanceSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı küçücük itme kuvveti, yanlış frekansta neredeyse hiç etki etmezken tam **$f = f_0$** anında genliği $6\times$'ten fazla büyüttü! Amortisör ($\zeta$) artırıldığında ise rezonans zirvesi güvenli düzeye indi.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Zorlanmış sönümlü salınıcı">
+$m\ddot{x} + b\dot{x} + kx = F_0\cos(\omega t)$ denkleminin kararlı durum genliği:
+$$
+A(\omega) = \frac{F_0 / m}{\sqrt{(\omega_0^2 - \omega^2)^2 + (2\zeta\omega_0\omega)^2}}
+$$
+Sönümleme oranı $\zeta = b / (2\sqrt{mk})$ küçüldükçe rezonans tepesi keskinleşir ve büyür.
+</Callout>
+
+<Example title="Çözümlü Örnek: Salıncak rezonansı">
+Bir park salıncağının zincir uzunluğu $L = 2{,}5\ \text{m}$'dir ($g = 10\ \text{m/s}^2$, $\pi = 3$). Salıncağı rezonansa sokmak için kaç saniyede bir itmek gerekir?
+
+<Fragment slot="cozum">
+Önce salıncağın doğal periyodunu bul ($T_0 = 2\pi\sqrt{L/g}$):
+$$
+T_0 = 2 \cdot 3 \cdot \sqrt{\frac{2{,}5}{10}} = 6 \cdot 0{,}5 = 3\ \text{s}
+$$
+Rezonans için dış itme periyodu doğal periyoda eşit olmalıdır: her **$3$ saniyede bir** ($f_0 = 1/3\ \text{Hz}$) itilmelidir!
+
+**Kontrol:** $T = 3\ \text{s} \implies f_0 = 1/3\ \text{Hz}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir opera sanatçısının sesiyle kristal bir bardağı kırabilmesi için çıkardığı sesin hangi özelliği bardağınkiyle **eşleşmelidir**?"
+  options={["Sıcaklığı", "Doğal frekansı", "Kütlesi", "Hızı"]}
+  answer={1}
+  explanation="Ses dalgasının frekansı bardağın **doğal frekansına ($f_0$)** eşit olduğunda **rezonans** gerçekleşir; bardağın titreşim genliği dayanamayacağı kadar büyüyüp kırılır."
+/>
+
+<NumericQuestion
+  question="Doğal periyodu $T_0 = 0{,}25\ \text{s}$ olan bir yayın rezonansa girmesi için uygulanması gereken dış itme frekansı kaç Hz olmalıdır?"
+  answer={4}
+  unit="Hz"
+  hint="$f_0 = 1 / T_0$"
+  explanation="$f_0 = 1 / 0{,}25 = 4\ \text{Hz}$."
+/>
+
+<NumericQuestion
+  question="Bir yay–kütle sisteminde $m = 1\ \text{kg}$ ve $k = 36\ \text{N/m}$'dir ($\pi = 3$). Sistemin doğal frekansı $f_0 = \dfrac{1}{2\pi}\sqrt{\dfrac{k}{m}}$ kaç Hz'dir?"
+  answer={1}
+  unit="Hz"
+  hint="$f_0 = \dfrac{1}{6}\sqrt{36}$"
+  explanation="$f_0 = \dfrac{1}{6} \cdot 6 = 1\ \text{Hz}$."
+/>
+
+## Özet
+
+- Rezonans: Dış itme frekansı sistemin doğal frekansına eşit olduğunda ($f = f_0$) genlik maksimum olur.
+- Sönümleme (amortisör): Enerjiyi ısıya çevirerek rezonans genliğini güvenli düzeyde tutar.

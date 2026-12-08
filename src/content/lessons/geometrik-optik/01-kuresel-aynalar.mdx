@@ -1,0 +1,109 @@
+---
+title: Küresel Aynalar (Çukur ve Tümsek Ayna)
+description: Parlak bir kaşığın içine bakınca yüzün neden ters görünür, araba yan aynaları neden tümsektir? Asal ışınlar ve ayna denklemi.
+unit: geometrik-optik
+order: 1
+duration: 18
+level: Orta
+objectives:
+  - Çukur ve tümsek aynalarda odak uzaklığı ($f = R/2$) ve asal ışın kurallarını uygulamak
+  - Ayna denklemi ($1/f = 1/d_o + 1/d_i$) ve büyütme ($m = -d_i/d_o$) ile görüntü yerini ve boyunu hesaplamak
+  - Gerçek (ters) ve sanal (düz) görüntü farkını açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MirrorRaySim from '../../../components/sims/MirrorRaySim.astro';
+
+## Parlak bir kaşık iki farklı fizik laboratuvarıdır!
+
+Eline parlak bir yemek kaşığı al ve önce **içine** (çukur tarafına) uzaktan bak: yüzünü **baş aşağı** görürsün! Kaşığı gözüne çok yaklaştırdığında ise birden **düz ve dev gibi** görünürsün. Şimdi kaşığın **arkasına** (tümsek tarafına) bak: ne kadar yaklaştırırsan yaklaştır, görüntün her zaman **düz ve küçük** kalır!
+
+Bu iki yüzey tam olarak **çukur (içbükey)** ve **tümsek (dışbükey)** küresel aynalardır.
+
+## Asal ışınlar ve Ayna Denklemi
+
+Küresel bir aynanın eğrilik yarıçapı $R$ ise odak uzaklığı tam yarısıdır: **$f = R/2$**. Görüntünün yerini bulmak için iki temel ışın yeterlidir:
+- **Asal eksene paralel** gelen ışın, çukur aynada **odaktan ($F$)** geçerek; tümsek aynada ise uzantısı odaktan geçecek şekilde yansır.
+- **Tepe noktasına** gelen ışın, asal eksenle **eşit açı** yaparak yansır.
+
+<Callout type="formul" title="Küresel Ayna Denklemi ve Büyütme">
+$$
+\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i} \qquad\qquad m = -\frac{d_i}{d_o} = \frac{h_i}{h_o}
+$$
+- **Çukur ayna:** $f > 0$, **Tümsek ayna:** $f < 0$.
+- $d_i > 0 \implies$ **gerçek ve ters** görüntü (ayna önünde); $d_i < 0 \implies$ **sanal ve düz** görüntü (ayna arkasında).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Tümsek ayna asla gerçek veya büyük görüntü vermez!">
+Cisim tümsek aynanın önünde nerede olursa olsun ($d_o > 0$, $f < 0$) görüntü her zaman ayna arkasında, **sanal, düz ve cisimden küçük** olur! Araba yan aynaları ve otopark köşe aynaları bu sayede çok geniş bir görüş alanı sunar.
+</Callout>
+
+## Simülasyonla keşfet: 3 asal ışını canlı izle
+
+Aşağıdaki laboratuvarda mavi ok **cismi**, turuncu ok ise **görüntüyü** gösteriyor. Şunları sırayla dene:
+
+1. Çukur aynada **$d_o = 2f$ (Merkez)** düğmesine tıkla: görüntünün tam cismin altında, **ters ve eşit boyda ($m = -1$)** oluştuğunu gör.
+2. **$d_o < f$ (Dev Aynası)** düğmesine tıkla: görüntü ayna arkasına geçip **düz ve devleşmiş (sanal)** hâle gelir — makyaj ve dişçi aynaları tam bu bölgede çalışır!
+3. **🔮 Tümsek Ayna**'ya geç ve cisim uzaklığını ($d_o$) baştan sona kaydır: görüntünün hep küçük, düz ve odakla ayna arasında kaldığını fark et!
+
+<MirrorRaySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Çukur aynada cisim odak noktasının dışındayken ($d_o > f$) yansıyan ışınlar fiilen kesişip **gerçek ve ters** görüntü oluşturur. Cisim odağın içine ($d_o < f$) girince ışınlar kesişemez; yalnızca uzantıları ayna arkasında kesişir ve **sanal, düz, büyük** görüntü doğar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Paraksiyel yaklaştırma ve küresel sapma">
+$\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i}$ ve $f = R/2$ yalnızca asal eksene çok yakın (**paraksiyel**) ışınlar için kesindir. Geniş açıklıklı küresel aynalarda kenardan gelen ışınlar farklı noktada odaklanır (**küresel sapma**); büyük teleskoplar ve uydu çanakları bunu sıfırlamak için küre yerine **parabol** yüzey kullanır!
+</Callout>
+
+<Example title="Çözümlü Örnek: Çukur aynada görüntü yeri ve boyu">
+Odak uzaklığı $f = 10\ \text{cm}$ olan bir çukur aynanın $d_o = 30\ \text{cm}$ önüne $h_o = 6\ \text{cm}$ boyunda bir cisim konuluyor. (a) Görüntü aynadan kaç cm uzakta oluşur? (b) Görüntünün boyu ve yönü nedir?
+
+<Fragment slot="cozum">
+**(a)** Ayna denkleminden:
+$$
+\frac{1}{d_i} = \frac{1}{f} - \frac{1}{d_o} = \frac{1}{10} - \frac{1}{30} = \frac{3 - 1}{30} = \frac{2}{30} = \frac{1}{15} \implies d_i = +15\ \text{cm}
+$$
+$d_i > 0$ olduğu için görüntü aynanın önünde (**gerçek**) oluşur.
+
+**(b)** Büyütme ve boy:
+$$
+m = -\frac{d_i}{d_o} = -\frac{15}{30} = -0{,}5 \implies h_i = m \cdot h_o = -0{,}5 \cdot 6 = -3\ \text{cm}
+$$
+Eksi işareti görüntünün **ters** olduğunu, $3\ \text{cm}$ ise cismin yarısı boyda olduğunu gösterir.
+
+**Kontrol:** $\dfrac{1}{30} + \dfrac{1}{15} = \dfrac{3}{30} = \dfrac{1}{10} = \dfrac{1}{f}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Otomobillerin yan aynaları ve otopark köşe aynaları neden her zaman **tümsek ayna** olarak seçilir?"
+  options={["Cisimleri ters gösterdikleri için", "Her konumda düz ve küçülmüş görüntü oluşturarak daha geniş görüş alanı sağladıkları için", "Işığı tek bir noktada topladıkları için", "Görüntüyü her zaman büyüttükleri için"]}
+  answer={1}
+  explanation="Tümsek aynalar ($f \lt 0$) cisim nerede olursa olsun daima **düz, sanal ve küçük** görüntü oluşturur; böylece çok daha geniş bir alanı aynı ayna içine sığdırır."
+/>
+
+<NumericQuestion
+  question="Eğrilik yarıçapı $R = 24\ \text{cm}$ olan bir çukur aynanın odak uzaklığı $f$ kaç cm'dir?"
+  answer={12}
+  unit="cm"
+  hint="$f = R / 2$"
+  explanation="$f = 24 / 2 = 12\ \text{cm}$."
+/>
+
+<NumericQuestion
+  question="Odak uzaklığı $f = 12\ \text{cm}$ olan bir çukur aynanın $d_o = 20\ \text{cm}$ önüne konulan bir cismin görüntüsü aynadan kaç cm uzakta oluşur?"
+  answer={30}
+  unit="cm"
+  hint="$\frac{1}{d_i} = \frac{1}{12} - \frac{1}{20}$"
+  explanation="$\frac{1}{d_i} = \frac{5 - 3}{60} = \frac{2}{60} = \frac{1}{30} \implies d_i = 30\ \text{cm}$."
+/>
+
+## Özet
+
+- Küresel ayna odak uzaklığı: $f = R/2$ (çukur: $+$, tümsek: $-$).
+- Ayna denklemi: $\dfrac{1}{f} = \dfrac{1}{d_o} + \dfrac{1}{d_i}$, büyütme: $m = -\dfrac{d_i}{d_o}$.
+- Tümsek ayna daima düz, sanal ve küçük görüntü verir.

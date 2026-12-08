@@ -1,0 +1,171 @@
+---
+// p–n Eklemi, Diyot I–V Karakteristiği ve Renkli LED Foton Yayımı (λ = 1240 / E_g)
+---
+
+<af-pnled class="widget">
+  <div class="widget-header">💡 Simülasyon: p–n Diyot ve LED Renk Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="p-n ekleminde tüketim bölgesi, LED foton yayımı ve I-V diyot eğrisi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Uygulanan gerilim V <output data-for="V" data-unit=" V"></output></label>
+        <input type="range" name="V" min="-2.0" max="3.2" step="0.1" value="2.2" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm active" data-led="1.9,#f03e3e,Kırmızı">🔴 Kırmızı LED (1,9 eV)</button>
+      <button type="button" class="btn-sm" data-led="2.3,#2b8a3e,Yeşil">🟢 Yeşil LED (2,3 eV)</button>
+      <button type="button" class="btn-sm" data-led="2.8,#1c7ed6,Mavi">🔵 Mavi LED (2,8 eV)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Polarma: <b data-r="pol">Doğru Polarma</b></span>
+      <span class="readout">Akım I = <b data-r="I">18,0</b> mA</span>
+      <span class="readout">LED dalga boyu λ = <b data-r="lam">653</b> nm</span>
+    </div>
+    <p class="sim-note"><b>Ters polarmada (V &lt; 0)</b> ortadaki tüketim bölgesi genişler ve akım akmaz! <b>Doğru polarmada</b> gerilim LED'in eşik gerilimini ($V \ge E_g/e$) aştığı anda elektronlar ve oyuklar birleşip <b>λ = 1240 / E_g</b> dalga boylu renkli foton yayar!</p>
+  </div>
+</af-pnled>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfPnLed extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let ledEg = 1.9, ledCol = '#f03e3e', ledName = 'Kırmızı';
+      const VIn = bindRange(this, 'V', () => {}, 1);
+
+      const ledBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-led]')];
+      ledBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          const [eg, col, nm] = b.dataset.led!.split(',');
+          ledEg = Number(eg); ledCol = col; ledName = nm;
+          ledBtns.forEach((x) => x.classList.toggle('active', x === b));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      let phase = 0;
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        phase += 0.08;
+
+        const V = VIn();
+        const I = V < ledEg - 0.15 ? 0 : Math.min(45, 22 * (Math.exp((V - ledEg + 0.15) * 1.4) - 1));
+        const lit = I > 1.5;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Sol: p-n eklemi
+        const jx = 16, jy = 46, jw = W * 0.46, jh = H - 80;
+        const midX = jx + jw / 2;
+        const depW = Math.max(8, Math.min(jw * 0.46, 30 - V * 12));
+
+        // p-tipi (sol) ve n-tipi (sağ)
+        ctx.fillStyle = 'rgba(224, 49, 49, 0.14)';
+        ctx.fillRect(jx, jy, jw / 2, jh);
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+        ctx.fillRect(midX, jy, jw / 2, jh);
+
+        // Tüketim bölgesi
+        ctx.fillStyle = 'rgba(148, 163, 184, 0.35)';
+        ctx.fillRect(midX - depW / 2, jy, depW, jh);
+
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1.6;
+        ctx.strokeRect(jx, jy, jw, jh);
+
+        ctx.fillStyle = c.danger; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('p-tipi (+)', jx + jw * 0.25, jy + 18);
+        ctx.fillStyle = c.primary;
+        ctx.fillText('n-tipi (−)', jx + jw * 0.75, jy + 18);
+
+        // LED foton parlaması
+        if (lit) {
+          const glowR = 16 + Math.min(26, I * 0.7);
+          const g = ctx.createRadialGradient(midX, jy, 4, midX, jy, glowR * 1.6);
+          g.addColorStop(0, ledCol);
+          g.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(midX, jy, glowR * 1.6, 0, Math.PI * 2); ctx.fill();
+
+          // Yukarı çıkan foton dalgacıkları
+          ctx.strokeStyle = ledCol; ctx.lineWidth = 2;
+          for (let k = -1; k <= 1; k++) {
+            const fy = jy - 8 - ((phase * 10 + (k + 1) * 14) % 28);
+            ctx.beginPath(); ctx.arc(midX + k * 14, fy, 3.2, 0, Math.PI * 2); ctx.stroke();
+          }
+        }
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(V < 0 ? 'Tüketim bölgesi GENİŞLEDİ (Akım yok)' : lit ? `✨ ${ledName} Foton Yayılıyor!` : 'Eşik gerilimi bekleniyor…', midX, jy + jh + 18);
+
+        // Sağ: I-V Diyot Eğrisi
+        const px0 = jx + jw + 38, py0 = 24, pw = W - px0 - 16, ph = H - 54;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(px0, py0, pw, ph); ctx.strokeRect(px0, py0, pw, ph);
+
+        const X = (v: number) => px0 + ((v + 2) / 5.2) * pw;
+        const Y = (cur: number) => py0 + ph - 10 - (Math.min(45, cur) / 45) * (ph - 20);
+
+        // Eksenler
+        ctx.strokeStyle = c.border;
+        ctx.beginPath();
+        ctx.moveTo(px0, Y(0)); ctx.lineTo(px0 + pw, Y(0));
+        ctx.moveTo(X(0), py0); ctx.lineTo(X(0), py0 + ph);
+        ctx.stroke();
+
+        // Eğri
+        ctx.strokeStyle = ledCol; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const vv = -2 + (i / 80) * 5.2;
+          const ii = vv < ledEg - 0.15 ? 0 : Math.min(45, 22 * (Math.exp((vv - ledEg + 0.15) * 1.4) - 1));
+          i ? ctx.lineTo(X(vv), Y(ii)) : ctx.moveTo(X(vv), Y(ii));
+        }
+        ctx.stroke();
+
+        // Mevcut çalışma noktası
+        ctx.fillStyle = c.text;
+        ctx.beginPath(); ctx.arc(X(V), Y(I), 5.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('I–V Diyot Eğrisi', px0 + 6, py0 + 13);
+        ctx.textAlign = 'center';
+        ctx.fillText('V (Volt)', px0 + pw / 2, py0 + ph + 14);
+
+        const lam = Math.round(1240 / ledEg);
+        out('pol').textContent = V < -0.05 ? 'Ters Polarma (Kapalı)' : V > 0.05 ? 'Doğru Polarma' : 'Nötr (0 V)';
+        out('I').textContent = fmt(I, 1);
+        out('lam').textContent = `${lam} (${ledName})`;
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-pnled')) customElements.define('af-pnled', AfPnLed);
+</script>
+
+<style>
+  af-pnled { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover, .btn-sm.active { border-color: var(--primary); color: var(--primary); }
+  .btn-sm.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

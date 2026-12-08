@@ -1,0 +1,178 @@
+---
+// Gezegen ve uydu yörünge laboratuvarı: Newton kütle çekimi (F ~ 1/r²), dairesel/eliptik/kaçış
+---
+
+<af-orbit class="widget">
+  <div class="widget-header">🛰️ Simülasyon: Uydu Yörünge Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="Gezegen etrafında dönen uydu yörüngesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Fırlatma hızı v₀ (v<sub>dairesel</sub> katı) <output data-for="vf" data-unit="× v_c"></output></label>
+        <input type="range" name="vf" min="0.4" max="1.6" step="0.02" value="1" />
+      </div>
+      <div class="control">
+        <label>Başlangıç uzaklığı r₀ <output data-for="r0" data-unit="R"></output></label>
+        <input type="range" name="r0" min="1.6" max="3.2" step="0.1" value="2.2" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="fire">🚀 Fırlat</button>
+      <button class="btn btn-ghost" data-vf="0.65">💥 Düşer (0,65)</button>
+      <button class="btn btn-ghost" data-vf="1">⭕ Dairesel (1,00)</button>
+      <button class="btn btn-ghost" data-vf="1.22">🥚 Eliptik (1,22)</button>
+      <button class="btn btn-ghost" data-vf="1.46">🌌 Kaçış (1,46)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Anlık uzaklık r = <b data-r="r">0</b> R</span>
+      <span class="readout">Anlık hız v = <b data-r="v">0</b> km/s</span>
+      <span class="readout">Çekim ivmesi g(r) = <b data-r="g">0</b> m/s²</span>
+      <span class="readout" data-r="kind">Hazır</span>
+    </div>
+    <p class="sim-note">R = Dünya yarıçapı (6371 km). Eliptik yörüngede uydu gezegene <b>yaklaştıkça hızlandığına</b> dikkat et!</p>
+  </div>
+</af-orbit>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  // Ölçekli birim: R = 1, GM = 1 -> yüzeyde v_c = sqrt(GM/R) = 7.91 km/s, g(R) = 9.81 m/s²
+  const VC_SURFACE_KMS = 7.91;
+  const G_SURFACE = 9.81;
+
+  class AfOrbit extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let x = 0, y = -2.2, vx = 0, vy = 0;
+      let trail: { x: number; y: number }[] = [];
+      let running = false, crashed = false, last = 0;
+
+      const vcAt = (r: number) => 1 / Math.sqrt(r);
+      const reset = () => {
+        const r = r0In();
+        x = 0; y = -r;
+        vx = vfIn() * vcAt(r); vy = 0;
+        trail = [{ x, y }];
+        running = false; crashed = false;
+        draw();
+      };
+
+      const vfIn = bindRange(this, 'vf', reset, 2);
+      const r0In = bindRange(this, 'r0', reset, 1);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.6);
+
+      const stars = Array.from({ length: 40 }, (_, i) => ({
+        x: ((i * 67 + 13) % 100) / 100,
+        y: ((i * 37 + 23) % 100) / 100,
+        r: (i % 3) * 0.5 + 0.6,
+      }));
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Uzay arka planı
+        ctx.fillStyle = '#090e1e';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,255,255,0.5)';
+        stars.forEach((s) => { ctx.beginPath(); ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2); ctx.fill(); });
+
+        const cx = W / 2, cy = H / 2;
+        const S = Math.min(W, H) / 11; // 1 R = S piksel
+        const X = (ux: number) => cx + ux * S;
+        const Y = (uy: number) => cy + uy * S;
+
+        // Gezegen (yarıçap = 1 R)
+        const grad = ctx.createRadialGradient(cx - S * 0.3, cy - S * 0.3, S * 0.1, cx, cy, S);
+        grad.addColorStop(0, '#4dabf7');
+        grad.addColorStop(1, '#1864ab');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(cx, cy, S, 0, Math.PI * 2); ctx.fill();
+        // Kıtalar (dekoratif)
+        ctx.fillStyle = 'rgba(64,192,87,0.55)';
+        ctx.beginPath(); ctx.arc(cx - S * 0.2, cy - S * 0.15, S * 0.38, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(cx + S * 0.35, cy + S * 0.25, S * 0.28, 0, Math.PI * 2); ctx.fill();
+
+        // Yörünge izi
+        if (trail.length > 1) {
+          ctx.strokeStyle = '#748ffc'; ctx.lineWidth = 2; ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          trail.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
+          ctx.stroke(); ctx.globalAlpha = 1;
+        }
+
+        // Uydu
+        const sx = X(x), sy = Y(y);
+        if (crashed) {
+          ctx.fillStyle = '#ff6b6b';
+          ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.fill();
+        } else {
+          ctx.fillStyle = '#ffd43b';
+          ctx.fillRect(sx - 10, sy - 2, 20, 4); // güneş panelleri
+          ctx.fillStyle = '#fff';
+          ctx.beginPath(); ctx.arc(sx, sy, 4.5, 0, Math.PI * 2); ctx.fill();
+
+          // Hız (yeşil) ve Çekim kuvveti (kırmızı) okları
+          const r = Math.hypot(x, y);
+          arrow(ctx, sx, sy, sx + vx * 45, sy + vy * 45, '#51cf66', 'v', 2);
+          const fg = 1 / (r * r);
+          const fLen = Math.min(55, fg * 110);
+          arrow(ctx, sx, sy, sx - (x / r) * fLen, sy - (y / r) * fLen, '#ff6b6b', 'F', 2);
+        }
+
+        const r = Math.hypot(x, y), sp = Math.hypot(vx, vy);
+        out('r').textContent = fmt(r, 2);
+        out('v').textContent = fmt(sp * VC_SURFACE_KMS, 2);
+        out('g').textContent = fmt(G_SURFACE / (r * r), 2);
+        const vf = vfIn();
+        out('kind').textContent = crashed
+          ? '💥 Yüzeye çarptı! (hız yetersiz)'
+          : vf >= 1.414 ? '🌌 Hiperbolik kaçış! (v ≥ √2·v_c)' : Math.abs(vf - 1) < 0.03 ? '⭕ Dairesel yörünge' : '🥚 Eliptik yörünge';
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05) * 2.2;
+        last = now;
+        // Semplektik (Velocity Verlet) alt adımlı entegrasyon — eliptik yörüngeler enerji korur
+        const steps = 20, h = dt / steps;
+        for (let i = 0; i < steps; i++) {
+          const r2 = x * x + y * y;
+          const r = Math.sqrt(r2);
+          if (r <= 1.02) { crashed = true; running = false; break; }
+          const ax = -x / (r2 * r), ay = -y / (r2 * r);
+          vx += ax * h; vy += ay * h;
+          x += vx * h; y += vy * h;
+        }
+        trail.push({ x, y });
+        if (trail.length > 500) trail.shift();
+        draw();
+        if (Math.hypot(x, y) > 14) { running = false; return; }
+        if (running) requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="fire"]')!.addEventListener('click', () => {
+        reset(); running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-vf]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="vf"]')!;
+          inp.value = b.dataset.vf!;
+          inp.dispatchEvent(new Event('input'));
+          running = true; last = performance.now(); requestAnimationFrame(loop);
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.6); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      reset();
+    }
+  }
+  if (!customElements.get('af-orbit')) customElements.define('af-orbit', AfOrbit);
+</script>
+
+<style>
+  af-orbit { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,107 @@
+---
+title: İnce ve Kalın Kenarlı Mercekler
+description: Bir büyüteç yazıları nasıl büyütür, sinema projektörü küçücük görüntüyü dev perdeye nasıl yansıtır? İnce mercek denklemi.
+unit: geometrik-optik
+order: 2
+duration: 18
+level: Orta
+objectives:
+  - İnce kenarlı (yakınsak) ve kalın kenarlı (ıraksak) merceklerde ışın kırılmasını çizmek
+  - İnce mercek denklemi ($1/f = 1/d_o + 1/d_i$) ile görüntü uzaklığı ve büyütmeyi hesaplamak
+  - Kamera ($d_o > 2f$), projektör ($f < d_o < 2f$) ve büyüteç ($d_o < f$) rejimlerini ayırt etmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LensRaySim from '../../../components/sims/LensRaySim.astro';
+
+## Işığı yansıtmak yerine bükmek
+
+Aynalar ışığı yansıtır; **mercekler** ise ışığı Snell kırılma yasasıyla **bükerek** odaklar! İki temel mercek ailesi vardır:
+- **İnce kenarlı (yakınsak) mercek ($f > 0$):** Ortası şişkin, kenarları incedir. Paralel gelen ışınları karşı taraftaki odakta ($F'$) **toplar**.
+- **Kalın kenarlı (ıraksak) mercek ($f < 0$):** Ortası ince, kenarları kalındır. Paralel ışınları kendi tarafındaki odaktan çıkıyormuş gibi **dağıtır**.
+
+<Callout type="formul" title="İnce Mercek Denklemi ve İşaret Kuralı">
+$$
+\frac{1}{f} = \frac{1}{d_o} + \frac{1}{d_i} \qquad\qquad m = -\frac{d_i}{d_o}
+$$
+- **Yakınsak mercek:** $f > 0$, **Iraksak mercek:** $f < 0$.
+- $d_i > 0 \implies$ merceğin **karşı tarafında gerçek ve ters** görüntü (perdeye düşürülebilir!).
+- $d_i < 0 \implies$ cisimle **aynı tarafta sanal ve düz** görüntü.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Gerçek görüntü mercekte KARŞI taraftadır!">
+Aynada gerçek görüntü cisimle aynı tarafta (ayna önünde) oluşurken, mercekte ışık camın içinden geçip **karşı tarafa** ulaşır! Bu yüzden mercekte $d_i > 0$ (gerçek görüntü) merceğin **sağında**, $d_i < 0$ (sanal görüntü) ise cisimle **aynı tarafta** yer alır.
+</Callout>
+
+## Simülasyonla keşfet: Kamera, Projektör ve Büyüteç
+
+Aşağıda ışınların mercekten nasıl kırıldığını canlı görüyorsun. Şunları sırayla dene:
+
+1. İnce kenarlı mercekte cismi $2F$'nin dışına çek ($d_o > 2f$): sağda **gerçek, ters ve küçük** görüntü oluşur (**fotoğraf makinesi / göz** rejimi).
+2. **📽️ Projektör ($f < d_o < 2f$)** düğmesine bas: görüntü karşı tarafta **ters ve devleşmiş** hâle gelir (sinema projektörü bu yüzden slaytı ters yerleştirir!).
+3. **🔍 Büyüteç ($d_o < f$)** düğmesine bas: ışınlar karşı tarafta kesişmez; uzantıları cisim tarafında **düz ve büyümüş (sanal)** bir görüntü oluşturur!
+4. **🔬 Kalın Kenarlı** merceğe geç: görüntünün her konumda düz, sanal ve küçük kaldığını gözlemle!
+
+<LensRaySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Aynı ince kenarlı mercek, cismin uzaklığına ($d_o$) bağlı olarak kamera ($d_o > 2f$), projektör ($f < d_o < 2f$) veya büyüteç ($d_o < f$) görevi görebilir! Kalın kenarlı mercek ise her zaman tıpkı tümsek ayna gibi **sanal, düz ve küçük** görüntü verir.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Mercek Yapıcı Denklemi">
+Kırılma indisi $n$ olan bir ortamda (havada $n_{\text{ort}} \approx 1$) yüzey eğrilik yarıçapları $R_1, R_2$ olan ince bir merceğin odak uzaklığı **Lensmaker Denklemi** ile belirlenir:
+$$
+\frac{1}{f} = (n - 1)\left(\frac{1}{R_1} - \frac{1}{R_2}\right)
+$$
+Mercek suya daldırılırsa göreli kırılma indisi $n_{\text{cam}}/n_{\text{su}}$ küçüldüğü için odak uzaklığı $f$ **büyür**!
+</Callout>
+
+<Example title="Çözümlü Örnek: Projektör merceği">
+Odak uzaklığı $f = 15\ \text{cm}$ olan ince kenarlı bir merceğin $d_o = 20\ \text{cm}$ önüne konulan bir cismin görüntüsü mercekten kaç cm uzakta oluşur ve büyütme ($m$) kaçtır?
+
+<Fragment slot="cozum">
+İnce mercek denkleminden:
+$$
+\frac{1}{d_i} = \frac{1}{f} - \frac{1}{d_o} = \frac{1}{15} - \frac{1}{20} = \frac{4 - 3}{60} = \frac{1}{60} \implies d_i = +60\ \text{cm}
+$$
+Büyütme:
+$$
+m = -\frac{d_i}{d_o} = -\frac{60}{20} = -3
+$$
+Görüntü merceğin karşı tarafında $60\ \text{cm}$ uzakta, **gerçek, ters ve $3$ kat büyümüş** olarak oluşur.
+
+**Kontrol:** $\dfrac{1}{20} + \dfrac{1}{60} = \dfrac{4}{60} = \dfrac{1}{15} = \dfrac{1}{f}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="İnce kenarlı bir merceği **büyüteç** olarak kullanıp yazıları **düz ve büyümüş** görmek için cismi nereye koymalısın?"
+  options={["2F noktasının dışına", "Tam 2F noktasına", "F ile 2F arasına", "Odak ile mercek arasına ($d_o < f$)"]}
+  answer={3}
+  explanation="Cisim odak noktasının içine ($d_o \lt f$) yerleştirildiğinde ince kenarlı mercek **sanal, düz ve büyümüş** görüntü oluşturur."
+/>
+
+<NumericQuestion
+  question="Odak uzaklığı $f = 10\ \text{cm}$ olan ince kenarlı bir merceğin $d_o = 20\ \text{cm}$ önüne ($2F$ noktasına) konulan cismin görüntüsü mercekten kaç cm uzakta oluşur?"
+  answer={20}
+  unit="cm"
+  hint="$\frac{1}{d_i} = \frac{1}{10} - \frac{1}{20}$"
+  explanation="$\frac{1}{d_i} = \frac{2 - 1}{20} = \frac{1}{20} \implies d_i = 20\ \text{cm}$ ($2F'$ noktasında, eşit boyda ve ters)."
+/>
+
+<NumericQuestion
+  question="Odak uzaklığı $f = -12\ \text{cm}$ olan kalın kenarlı (ıraksak) bir merceğin $d_o = 12\ \text{cm}$ önüne konan cismin görüntüsü mercekten kaç cm uzakta oluşur? (İşaretine dikkat et!)"
+  answer={-6}
+  unit="cm"
+  hint="$\frac{1}{d_i} = -\frac{1}{12} - \frac{1}{12}$"
+  explanation="$\frac{1}{d_i} = -\frac{2}{12} = -\frac{1}{6} \implies d_i = -6\ \text{cm}$ (cisim tarafında, sanal ve yarı boyda)."
+/>
+
+## Özet
+
+- İnce mercek denklemi: $\dfrac{1}{f} = \dfrac{1}{d_o} + \dfrac{1}{d_i}$, büyütme: $m = -\dfrac{d_i}{d_o}$.
+- İnce kenarlı ($f > 0$): $d_o > f$ için gerçek/ters, $d_o < f$ için sanal/düz/büyük (büyüteç).
+- Kalın kenarlı ($f < 0$): her zaman sanal, düz ve küçük görüntü verir.

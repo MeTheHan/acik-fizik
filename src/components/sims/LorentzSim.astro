@@ -1,0 +1,164 @@
+---
+// Lorentz Kuvveti: Düzgün manyetik alana (⊗ içeri) fırlatılan yüklü parçacık (r = mv / |q|B)
+---
+
+<af-lorentz class="widget">
+  <div class="widget-header">🧲 Simülasyon: Manyetik Alanda Yüklü Parçacık</div>
+  <div class="widget-body">
+    <canvas aria-label="Sayfa düzlemine dik manyetik alanda çember çizen yüklü parçacık"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Hız v <output data-for="v" data-unit="m/s"></output></label>
+        <input type="range" name="v" min="2" max="10" step="0.5" value="5" />
+      </div>
+      <div class="control">
+        <label>Manyetik alan B (⊗ içeri) <output data-for="B" data-unit="T"></output></label>
+        <input type="range" name="B" min="0.5" max="3" step="0.1" value="1.5" />
+      </div>
+      <div class="control">
+        <label>Kütle m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="0.5" max="3" step="0.5" value="1" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="fire">🚀 Fırlat!</button>
+      <button class="btn btn-ghost" data-q="1">🔴 Pozitif (+q)</button>
+      <button class="btn btn-ghost" data-q="-1">🔵 Negatif (−q)</button>
+      <button class="btn btn-ghost" data-q="0">⚪ Nötr (q = 0)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yük: <b data-r="q">+1 C</b></span>
+      <span class="readout">Kuvvet F<sub>B</sub> = |q|vB = <b data-r="F">0</b> N</span>
+      <span class="readout">Yörünge yarıçapı r = mv/|q|B = <b data-r="r">0</b> m</span>
+      <span class="readout" data-r="dir">Yukarı kıvrılır</span>
+    </div>
+    <p class="sim-note">Manyetik kuvvet daima hıza diktir (<b>F<sub>B</sub> ⊥ v</b>) — bu yüzden parçacığın sürati <b>hiç değişmez</b>, yalnızca yönü bükülür!</p>
+  </div>
+</af-lorentz>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfLorentz extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let q = 1, x = 0, y = 0, vx = 0, vy = 0, running = false, last = 0;
+      let trail: { x: number; y: number }[] = [];
+
+      const reset = () => {
+        x = -5.2; y = 0;
+        vx = vIn(); vy = 0;
+        trail = [{ x, y }];
+        running = false;
+        draw();
+      };
+      const vIn = bindRange(this, 'v', reset, 1);
+      const BIn = bindRange(this, 'B', reset, 1);
+      const mIn = bindRange(this, 'm', reset, 1);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const v = vIn(), B = BIn(), m = mIn();
+        const cx = W * 0.5, cy = H * 0.5;
+        const S = Math.min(W, H) / 11; // px/m
+        const X = (mx: number) => cx + mx * S;
+        const Y = (my: number) => cy - my * S;
+
+        // Manyetik alan bölgesi (x > -2.5 m)
+        const fieldX = X(-2.5);
+        ctx.fillStyle = c.primary; ctx.globalAlpha = 0.06;
+        ctx.fillRect(fieldX, 0, W - fieldX, H);
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = c.border; ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(fieldX, 0); ctx.lineTo(fieldX, H); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // ⊗ içeri manyetik alan simgeleri
+        ctx.fillStyle = c.muted; ctx.font = '13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        for (let gx = fieldX + 26; gx < W - 16; gx += 46) {
+          for (let gy = 26; gy < H - 16; gy += 46) ctx.fillText('⊗', gx, gy);
+        }
+        ctx.textAlign = 'left'; ctx.font = 'bold 11px system-ui';
+        ctx.fillText('B (sayfa içine ⊗)', fieldX + 8, 14);
+
+        // İz
+        if (trail.length > 1) {
+          ctx.strokeStyle = q > 0 ? c.danger : q < 0 ? c.primary : c.muted;
+          ctx.lineWidth = 2.5; ctx.globalAlpha = 0.8;
+          ctx.beginPath();
+          trail.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
+          ctx.stroke(); ctx.globalAlpha = 1;
+        }
+
+        // Parçacık
+        const px = X(x), py = Y(y);
+        ctx.fillStyle = q > 0 ? c.danger : q < 0 ? c.primary : c.muted;
+        ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(q > 0 ? '+' : q < 0 ? '−' : '0', px, py + 1);
+
+        // Hız ve Manyetik Kuvvet okları (B içeri: -z, F = q(v × B) => Fx = -q*vy*B, Fy = q*vx*B)
+        const vk = 7;
+        arrow(ctx, px, py, px + vx * vk, py - vy * vk, c.success, 'v', 2.2);
+        if (x >= -2.5 && q !== 0) {
+          const fx = -q * vy * B, fy = q * vx * B;
+          const fk = Math.min(7, 45 / Math.max(Math.hypot(fx, fy), 1));
+          arrow(ctx, px, py, px + fx * fk, py - fy * fk, c.accent, 'F_B', 2.4);
+        }
+
+        const F = Math.abs(q) * v * B;
+        const rad = q === 0 ? Infinity : (m * v) / (Math.abs(q) * B);
+        out('q').textContent = q > 0 ? '+1 C (Pozitif)' : q < 0 ? '−1 C (Negatif)' : '0 (Nötr)';
+        out('F').textContent = fmt(F, 2);
+        out('r').textContent = Number.isFinite(rad) ? fmt(rad, 2) : '∞ (düz)';
+        out('dir').textContent = q > 0 ? '↺ Pozitif → yukarı (saat yönü tersi)' : q < 0 ? '↻ Negatif → aşağı (saat yönü)' : '➡️ Nötr → sapmadan düz gider!';
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const B = BIn(), m = mIn();
+        const steps = 20, h = dt / steps;
+        for (let i = 0; i < steps; i++) {
+          if (x >= -2.5 && q !== 0) {
+            // B = -B k => v × B = (-vy*B, vx*B)
+            const ax = (-q * vy * B) / m;
+            const ay = (q * vx * B) / m;
+            vx += ax * h; vy += ay * h;
+            // Sayısal kararlılık için sürati koru (F ⊥ v => |v| = sabit!)
+            const sp = Math.hypot(vx, vy);
+            if (sp > 0) { vx = (vx / sp) * vIn(); vy = (vy / sp) * vIn(); }
+          }
+          x += vx * h; y += vy * h;
+        }
+        trail.push({ x, y });
+        if (trail.length > 420) trail.shift();
+        draw();
+        if (Math.abs(x) > 8.5 || Math.abs(y) > 7.5) { running = false; return; }
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="fire"]')!.addEventListener('click', () => {
+        reset(); running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
+        b.addEventListener('click', () => { q = Number(b.dataset.q); reset(); }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      reset();
+    }
+  }
+  if (!customElements.get('af-lorentz')) customElements.define('af-lorentz', AfLorentz);
+</script>
+
+<style>
+  af-lorentz { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

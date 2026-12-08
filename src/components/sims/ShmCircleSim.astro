@@ -1,0 +1,131 @@
+---
+// Faz Çemberi & Basit Harmonik Hareket: Dairesel hareketin izdüşümü = Sinüs dalgası!
+---
+
+<af-shmcircle class="widget">
+  <div class="widget-header">⭕ Simülasyon: Faz Çemberi ve Harmonik Salınım</div>
+  <div class="widget-body">
+    <canvas aria-label="Dönen nokta, yatay izdüşümüyle inip çıkan salınıcı ve sinüs grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Genlik A <output data-for="A" data-unit="m"></output></label>
+        <input type="range" name="A" min="0.4" max="2" step="0.1" value="1.2" />
+      </div>
+      <div class="control">
+        <label>Açısal frekans ω <output data-for="w" data-unit="rad/s"></output></label>
+        <input type="range" name="w" min="0.5" max="4" step="0.1" value="2" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">⏸ Duraklat</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Konum y = <b data-r="y">0</b> m</span>
+      <span class="readout">Hız v = <b data-r="v">0</b> m/s (v<sub>maks</sub> = <b data-r="vm">0</b>)</span>
+      <span class="readout">İvme a = <b data-r="a">0</b> m/s² (a<sub>maks</sub> = <b data-r="am">0</b>)</span>
+      <span class="readout">Periyot T = <b data-r="T">0</b> s</span>
+    </div>
+    <p class="sim-note">Dönen mavi noktanın yatay gölgesi (kırmızı nokta) tam bir <b>basit harmonik hareket</b> yapar! En tepede hız 0, ivme maksimum; ortada hız maksimum, ivme 0’dır.</p>
+  </div>
+</af-shmcircle>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfShmCircle extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0, running = true, last = performance.now();
+      const AIn = bindRange(this, 'A', () => {}, 1);
+      const wIn = bindRange(this, 'w', () => {}, 1);
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const A = AIn(), w = wIn();
+        const cy = H * 0.5;
+        const maxR = Math.min(H * 0.36, W * 0.16);
+        const R = (A / 2) * maxR;
+        const cx = W * 0.19;
+        const ang = w * t;
+        const px = cx + R * Math.cos(ang);
+        const py = cy - R * Math.sin(ang);
+
+        // Sol: Faz çemberi
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(px, py); ctx.stroke();
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.arc(px, py, 7, 0, Math.PI * 2); ctx.fill();
+
+        // İzdüşüm hattı (dönen noktadan sağdaki salınıcıya)
+        const oscX = W * 0.41;
+        ctx.strokeStyle = c.accent; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(oscX, py); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Orta: Düşey eksende inip çıkan salınıcı
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(oscX, cy - maxR - 8); ctx.lineTo(oscX, cy + maxR + 8); ctx.stroke();
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.arc(oscX, py, 8, 0, Math.PI * 2); ctx.fill();
+
+        const y = A * Math.sin(ang);
+        const v = A * w * Math.cos(ang);
+        const a = -A * w * w * Math.sin(ang);
+        if (Math.abs(v) > 0.1) arrow(ctx, oscX + 16, py, oscX + 16, py - v * 8, c.success, 'v', 2);
+
+        // Sağ: Canlı sinüs dalgası y(t)
+        const gx0 = W * 0.48, gw = W - gx0 - 16;
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(gx0, cy); ctx.lineTo(gx0 + gw, cy); ctx.stroke();
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const u = i / 120;
+          const x = gx0 + u * gw;
+          const yy = cy - R * Math.sin(ang - u * 4 * Math.PI);
+          i ? ctx.lineTo(x, yy) : ctx.moveTo(x, yy);
+        }
+        ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('y(t) = A sin(ωt)', gx0 + 4, 18);
+
+        out('y').textContent = fmt(y, 2);
+        out('v').textContent = fmt(v, 2);
+        out('vm').textContent = fmt(A * w, 2);
+        out('a').textContent = fmt(a, 2);
+        out('am').textContent = fmt(A * w * w, 2);
+        out('T').textContent = fmt((2 * Math.PI) / w, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (running) t += dt;
+        draw();
+        requestAnimationFrame(loop);
+      };
+      playBtn.addEventListener('click', () => {
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+      });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-shmcircle')) customElements.define('af-shmcircle', AfShmCircle);
+</script>
+
+<style>
+  af-shmcircle { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,95 @@
+---
+title: Fisyon, Zincir Tepkimesi ve Füzyon
+description: Nükleer santraller enerjiyi nasıl kontrol altında üretir? Uranyum-235 fisyonu, kontrol çubukları ve yıldızlardaki füzyon.
+unit: nukleer-fizik
+order: 3
+duration: 16
+level: İleri
+objectives:
+  - Fisyon (ağır çekirdek bölünmesi) ile füzyon (hafif çekirdek birleşmesi) arasındaki farkı açıklamak
+  - Zincir tepkimesinde kritik, alt-kritik ve süper-kritik durumları kontrol çubuklarıyla ilişkilendirmek
+  - Fisyon ve füzyon tepkimelerinde açığa çıkan enerjiyi hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import FissionChainSim from '../../../components/sims/FissionChainSim.astro';
+
+## Bir avuç uranyum, tonlarca kömüre nasıl bedel olur?
+
+Kömür yakarken yalnızca elektron bağlarını (kimyasal enerji, atom başına birkaç $\text{eV}$) kırarsın. Oysa bir **Uranyum-235 ($^{235}\text{U}$)** çekirdeğini yavaş bir nötronla böldüğünde (**fisyon**) çekirdek başına yaklaşık **$200\ \text{MeV}$** — kimyasal tepkimelerden yaklaşık **50 milyon kat** daha fazla enerji — açığa çıkar!
+
+$$
+^{1}_{0}n + {}^{235}_{92}\text{U} \longrightarrow {}^{141}_{56}\text{Ba} + {}^{92}_{36}\text{Kr} + 3\,{}^{1}_{0}n + \sim 200\ \text{MeV}
+$$
+
+Ortaya çıkan $2$ veya $3$ yeni nötron başka $^{235}\text{U}$ çekirdeklerine çarparsa kendi kendini besleyen bir **zincir tepkimesi** başlar.
+
+<Callout type="formul" title="Fisyon vs. Füzyon">
+- **Fisyon (Bölünme):** Ağır çekirdek ($^{235}\text{U}$) $\to$ iki orta ağırlıkta çekirdek + nötronlar + $\sim 200\ \text{MeV}$. (Nükleer santraller)
+- **Füzyon (Birleşme):** Hafif çekirdekler ($^{2}\text{H} + {}^{3}\text{H} \to {}^{4}\text{He} + n + 17{,}6\ \text{MeV}$). (Güneş ve yıldızlar; birim kütle başına fisyondan bile **4 kat** fazla enerji verir!)
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Nükleer santral atom bombası gibi patlayabilir mi?">
+Hayır! Santral yakıtındaki $^{235}\text{U}$ zenginleştirme oranı yalnızca $\%3\text{–}5$ civarındadır (bomba için $>\%90$ gerekir). Ayrıca reaktörlerdeki **kontrol çubukları** (bor/kadmiyum) fazla nötronları soğurarak her fisyondan ortalama tam **1** nötronun yeni fisyon yapmasını (**kritik durum**) sağlar.
+</Callout>
+
+## Simülasyonla keşfet: Reaktör kontrol çubukları
+
+Aşağıda $^{235}\text{U}$ çekirdekleriyle dolu bir reaktör kesiti ve yukarıdan inen gri **kontrol çubukları** var. Şunları dene:
+
+1. **Kontrol çubuğu derinliğini %0** yap, **Reaktörü Sıfırla** ve **Nötron Fırlat!** düğmesine bas: nötronların nasıl çığ gibi çoğalıp tüm çekirdekleri hızla böldüğünü (**süper-kritik**) izle!
+2. Derinliği **%80** yap, sıfırla ve nötron fırlat: kontrol çubukları nötronları yuttuğu için tepkime hızla söner (**alt-kritik**).
+3. **%40–50** aralığında dengeli ve yavaş bir tepkime yakalamaya çalış!
+
+<FissionChainSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kontrol çubukları nötronları fiziksel olarak soğurarak çoğalma katsayısını ($k$) düşürür. $k < 1$ ise reaktör söner, $k = 1$ ise sabit güç üretir, $k > 1$ ise tepkime hızla büyür!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Füzyon için Lawson ölçütü">
+Füzyon tepkimesinin kendi kendini sürdürebilmesi için artı yüklü çekirdeklerin Coulomb bariyerini aşması gerekir; bu da $T \sim 10^8\ \text{K}$ plazma sıcaklığı ve yeterince yüksek $n \tau_E$ (yoğunluk × hapsedilme süresi) gerektirir (Lawson kriteri).
+</Callout>
+
+<Example title="Çözümlü Örnek: Fisyon enerjisi hesabı">
+Her $^{235}\text{U}$ fisyonunda $200\ \text{MeV}$ enerji açığa çıkıyor. Bir deneyde $5$ çekirdek arka arkaya bölündüğünde toplam kaç $\text{MeV}$ ve kaç $\text{GeV}$ ($1\ \text{GeV} = 1000\ \text{MeV}$) enerji açığa çıkar?
+
+<Fragment slot="cozum">
+Toplam enerji:
+$$
+E_{\text{toplam}} = 5 \cdot 200\ \text{MeV} = 1000\ \text{MeV} = 1\ \text{GeV}
+$$
+**Kontrol:** $1000 / 200 = 5$ fisyon ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir nükleer güç reaktöründe **kontrol çubuklarının** temel görevi nedir?"
+  options={["Uranyuma yakıt eklemek", "Fazla nötronları soğurarak zincir tepkimesini dengede tutmak", "Suyu dondurmak", "Nötronları ışık hızına çıkarmak"]}
+  answer={1}
+  explanation="Bor veya kadmiyumdan yapılan kontrol çubukları fazla nötronları yutarak reaktörün güvenli, sabit güçte ($k = 1$) çalışmasını sağlar."
+/>
+
+<NumericQuestion
+  question="Her $^{235}\text{U}$ fisyonunda $200\ \text{MeV}$ enerji açığa çıkıyorsa, $15$ fisyon olayında toplam kaç MeV enerji açığa çıkar?"
+  answer={3000}
+  unit="MeV"
+  hint="$15 \times 200$"
+  explanation="$E = 15 \cdot 200 = 3000\ \text{MeV}$."
+/>
+
+<NumericQuestion
+  question="Kontrolsüz bir zincir tepkimesinde her bölünen çekirdek tam $2$ yeni çekirdeği bölüyor. 1. nesilde $1$ çekirdek bölündüğüne göre 5. nesilde kaç çekirdek bölünür?"
+  answer={16}
+  unit="çekirdek"
+  hint="1. nesil: $1$, 2. nesil: $2$, 3. nesil: $4 \dots$ yani $2^{n-1}$."
+  explanation="5. nesilde $2^{5-1} = 2^4 = 16$ çekirdek bölünür."
+/>
+
+## Özet
+
+- **Fisyon:** Ağır çekirdek bölünür ($\sim 200\ \text{MeV}$); nötronlarla zincir tepkimesi yürür ve kontrol çubuklarıyla dengelenir.
+- **Füzyon:** Hafif çekirdekler çok yüksek sıcaklıkta birleşerek yıldızların enerjisini üretir.

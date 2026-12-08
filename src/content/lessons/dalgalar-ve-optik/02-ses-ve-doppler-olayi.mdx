@@ -1,0 +1,113 @@
+---
+title: Ses Dalgaları ve Doppler Olayı
+description: Ambulans yanından geçerken sireni neden birden kalınlaşır? Ses hızı, Doppler kayması ve sonik patlama.
+unit: dalgalar-ve-optik
+order: 2
+duration: 15
+level: Temel
+objectives:
+  - Sesin mekanik ve boyuna bir dalga olduğunu, boşlukta yayılamayacağını açıklamak
+  - Doppler olayını yaklaşan ve uzaklaşan kaynaklar için yorumlamak
+  - Ses hızını aşan cisimlerde oluşan şok dalgasını (sonik patlama) kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DopplerSim from '../../../components/sims/DopplerSim.astro';
+
+## Ambulans geçerken siren sesi neden “iiiii-uuuuvvv” yapar?
+
+Kaldırımda yürürken arkandan siren çalarak bir ambulans yaklaşıyor. Sana yaklaşırken sirenin sesi **tiz (ince)** duyulur; tam yanından geçip uzaklaşmaya başladığı anda sesi aniden **pesleşir (kalınlaşır)**!
+
+Oysa ambulans şoförüne göre siren hep aynı notada çalmaktadır! Peki sesin frekansı nasıl değişti? Cevap: **Doppler Olayı!**
+
+## Ses dalgaları hakkında temel gerçekler
+
+- Ses, ortam moleküllerinin sıkışıp gevşemesiyle yayılan **mekanik ve boyuna** bir dalgadır.
+- Bu yüzden **uzay boşluğunda ses yayılmaz** (bilim kurgu filmlerindeki uzay patlamaları aslında tamamen sessizdir!).
+- Oda sıcaklığında ($20^\circ\text{C}$) havada ses hızı yaklaşık $v_{\text{ses}} \approx 340\ \text{m/s}$'dir. Katılarda ve sıvılarda moleküller birbirine daha yakın olduğu için ses çok daha hızlı yayılır (suda $\sim 1500\ \text{m/s}$, çelikte $\sim 5000\ \text{m/s}$).
+
+## Doppler Olayı
+
+Ses kaynağı hareket hâlindeyken yeni dalga tepelerini farklı konumlardan yayar:
+- **Hareket yönünde (önde):** Kaynak kendi dalgalarını kovaladığı için dalga tepeleri **birbirine sıkışır** → dalga boyu küçülür → gözlemci **daha yüksek frekans (ince ses)** duyar!
+- **Ters yönde (arkada):** Kaynak dalgalarından uzaklaştığı için dalga tepeleri **seyrelir** → dalga boyu büyür → gözlemci **daha düşük frekans (kalın ses)** duyar!
+
+<Callout type="formul" title="Doppler Formülü (durgun gözlemci, hareketli kaynak)">
+Kaynak $f_0$ frekansıyla ses yayarken $v_s$ hızıyla hareket ediyorsa:
+$$
+f_{\text{duyulan}} = f_0 \frac{v_{\text{ses}}}{v_{\text{ses}} \mp v_s}
+$$
+- Kaynak **yaklaşıyorsa** paydada **eksi ($-$)** → frekans **artar** ($f \gt f_0$)
+- Kaynak **uzaklaşıyorsa** paydada **artı ($+$)** → frekans **azalır** ($f \lt f_0$)
+</Callout>
+
+<Callout type="dikkat" title="Doppler olayı sesin yüksekliğiyle (gürlüğüyle) karıştırılmamalı!">
+Ambulans yaklaştıkça sesin **şiddeti (desibel)** artar ama Doppler olayı bundan farklıdır: Doppler olayı sesin **frekansını (incelik–kalınlığını)** değiştirir! Aynı olay ışıkta da gerçekleşir — astronomlar uzak galaksilerin bizden uzaklaştığını ışıklarının **kızıla kaymasından** (Doppler!) anlar.
+</Callout>
+
+## Simülasyonla keşfet: Ses duvarını aş!
+
+Aşağıdaki simülasyonda kırmızı kaynak sürekli dairesel ses dalgaları yayıyor. Kaynak hızını ses hızına oranla (**Mach sayısı** $M = v_s / v_{\text{ses}}$) değiştirebilirsin. Şunları sırayla dene:
+
+1. **🧍 Durgun (0)** seç: çemberler tam eş merkezli; öndeki ve arkadaki gözlemcilerin ikisi de tam $500\ \text{Hz}$ duyar.
+2. **🚑 Ambulans (0,5)** seç: ön taraftaki çemberlerin nasıl **sıkıştığına** ($f_{\text{ön}} = 1000\ \text{Hz}$!) ve arka taraftakilerin nasıl **seyreldiğine** ($f_{\text{arka}} = 333\ \text{Hz}$) bak!
+3. **💥 Ses hızı (Mach 1)** ve **✈️ Süpersonik (1,3)** düğmelerine bas: tüm dalgalar ön uçta üst üste binip V biçiminde bir **şok dalgası (Mach konisi)** oluşturuyor! İşte süpersonik jetlerin çıkardığı **sonik patlama** budur! 🤔
+
+<DopplerSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kaynak ses hızının yarısıyla ($M = 0{,}5$) yaklaşırken öndeki frekans tam **iki katına** ($500 / (1 - 0{,}5) = 1000\ \text{Hz}$) çıktı. Kaynak ses hızını aştığında ($M \gt 1$) ise kendi çıkardığı sesin önünde uçar; yerdeki bir kişi uçağı önce görür, şok konisi üzerinden geçince dev bir patlama sesi duyar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Genel Doppler ve Mach açısı">
+Hem gözlemci ($v_g$) hem kaynak ($v_s$) hareketliyse genel formül:
+$$
+f' = f_0 \frac{v_{\text{ses}} \pm v_g}{v_{\text{ses}} \mp v_s}
+$$
+Süpersonik akışta ($v_s \gt v_{\text{ses}}$) Mach konisinin yarı tepe açısı $\sin\alpha = \dfrac{v_{\text{ses}}}{v_s} = \dfrac{1}{M}$ ile verilir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Yaklaşan tren düdüğü">
+$f_0 = 600\ \text{Hz}$ frekansında düdük çalan bir tren, durgun bir yolcuya doğru $v_s = 34\ \text{m/s}$ hızla yaklaşıyor. Ses hızı $v_{\text{ses}} = 340\ \text{m/s}$ olduğuna göre yolcunun duyduğu frekans kaç Hz'dir?
+
+<Fragment slot="cozum">
+Tren **yaklaştığı** için paydada eksi ($-$) kullanırız:
+$$
+f' = f_0 \frac{v_{\text{ses}}}{v_{\text{ses}} - v_s} = 600 \cdot \frac{340}{340 - 34} = 600 \cdot \frac{340}{306} \approx 666{,}7\ \text{Hz}
+$$
+
+**Kontrol:** Tren yaklaştığı için duyulan frekans $600\ \text{Hz}$'den **büyük** çıktı ($666{,}7\ \text{Hz}$) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir gözlemciden **uzaklaşan** bir ambulansın siren sesi, durgun hâldeki gerçek frekansına göre nasıl duyulur?"
+  options={["Daha yüksek frekanslı (daha ince)", "Daha düşük frekanslı (daha kalın)", "Aynı frekansta", "Ses hızı azalır"]}
+  answer={1}
+  explanation="Kaynak uzaklaştıkça dalga tepeleri arasındaki mesafe (dalga boyu) büyür, bu yüzden gözlemciye birim zamanda daha az tepe ulaşır — ses **daha düşük frekanslı (kalın)** duyulur."
+/>
+
+<NumericQuestion
+  question="Bir şimşek çaktıktan $4\ \text{s}$ sonra gök gürültüsü duyuluyor. Ses hızı $340\ \text{m/s}$ olduğuna göre şimşek yaklaşık kaç metre uzakta çakmıştır? (Işığın ulaşma süresini ihmal et.)"
+  answer={1360}
+  unit="m"
+  hint="$x = v_{\text{ses}} \cdot t$"
+  explanation="$x = 340 \cdot 4 = 1360\ \text{m}$ (yaklaşık $1{,}4\ \text{km}$)."
+/>
+
+<NumericQuestion
+  question="$f_0 = 400\ \text{Hz}$ ses yayan bir kaynak, durgun bir gözlemciden $v_s = 85\ \text{m/s}$ hızla **uzaklaşıyor**. Ses hızı $340\ \text{m/s}$ ise gözlemcinin duyduğu frekans kaç Hz'dir?"
+  answer={320}
+  unit="Hz"
+  hint="Uzaklaştığı için paydada artı ($+$): $f' = 400 \cdot \dfrac{340}{340 + 85}$."
+  explanation="$f' = 400 \cdot \dfrac{340}{425} = 400 \cdot 0{,}8 = 320\ \text{Hz}$."
+/>
+
+## Özet
+
+- Ses mekanik ve boyuna dalgadır; boşlukta yayılmaz.
+- Doppler olayı: Yaklaşan kaynak → frekans artar (ince); uzaklaşan kaynak → frekans azalır (kalın).
+- $v_s \ge v_{\text{ses}}$ (Mach $\ge 1$) olduğunda dalgalar üst üste binip **şok dalgası (sonik patlama)** oluşturur.

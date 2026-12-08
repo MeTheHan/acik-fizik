@@ -1,0 +1,171 @@
+---
+// Yay–kütle sistemi: esneklik potansiyel enerjisi ve kinetik enerji dönüşümü
+---
+
+<af-spring class="widget">
+  <div class="widget-header">🌀 Simülasyon: Yayda Enerji</div>
+  <div class="widget-body">
+    <p class="sim-hint">👆 Bloğu <b>fareyle/parmağınla sürükleyip</b> yayı sıkıştır ya da ger, sonra bırak.</p>
+    <canvas aria-label="Yaya bağlı blok ve enerji çubukları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yay sabiti k <output data-for="k" data-unit="N/m"></output></label>
+        <input type="range" name="k" min="20" max="400" step="10" value="100" />
+      </div>
+      <div class="control">
+        <label>Kütle m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="0.5" max="10" step="0.5" value="2" />
+      </div>
+      <div class="control">
+        <label>Sürtünme <output data-for="b"></output></label>
+        <input type="range" name="b" min="0" max="1" step="0.05" value="0" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">x = <b data-r="x">0</b> m</span>
+      <span class="readout">v = <b data-r="v">0</b> m/s</span>
+      <span class="readout">E<sub>yay</sub> = ½kx² = <b data-r="pe">0</b> J</span>
+      <span class="readout">E<sub>k</sub> = ½mv² = <b data-r="ke">0</b> J</span>
+      <span class="readout">Periyot T = 2π√(m/k) = <b data-r="T">0</b> s</span>
+    </div>
+  </div>
+</af-spring>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const XMAX = 0.5;
+
+  class AfSpring extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      canvas.style.touchAction = 'none';
+      let x = 0.3, v = 0, E0 = 0, dragging = false, last = performance.now();
+      const k = bindRange(this, 'k', () => { E0 = energy(); }, 0);
+      const m = bindRange(this, 'm', () => { E0 = energy(); }, 1);
+      const b = bindRange(this, 'b', () => {}, 2);
+      const r = (key: string) => this.querySelector<HTMLElement>(`[data-r="${key}"]`)!;
+      const energy = () => 0.5 * k() * x * x + 0.5 * m() * v * v;
+      E0 = energy();
+      let cv = fitCanvas(canvas, 0.5);
+      const geo = () => {
+        const { width: W, height: H } = cv;
+        const wallX = 24, eqX = W * 0.36, S = (W * 0.28) / XMAX, floorY = H * 0.45;
+        return { W, H, wallX, eqX, S, floorY };
+      };
+
+      const draw = () => {
+        const { ctx } = cv;
+        const c = themeColors();
+        const g = geo();
+        ctx.clearRect(0, 0, g.W, g.H);
+        // Duvar ve zemin
+        ctx.fillStyle = c.border; ctx.fillRect(0, g.floorY - 80, g.wallX, 84);
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, g.floorY); ctx.lineTo(g.W * 0.72, g.floorY); ctx.stroke();
+        // Denge konumu
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = c.accent;
+        ctx.beginPath(); ctx.moveTo(g.eqX, g.floorY - 75); ctx.lineTo(g.eqX, g.floorY + 20); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = c.accent; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('x = 0 (denge)', g.eqX, g.floorY + 32);
+        // Yay (zikzak)
+        const bs = 44, bx = g.eqX + x * g.S, sy = g.floorY - bs / 2;
+        const coils = 14, start = g.wallX, end = bx - bs / 2;
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(start, sy);
+        for (let i = 1; i <= coils; i++) {
+          const px = start + ((end - start) * (i - 0.5)) / coils;
+          ctx.lineTo(px, sy + (i % 2 ? -12 : 12));
+        }
+        ctx.lineTo(end, sy); ctx.stroke();
+        // Blok
+        ctx.fillStyle = c.primary; ctx.beginPath(); ctx.roundRect(bx - bs / 2, g.floorY - bs, bs, bs, 6); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 12px system-ui'; ctx.fillText(fmt(m(), 1) + ' kg', bx, g.floorY - bs / 2 + 4);
+        // Yay kuvveti F = -kx
+        const F = -k() * x;
+        if (Math.abs(F) > 0.5) arrow(ctx, bx, g.floorY - bs - 12, bx + F * 0.9, g.floorY - bs - 12, c.danger, 'F = −kx', 2);
+        if (Math.abs(v) > 0.02) arrow(ctx, bx, g.floorY + 10, bx + v * 40, g.floorY + 10, c.success, 'v', 2);
+        // Enerji çubukları
+        const pe = 0.5 * k() * x * x, ke = 0.5 * m() * v * v;
+        const heat = Math.max(0, E0 - pe - ke);
+        const bars = [
+          { n: 'E_yay', val: pe, col: c.primary },
+          { n: 'E_k', val: ke, col: c.success },
+          { n: 'Isı', val: heat, col: c.danger },
+          { n: 'Toplam', val: pe + ke + heat, col: c.accent },
+        ];
+        const x0 = g.W * 0.75, bw = (g.W - x0 - 8) / 4, top = 20, bot = g.H - 22, maxE = Math.max(E0, 0.01);
+        bars.forEach((bar, i) => {
+          const bxx = x0 + i * bw + bw * 0.15, w = bw * 0.7, h = ((bot - top) * Math.min(bar.val, maxE * 1.05)) / maxE;
+          ctx.fillStyle = c.surface; ctx.fillRect(bxx, top, w, bot - top);
+          ctx.strokeStyle = c.border; ctx.strokeRect(bxx, top, w, bot - top);
+          ctx.fillStyle = bar.col; ctx.fillRect(bxx, bot - h, w, h);
+          ctx.fillStyle = c.text; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(bar.n, bxx + w / 2, bot + 13);
+        });
+        // Alt: Enerji–konum parabolü
+        const px0 = 30, pw = g.W * 0.68, py0 = g.floorY + 48, ph = g.H - py0 - 8;
+        if (ph > 30) {
+          const Umax = 0.5 * k() * XMAX * XMAX;
+          const PX = (xx: number) => px0 + ((xx + XMAX) / (2 * XMAX)) * pw;
+          const PY = (u: number) => py0 + ph - (u / Umax) * ph;
+          ctx.strokeStyle = c.primary; ctx.lineWidth = 2; ctx.beginPath();
+          for (let i = 0; i <= 60; i++) { const xx = -XMAX + (i / 60) * 2 * XMAX; const u = 0.5 * k() * xx * xx; i ? ctx.lineTo(PX(xx), PY(u)) : ctx.moveTo(PX(xx), PY(u)); }
+          ctx.stroke();
+          ctx.strokeStyle = c.accent; ctx.setLineDash([4, 3]);
+          ctx.beginPath(); ctx.moveTo(px0, PY(pe + ke)); ctx.lineTo(px0 + pw, PY(pe + ke)); ctx.stroke(); ctx.setLineDash([]);
+          ctx.fillStyle = c.danger; ctx.beginPath(); ctx.arc(PX(x), PY(pe), 5, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+          ctx.fillText('U(x) = ½kx²   (kesikli çizgi: mekanik enerji)', px0 + 4, py0 + 10);
+        }
+        r('x').textContent = fmt(x, 2);
+        r('v').textContent = fmt(v, 2);
+        r('pe').textContent = fmt(pe, 2);
+        r('ke').textContent = fmt(ke, 2);
+        r('T').textContent = fmt(2 * Math.PI * Math.sqrt(m() / k()), 2);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (!dragging) {
+          const n = 20, h = dt / n;
+          for (let i = 0; i < n; i++) {
+            const a = (-k() * x - b() * 4 * v) / m();
+            v += a * h; x += v * h;
+          }
+        }
+        draw();
+        requestAnimationFrame(loop);
+      };
+      const toX = (e: PointerEvent) => {
+        const rect = canvas.getBoundingClientRect(), g = geo();
+        return Math.max(-XMAX * 0.8, Math.min(XMAX, (e.clientX - rect.left - g.eqX) / g.S));
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        const rect = canvas.getBoundingClientRect(), g = geo();
+        const bx = g.eqX + x * g.S;
+        if (Math.abs(e.clientX - rect.left - bx) < 40 && e.clientY - rect.top < g.floorY + 10) {
+          dragging = true; canvas.setPointerCapture(e.pointerId); v = 0; x = toX(e); E0 = energy();
+        }
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (dragging) { x = toX(e); v = 0; E0 = energy(); }
+        else {
+          const rect = canvas.getBoundingClientRect(), g = geo();
+          canvas.style.cursor = Math.abs(e.clientX - rect.left - (g.eqX + x * g.S)) < 40 && e.clientY - rect.top < g.floorY + 10 ? 'grab' : 'default';
+        }
+      });
+      const end = () => { dragging = false; };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-spring')) customElements.define('af-spring', AfSpring);
+</script>
+
+<style>
+  af-spring { display: block; }
+  .sim-hint { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 0.7em; }
+</style>

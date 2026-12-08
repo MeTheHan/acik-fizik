@@ -1,0 +1,124 @@
+---
+title: Açısal Momentumun Korunumu
+description: Buz patencisi kollarını kapatınca neden bir anda hızlanır? Açısal momentum, dönen tabure deneyi ve yıldızların çöküşü.
+unit: donme-ve-tork
+order: 3
+duration: 15
+level: Orta
+objectives:
+  - Açısal momentumu ($L = I\omega$) tanımlamak
+  - Dış tork sıfırken açısal momentumun korunduğunu ($I_1\omega_1 = I_2\omega_2$) açıklamak
+  - Buz patencisi ve nötron yıldızı gibi örneklerde hız artışını yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SkaterSpinSim from '../../../components/sims/SkaterSpinSim.astro';
+
+## Buz patencisinin büyüleyici sırrı
+
+Buz pateni yarışmalarında mutlaka görmüşsündür: patenci kolları açıkken oldukça sakin bir hızla döner. Sonra kollarını göğsüne doğru **bir anda kapatır** ve kimse onu itmediği hâlde baş döndürücü bir hızla fırıl fırıl dönmeye başlar!
+
+Aynı şey uzayda da olur: dev bir yıldız yakıtını bitirip kendi içine çöktüğünde (yarıçapı milyonlarca kilometreden sadece $10\ \text{km}$'ye indiğinde), saniyede yüzlerce kez dönen bir **nötron yıldızına (pulsar)** dönüşür!
+
+İki olayın da arkasında fiziğin en temel korunum yasalarından biri var: **açısal momentumun korunumu!**
+
+## Açısal momentum ($L$)
+
+Doğrusal momentumun ($p = mv$) dönme hareketindeki karşılığı **açısal momentum ($L$)**'dur:
+
+<Callout type="formul" title="Açısal Momentum ve Korunumu">
+$$
+L = I \cdot \omega \qquad (\text{birimi: } \text{kg}\cdot\text{m}^2/\text{s})
+$$
+Bir sisteme etki eden **net dış tork sıfır** ise ($\tau_{\text{dış,net}} = 0$), toplam açısal momentum sabit kalır:
+$$
+L_{\text{ilk}} = L_{\text{son}} \qquad \Rightarrow \qquad I_1 \omega_1 = I_2 \omega_2
+$$
+</Callout>
+
+Yani patenci kollarını kapattığında:
+- Kütlesi eksene yaklaşır → **$I$ küçülür**.
+- $I \cdot \omega$ çarpımı sabit kalmak zorunda olduğu için → **$\omega$ büyür!**
+
+<Callout type="dikkat" title="Sürpriz soru: Açısal momentum korundu, peki dönme kinetik enerjisi korundu mu?">
+**HAYIR!** $E_{k,\text{dönme}} = \dfrac{1}{2}I\omega^2 = \dfrac{L^2}{2I}$ yazılabilir. $L$ sabitken $I$ küçüldüğü için dönme kinetik enerjisi **ARTAR!** Bu fazladan enerji gökten inmedi: patenci kollarını içeri çekerken **kasları iş yaptı** ve kimyasal enerjiyi dönme kinetik enerjisine çevirdi!
+</Callout>
+
+## Simülasyonla keşfet: Patencinin kollarını aç ve kapat!
+
+Aşağıda kuşbakışı dönen bir buz patencisi ve sağda dört canlı çubuk ($I$, $\omega$, $L$, $E_k$) görüyorsun. Şunları sırayla dene:
+
+1. **🙌 Kolları aç! (Yavaşla)** düğmesine bas: $I$ büyük, $\omega$ küçük.
+2. Şimdi **🌀 Kolları kapat! (Hızlan)** düğmesine bas! Patenci bir anda hızlanırken sağdaki turuncu **$L = I\omega$ (SABİT!)** çubuğuna bak — hiç kıpırdadı mı?
+3. Kırmızı **Dönme $E_k$** çubuğuna dikkat et: kollar kapanınca enerji neden arttı? 🤔
+
+<SkaterSpinSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kol açıklığı değiştikçe $I$ ve $\omega$ ters yönde dans eder ama çarpımları olan **$L = I\omega$** her an $12{,}0\ \text{kg}\cdot\text{m}^2/\text{s}$ olarak sabit kalır. Aynı anda kırmızı $E_k$ çubuğunun yükseldiğini gördün — işte bu, kolları içeri çekmek için kasların yaptığı iştir!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Açısal momentum ve tork ilişkisi">
+Genel vektörel tanımda noktasal bir parçacığın açısal momentumu $\vec{L} = \vec{r} \times \vec{p}$'dir ve zamana göre türevi doğrudan net dış torku verir:
+$$
+\vec{\tau}_{\text{dış,net}} = \frac{d\vec{L}}{dt}
+$$
+Dolayısıyla $\vec{\tau}_{\text{dış,net}} = 0 \implies \vec{L} = \text{sabit}$ (hem büyüklük hem yön korunur — jiroskopların ve dönen bisiklet tekerleğinin devrilmemesinin sebebi de budur!).
+</Callout>
+
+<Example title="Çözümlü Örnek: Dönen taburedeki öğrenci">
+Sürtünmesiz bir dönen taburede kolları açık oturan bir öğrencinin eylemsizlik momenti $I_1 = 6\ \text{kg}\cdot\text{m}^2$ ve açısal hızı $\omega_1 = 2\ \text{rad/s}$'dir. Öğrenci kollarını kapattığında eylemsizlik momenti $I_2 = 2\ \text{kg}\cdot\text{m}^2$'ye düşüyor.
+
+(a) Yeni açısal hızı ($\omega_2$) nedir? (b) İlk ve son dönme kinetik enerjilerini karşılaştırınız.
+
+<Fragment slot="cozum">
+**(a) Açısal momentumun korunumu ($I_1\omega_1 = I_2\omega_2$):**
+$$
+6 \cdot 2 = 2 \cdot \omega_2 \;\Rightarrow\; 12 = 2\,\omega_2 \;\Rightarrow\; \omega_2 = 6\ \text{rad/s}
+$$
+
+**(b) Dönme kinetik enerjileri:**
+- İlk: $E_{k,1} = \dfrac{1}{2} I_1 \omega_1^2 = \dfrac{1}{2}(6)(2)^2 = 12\ \text{J}$
+- Son: $E_{k,2} = \dfrac{1}{2} I_2 \omega_2^2 = \dfrac{1}{2}(2)(6)^2 = 36\ \text{J}$
+
+Kinetik enerji $24\ \text{J}$ artmıştır (öğrencinin kollarını çekerken yaptığı iş).
+
+**Kontrol:** $L_1 = 6 \cdot 2 = 12$ ve $L_2 = 2 \cdot 6 = 12\ \text{kg}\cdot\text{m}^2/\text{s}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Sürtünmesiz buzda dönen bir patenci kollarını gövdesine doğru kapattığında açısal momentumu ($L$) ve açısal hızı ($\omega$) nasıl değişir?"
+  options={["L artar, ω artar", "L sabit kalır, ω artar", "L azalır, ω artar", "İkisi de sabit kalır"]}
+  answer={1}
+  explanation="Dış tork olmadığı için **açısal momentum ($L = I\omega$) sabit kalır**. Kollar kapanınca $I$ küçüldüğü için **açısal hız ($\omega$) artar**."
+/>
+
+<NumericQuestion
+  question="Eylemsizlik momenti $I = 3\ \text{kg}\cdot\text{m}^2$ olan bir tekerlek $\omega = 4\ \text{rad/s}$ açısal hızla dönüyor. Açısal momentumu kaç $\text{kg}\cdot\text{m}^2/\text{s}$'dir?"
+  answer={12}
+  unit="kg·m²/s"
+  hint="$L = I \cdot \omega$"
+  explanation="$L = 3 \cdot 4 = 12\ \text{kg}\cdot\text{m}^2/\text{s}$."
+/>
+
+<NumericQuestion
+  question="Dönen bir diskin eylemsizlik momenti $I_1 = 8\ \text{kg}\cdot\text{m}^2$ iken $\omega_1 = 3\ \text{rad/s}$ hızla dönüyor. Üzerine bırakılan bir ağırlıkla toplam eylemsizlik momenti $I_2 = 12\ \text{kg}\cdot\text{m}^2$ olduğuna göre yeni açısal hız kaç rad/s olur?"
+  answer={2}
+  unit="rad/s"
+  hint="$I_1 \omega_1 = I_2 \omega_2$"
+  explanation="$8 \cdot 3 = 12 \cdot \omega_2 \Rightarrow 24 = 12\,\omega_2 \Rightarrow \omega_2 = 2\ \text{rad/s}$."
+/>
+
+## Özet
+
+| Doğrusal Hareket | Dönme Hareketi |
+|---|---|
+| Kütle $m$ | Eylemsizlik momenti $I$ |
+| Hız $v$ | Açısal hız $\omega$ |
+| Kuvvet $F = ma$ | Tork $\tau = I\alpha$ |
+| Momentum $p = mv$ | Açısal momentum $L = I\omega$ |
+| $F_{\text{dış}} = 0 \Rightarrow p = \text{sabit}$ | $\tau_{\text{dış}} = 0 \Rightarrow L = \text{sabit}$ |

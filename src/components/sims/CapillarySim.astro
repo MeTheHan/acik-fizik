@@ -1,0 +1,136 @@
+---
+// Adezyon, Kohezyon ve Kılcallık: Su (Yükselme, İçbükey) vs. Cıva (Alçalma, Dışbükey)
+---
+
+<af-capillary class="widget">
+  <div class="widget-header">💧 Simülasyon: Adezyon, Kohezyon ve Kılcallık (Su vs. Cıva)</div>
+  <div class="widget-body">
+    <canvas aria-label="İnce cam boruda suyun yükselmesi ve cıvanın alçalması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Cam boru yarıçapı r <output data-for="r" data-unit=" mm"></output></label>
+        <input type="range" name="r" min="0.5" max="3.0" step="0.5" value="1.0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm active" data-liq="water">💧 Su (Adezyon &gt; Kohezyon)</button>
+      <button type="button" class="btn-sm" data-liq="mercury">🪞 Cıva (Kohezyon &gt; Adezyon)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sıvı yüzeyi (Menisküs): <b data-r="men">İçbükey (Çukur)</b></span>
+      <span class="readout">Seviye değişimi h = <b data-r="h">+15,0</b> mm</span>
+      <span class="readout">Islatma durumu: <b data-r="wet">Camı Islatır</b></span>
+    </div>
+    <p class="sim-note">Boruyu incelttikçe (<b>r küçülür</b>) kılcallık etkisi <b>h ∝ 1/r</b> ile ters orantılı olarak büyür! Ağaçlar suyu köklerinden metrelerce yukarıdaki yapraklara bu kılcal borularla taşır.</p>
+  </div>
+</af-capillary>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfCapillary extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let isWater = true;
+      const rIn = bindRange(this, 'r', () => draw(), 1);
+
+      const btns = [...this.querySelectorAll<HTMLButtonElement>('[data-liq]')];
+      btns.forEach((b) =>
+        b.addEventListener('click', () => {
+          isWater = b.dataset.liq === 'water';
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const r = rIn(); // 0.5 .. 3.0 mm
+        const hMm = (isWater ? 15 : -8) / r;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Büyük kap ve sıvı yüzeyi
+        const surfY = H * 0.58;
+        const liqCol = isWater ? 'rgba(34, 139, 230, 0.42)' : 'rgba(134, 142, 150, 0.65)';
+        const liqEdge = isWater ? '#1971c2' : '#495057';
+
+        ctx.fillStyle = liqCol;
+        ctx.fillRect(30, surfY, W - 60, H - surfY - 16);
+        ctx.strokeStyle = liqEdge; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(30, surfY); ctx.lineTo(W - 30, surfY); ctx.stroke();
+
+        // Cam boru
+        const cx = W / 2;
+        const tubeW = 14 + r * 14;
+        const tubeTop = 20, tubeBot = H - 24;
+        const levelY = Math.max(30, Math.min(H - 34, surfY - hMm * 2.8));
+
+        // Boru içi sıvı
+        ctx.fillStyle = liqCol;
+        ctx.fillRect(cx - tubeW / 2, levelY, tubeW, tubeBot - levelY);
+
+        // Menisküs kavisi (su: içbükey, cıva: dışbükey)
+        ctx.strokeStyle = liqEdge; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(cx - tubeW / 2, levelY);
+        ctx.quadraticCurveTo(cx, levelY + (isWater ? 10 : -10), cx + tubeW / 2, levelY);
+        ctx.stroke();
+
+        // Boru cam duvarları
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - tubeW / 2, tubeTop); ctx.lineTo(cx - tubeW / 2, tubeBot);
+        ctx.moveTo(cx + tubeW / 2, tubeTop); ctx.lineTo(cx + tubeW / 2, tubeBot);
+        ctx.stroke();
+
+        // h seviye oku
+        ctx.strokeStyle = c.danger; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(cx + tubeW / 2 + 8, surfY);
+        ctx.lineTo(cx + tubeW / 2 + 44, surfY);
+        ctx.moveTo(cx + tubeW / 2 + 8, levelY);
+        ctx.lineTo(cx + tubeW / 2 + 44, levelY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.danger; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(`h = ${hMm > 0 ? '+' : ''}${fmt(hMm, 1)} mm`, cx + tubeW / 2 + 48, (surfY + levelY) / 2 + 4);
+
+        out('men').textContent = isWater ? 'İçbükey (Çukur)' : 'Dışbükey (Tümsek)';
+        out('h').textContent = `${hMm > 0 ? '+' : ''}${fmt(hMm, 1)}`;
+        out('wet').textContent = isWater ? 'Camı Islatır' : 'Camı Islatmaz';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-capillary')) customElements.define('af-capillary', AfCapillary);
+</script>
+
+<style>
+  af-capillary { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover, .btn-sm.active { border-color: var(--primary); color: var(--primary); }
+  .btn-sm.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

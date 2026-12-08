@@ -1,0 +1,100 @@
+---
+title: p–n Eklemi, Diyot ve LED Fiziği
+description: Diyot akımı nasıl tek yönde geçirir, LED ampuller ısınmadan nasıl saf kırmızı, yeşil ve mavi ışık üretir?
+unit: yari-iletkenler
+order: 2
+duration: 16
+level: İleri
+objectives:
+  - p–n ekleminde tüketim bölgesinin (depletion zone) nasıl oluştuğunu açıklamak
+  - Doğru polarma ve ters polarma arasındaki farkı I–V eğrisi üzerinden yorumlamak
+  - LED'in yaydığı ışığın dalga boyunu ($\lambda = hc/E_g$) ve seri koruma direncini hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DiodePNLightSim from '../../../components/sims/DiodePNLightSim.astro';
+
+## Elektriğin tek yönlü valfi: Diyot!
+
+Bir **p-tipi** (oyukça zengin) yarı iletken ile bir **n-tipi** (elektronca zengin) yarı iletkeni uç uca birleştirdiğinde modern elektroniğin en temel taşı olan **p–n eklemi (diyot)** doğar!
+
+Birleşme sınırında elektronlar ve oyuklar birbirini nötrleyerek ortada serbest yükün kalmadığı bir **tüketim bölgesi** oluşturur:
+- **Ters Polarma ($V < 0$, p'ye `−`, n'ye `+`):** Pil yükleri sınırdan uzağa çeker; tüketim bölgesi **genişler** ve akım **akmaz**!
+- **Doğru Polarma ($V > 0$, p'ye `+`, n'ye `−`):** Pil yükleri sınıra iter; eşik gerilimi aşıldığı anda duvar yıkılır ve akım hızla akar!
+
+<Callout type="formul" title="LED Foton Dalga Boyu ve Koruma Direnci">
+LED (Işık Yayan Diyot) içinde iletim bandındaki elektron valans bandındaki oyukla birleştiğinde enerji farkı ($E_g$) saf bir foton olarak yayılır:
+$$
+\lambda = \frac{h c}{E_g} = \frac{1240\ \text{eV}\cdot\text{nm}}{E_g\text{ (eV)}}
+$$
+LED'i yakmamak için seri bağlanan koruma direnci: $R = \dfrac{V_{\text{kaynak}} - V_{\text{LED}}}{I}$.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: LED'i doğrudan 9 V pile bağlama!">
+Diyotlar Ohm yasasına ($V = IR$) uymaz! Eşik gerilimi aşıldıktan sonra akım üstel olarak fırlar; seri koruma direnci olmadan doğrudan pile bağlanan bir LED saniyeler içinde yanar!
+</Callout>
+
+## Simülasyonla keşfet: Renkli LED ve I–V eğrisi
+
+Aşağıda solda p–n eklemini, sağda ise diyotun I–V karakteristiğini görüyorsun. Şunları sırayla dene:
+
+1. Gerilimi **$-1{,}5\ \text{V}$ (ters polarma)** yap: ortadaki gri tüketim bölgesinin genişlediğine ve akımın $0\ \text{mA}$ olduğuna bak!
+2. **🔴 Kırmızı LED (1,9 eV)** seçiliyken gerilimi yavaşça **$+2{,}2\ \text{V}$**'a çıkar: tüketim bölgesi daralır ve kırmızı fotonlar fışkırmaya başlar!
+3. Şimdi gerilimi değiştirmeden **🔵 Mavi LED (2,8 eV)** düğmesine bas: neden söndü? Mavi foton daha enerjik olduğu için gerilimi **$+3{,}0\ \text{V}$**'a çıkarman gerekir!
+
+<DiodePNLightSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Mavi LED'in bant aralığı ($2{,}8\ \text{eV}$) kırmızı LED'den ($1{,}9\ \text{eV}$) büyüktür; bu yüzden hem daha kısa dalga boylu (mavi) ışık yayar hem de yanmak için daha yüksek eşik gerilimine ihtiyaç duyar! (Mavi LED'in icadı 2014 Nobel Fizik Ödülü'nü kazandırdı.)
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Shockley Diyot Denklemi">
+İdeal bir p–n ekleminin akım–gerilim bağıntısı $I(V) = I_s\left(e^{eV/(k_B T)} - 1\right)$'dir. Ters polarmada ($V \ll -k_B T/e$) akım yalnızca çok küçük $-I_s$ doyma akımında kalır; doğru polarmada üstel olarak büyür.
+</Callout>
+
+<Example title="Çözümlü Örnek: LED dalga boyu ve koruma direnci">
+Bant aralığı $E_g = 2{,}0\ \text{eV}$ ($V_{\text{LED}} = 2{,}0\ \text{V}$) olan bir LED'in: (a) yaydığı ışığın dalga boyu kaç nm'dir? (b) Bu LED'i $5\ \text{V}$ güç kaynağıyla $I = 20\ \text{mA}$ ($0{,}02\ \text{A}$) akımda güvenle yakmak için seri kaç $\Omega$ direnç bağlanmalıdır? ($hc = 1240\ \text{eV}\cdot\text{nm}$)
+
+<Fragment slot="cozum">
+**(a)** Yayılan fotonun dalga boyu:
+$$
+\lambda = \frac{1240}{2{,}0} = 620\ \text{nm} \quad (\text{kırmızı–turuncu})
+$$
+**(b)** Direnç üzerindeki gerilim $V_R = V_{\text{kaynak}} - V_{\text{LED}} = 5 - 2 = 3\ \text{V}$:
+$$
+R = \frac{V_R}{I} = \frac{3}{0{,}02} = 150\ \Omega
+$$
+**Kontrol:** $I \cdot R + V_{\text{LED}} = 0{,}02 \cdot 150 + 2 = 3 + 2 = 5\ \text{V}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="İdeal bir p–n diyot devrede hangi bağlantı durumunda akım geçirir?"
+  options={["Ters polarmada (p ucu eksiye, n ucu artıya)", "Doğru polarmada (p ucu artıya, n ucu eksiye)", "Her iki yönde eşit geçirir", "Hiçbir yönde geçirmez"]}
+  answer={1}
+  explanation="Doğru polarmada (p $\to +$, n $\to -$) tüketim bölgesi daralır ve eşik gerilimi aşılınca diyot iletime geçer."
+/>
+
+<NumericQuestion
+  question="Bant aralığı $E_g = 2{,}48\ \text{eV}$ olan bir yeşil LED'in yaydığı ışığın dalga boyu kaç nm'dir? ($hc = 1240\ \text{eV}\cdot\text{nm}$)"
+  answer={500}
+  unit="nm"
+  hint="$\lambda = 1240 / E_g$"
+  explanation="$\lambda = 1240 / 2{,}48 = 500\ \text{nm}$."
+/>
+
+<NumericQuestion
+  question="$V_{\text{LED}} = 2\ \text{V}$ gerilim düşüren bir LED, $6\ \text{V}$ pile seri bağlı $R = 200\ \Omega$ dirençle bağlanıyor. Devreden geçen akım kaç mA'dir?"
+  answer={20}
+  unit="mA"
+  hint="$I = (V_{\text{pil}} - V_{\text{LED}}) / R$, sonra $1000$ ile çarpıp mA yap."
+  explanation="$I = (6 - 2) / 200 = 4 / 200 = 0{,}02\ \text{A} = 20\ \text{mA}$."
+/>
+
+## Özet
+
+- Diyot akımı yalnızca **doğru polarmada** geçirir (doğrultucu / AC $\to$ DC dönüştürücü).
+- LED rengi bant aralığına bağlıdır: $\lambda = 1240 / E_g$.

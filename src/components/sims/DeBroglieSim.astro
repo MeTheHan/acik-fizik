@@ -1,0 +1,205 @@
+---
+// de Broglie Madde Dalgaları ve Elektron Çift Yarık Girişimi
+---
+
+<af-debroglie class="widget">
+  <div class="widget-header">🌊 Simülasyon: de Broglie Dalgaları ve Elektron Çift Yarık Deneyi</div>
+  <div class="widget-body">
+    <canvas aria-label="Elektron madde dalgası ve çift yarık girişim deseni"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Elektron hızı v <output data-for="v" data-unit="×10⁶ m/s"></output></label>
+        <input type="range" name="v" min="1" max="8" step="0.5" value="2.5" />
+      </div>
+      <div class="control">
+        <label>Yarık aralığı d <output data-for="d" data-unit="nm"></output></label>
+        <input type="range" name="d" min="0.8" max="2.8" step="0.2" value="1.6" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-act="clear">Ekranı Temizle</button>
+      <button type="button" class="btn-sm" data-act="burst">+80 Elektron Fırlat</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Dalga boyu λ = h/(mv) = <b data-r="lam">0</b> nm</span>
+      <span class="readout">Momentum p = <b data-r="p">0</b> ×10⁻²⁴ kg·m/s</span>
+      <span class="readout">Ekrandaki elektron: <b data-r="cnt">0</b></span>
+    </div>
+    <p class="sim-note">Elektronlar ekrana <b>tek tek nokta (parçacık)</b> olarak düşer; ama sayıları arttıkça <b>dalga girişim saçakları</b> oluştururlar! Hızı artırdıkça λ = h/p küçülür ve saçaklar sıklaşır.</p>
+  </div>
+</af-debroglie>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfDeBroglie extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let hits: { x: number; y: number }[] = [];
+      let phase = 0;
+
+      const resetHits = () => {
+        hits = [];
+        spawn(60);
+      };
+      const vIn = bindRange(this, 'v', () => resetHits(), 1);
+      const dIn = bindRange(this, 'd', () => resetHits(), 1);
+
+      const getParams = () => {
+        const v = vIn(); // ×10^6 m/s
+        const d = dIn(); // nm
+        // h / m_e = 6.626e-34 / 9.109e-31 = 7.274e-4 m^2/s = 0.7274 nm * 10^6 m/s
+        const lam = 0.7274 / v; // nm
+        const p = 0.911 * v; // ×10^-24 kg m/s
+        return { v, d, lam, p };
+      };
+
+      const intensity = (ynorm: number, d: number, lam: number) => {
+        // ynorm in [-1, 1]; angle ~ 0.35 * ynorm
+        const arg = (Math.PI * d * 0.42 * ynorm) / lam;
+        const env = Math.exp(-ynorm * ynorm * 1.9);
+        return Math.cos(arg) ** 2 * env;
+      };
+
+      const spawn = (n: number) => {
+        const { d, lam } = getParams();
+        for (let i = 0; i < n && hits.length < 700; i++) {
+          for (let tries = 0; tries < 25; tries++) {
+            const yn = (Math.random() * 2 - 1);
+            if (Math.random() < intensity(yn, d, lam)) {
+              hits.push({ x: Math.random(), y: yn });
+              break;
+            }
+          }
+        }
+      };
+
+      this.querySelector('[data-act="clear"]')?.addEventListener('click', () => { hits = []; });
+      this.querySelector('[data-act="burst"]')?.addEventListener('click', () => spawn(80));
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      spawn(120);
+
+      let raf = 0;
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        phase += 0.08;
+
+        const { d, lam, p } = getParams();
+        if (hits.length < 400 && Math.random() < 0.35) spawn(1);
+
+        const slitX = W * 0.46;
+        const scrX = W * 0.80;
+        const cy = H * 0.5;
+        const slitSep = d * 14;
+
+        // Gelen düzlem madde dalgaları
+        const pxLam = Math.max(10, lam * 48);
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 1.6;
+        for (let x = 20 + ((phase * 4) % pxLam); x < slitX - 4; x += pxLam) {
+          ctx.globalAlpha = 0.55;
+          ctx.beginPath();
+          ctx.moveTo(x, 22);
+          ctx.lineTo(x, H - 22);
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // Çift yarıktan çıkan dairesel dalgalar
+        const s1 = cy - slitSep / 2, s2 = cy + slitSep / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(slitX, 14, scrX - slitX - 6, H - 28);
+        ctx.clip();
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 1.2;
+        for (let r = ((phase * 4) % pxLam); r < scrX - slitX + 40; r += pxLam) {
+          ctx.globalAlpha = Math.max(0.08, 0.45 - r / (W * 0.7));
+          ctx.beginPath(); ctx.arc(slitX, s1, r, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+          ctx.beginPath(); ctx.arc(slitX, s2, r, -Math.PI / 2, Math.PI / 2); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.globalAlpha = 1;
+
+        // Yarık bariyeri
+        ctx.fillStyle = c.text;
+        ctx.fillRect(slitX - 3, 14, 6, s1 - 22);
+        ctx.fillRect(slitX - 3, s1 + 8, 6, Math.max(4, s2 - s1 - 16));
+        ctx.fillRect(slitX - 3, s2 + 8, 6, H - 22 - s2);
+
+        // Ekran kutusu + elektron vuruşları
+        const scrW = 28;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(scrX, 14, scrW, H - 28);
+        ctx.strokeRect(scrX, 14, scrW, H - 28);
+
+        ctx.fillStyle = c.accent;
+        for (const h of hits) {
+          const px = scrX + 3 + h.x * (scrW - 6);
+          const py = cy + h.y * (H * 0.43);
+          ctx.beginPath();
+          ctx.arc(px, py, 1.8, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Teorik olasılık eğrisi |ψ|²
+        const plotX = scrX + scrW + 8;
+        const plotW = W - plotX - 12;
+        ctx.strokeStyle = c.danger;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const yn = (i / 120) * 2 - 1;
+          const py = cy + yn * (H * 0.43);
+          const px = plotX + intensity(yn, d, lam) * plotW;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        // Etiketler
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Gelen elektron dalgası (λ)', 14, 15);
+        ctx.textAlign = 'center';
+        ctx.fillText('Çift yarık', slitX, H - 4);
+        ctx.fillText('Ekran', scrX + scrW / 2, H - 4);
+        ctx.fillText('|ψ|²', plotX + plotW / 2, H - 4);
+
+        out('lam').textContent = fmt(lam, 2);
+        out('p').textContent = fmt(p, 2);
+        out('cnt').textContent = String(hits.length);
+
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+      window.addEventListener('af-theme-change', () => {});
+      this.addEventListener('disconnected', () => cancelAnimationFrame(raf));
+    }
+  }
+  if (!customElements.get('af-debroglie')) customElements.define('af-debroglie', AfDeBroglie);
+</script>
+
+<style>
+  af-debroglie { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,26 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { url } from '../utils/paths';
+---
+
+<BaseLayout title="Sayfa bulunamadı">
+  <div class="container nf">
+    <div class="big">🍎↓</div>
+    <h1>404 — Bu sayfa serbest düşüşe geçmiş!</h1>
+    <p>Aradığın sayfayı bulamadık. Belki taşındı, belki hiç var olmadı.</p>
+    <a class="btn" href={url('/')}>Ana sayfaya dön</a>
+  </div>
+</BaseLayout>
+
+<style>
+  .nf {
+    text-align: center;
+    padding: 4rem 0;
+  }
+  .big {
+    font-size: 4rem;
+  }
+  p {
+    color: var(--text-muted);
+  }
+</style>

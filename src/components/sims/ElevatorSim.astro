@@ -1,0 +1,134 @@
+---
+// Asansörde baskül: görünür ağırlık N = m(g + a)
+---
+
+<af-elevator class="widget">
+  <div class="widget-header">🛗 Simülasyon: Asansördeki Baskül</div>
+  <div class="widget-body">
+    <canvas aria-label="Asansör içinde baskül üzerinde duran kişi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kişinin kütlesi m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="20" max="120" step="1" value="60" />
+      </div>
+      <div class="control">
+        <label>Asansörün ivmesi a (yukarı +) <output data-for="a" data-unit="m/s²"></output></label>
+        <input type="range" name="a" min="-9.8" max="5" step="0.1" value="0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-a="2">⬆️ Yukarı hızlan</button>
+      <button class="btn btn-ghost" data-a="0">⏸ Sabit hız / duruyor</button>
+      <button class="btn btn-ghost" data-a="-2">⬇️ Aşağı hızlan</button>
+      <button class="btn btn-ghost" data-a="-9.8">💥 Halat koptu!</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Gerçek ağırlık mg = <b data-r="w">0</b> N</span>
+      <span class="readout">Baskül (N) = <b data-r="N">0</b> N</span>
+      <span class="readout">Baskülde okunan = <b data-r="kg">0</b> kg</span>
+      <span class="readout">Asansör hızı v = <b data-r="v">0</b> m/s</span>
+      <span class="readout" data-r="feel">—</span>
+    </div>
+  </div>
+</af-elevator>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8;
+
+  class AfElevator extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let y = 0, v = 0, last = performance.now();
+      const m = bindRange(this, 'm', () => {}, 0);
+      const a = bindRange(this, 'a', () => {}, 1);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.55);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        const N = Math.max(0, m() * (G + a()));
+        // Asansör boşluğu: kat çizgileri kayar (asansör merkezde sabit)
+        const shaftX = W * 0.08, shaftW = W * 0.42;
+        ctx.fillStyle = c.surface; ctx.fillRect(shaftX, 0, shaftW, H);
+        const floorGap = 90, ppm = 30;
+        const off = ((y * ppm) % floorGap + floorGap) % floorGap;
+        ctx.strokeStyle = c.border; ctx.lineWidth = 3; ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        for (let fy = -floorGap + off; fy < H + floorGap; fy += floorGap) {
+          ctx.beginPath(); ctx.moveTo(shaftX, fy); ctx.lineTo(shaftX + 14, fy); ctx.moveTo(shaftX + shaftW - 14, fy); ctx.lineTo(shaftX + shaftW, fy); ctx.stroke();
+          const floorNo = Math.round((y * ppm - fy + H / 2) / floorGap);
+          ctx.fillText(`${floorNo}. kat`, shaftX + 18, fy - 4);
+        }
+        // Kabin
+        const cw = shaftW * 0.62, ch = H * 0.72;
+        const cx0 = shaftX + (shaftW - cw) / 2, cy0 = (H - ch) / 2;
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(shaftX + shaftW / 2, 0); ctx.lineTo(shaftX + shaftW / 2, cy0); ctx.stroke();
+        ctx.fillStyle = c.bg; ctx.strokeStyle = c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(cx0, cy0, cw, ch, 6); ctx.fill(); ctx.stroke();
+        // Baskül
+        const sx = cx0 + cw / 2, floorY = cy0 + ch - 6;
+        ctx.fillStyle = c.border; ctx.fillRect(sx - 26, floorY - 10, 52, 10);
+        // Kişi (yükseklik ve "çökme" görünür ağırlığa göre)
+        const squash = Math.min(1.15, Math.max(0.9, 1 - (N / (m() * G) - 1) * 0.08));
+        const bodyH = ch * 0.5 * squash, headR = 11;
+        const feetY = floorY - 10;
+        ctx.strokeStyle = c.text; ctx.lineWidth = 4; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(sx - 9, feetY); ctx.lineTo(sx, feetY - bodyH * 0.45); ctx.lineTo(sx + 9, feetY);
+        ctx.moveTo(sx, feetY - bodyH * 0.45); ctx.lineTo(sx, feetY - bodyH);
+        ctx.moveTo(sx - 14, feetY - bodyH * 0.6); ctx.lineTo(sx, feetY - bodyH * 0.85); ctx.lineTo(sx + 14, feetY - bodyH * 0.6);
+        ctx.stroke(); ctx.lineCap = 'butt';
+        ctx.fillStyle = c.text; ctx.beginPath(); ctx.arc(sx, feetY - bodyH - headR, headR, 0, Math.PI * 2); ctx.fill();
+        // İvme oku kabinin yanında
+        if (Math.abs(a()) > 0.05) arrow(ctx, cx0 - 12, H / 2, cx0 - 12, H / 2 - a() * 9, c.accent, 'a');
+
+        // Sağ panel: serbest cisim diyagramı + dijital ekran
+        const px = W * 0.75, py = H * 0.5, k = 70 / (m() * G);
+        ctx.fillStyle = c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Kişinin serbest cisim diyagramı', px, 16);
+        arrow(ctx, px, py, px, py + m() * G * k, c.text, 'mg');
+        if (N > 0.5) arrow(ctx, px, py, px, py - N * k, c.success, 'N');
+        ctx.fillStyle = c.primary; ctx.beginPath(); ctx.arc(px, py, 9, 0, Math.PI * 2); ctx.fill();
+        // Dijital baskül ekranı
+        ctx.fillStyle = '#111'; ctx.beginPath(); ctx.roundRect(px - 62, H - 46, 124, 36, 8); ctx.fill();
+        ctx.fillStyle = '#4cff7a'; ctx.font = 'bold 20px ui-monospace, monospace';
+        ctx.fillText(fmt(N / G, 1) + ' kg', px, H - 22);
+
+        r('w').textContent = fmt(m() * G, 0);
+        r('N').textContent = fmt(N, 0);
+        r('kg').textContent = fmt(N / G, 1);
+        r('v').textContent = fmt(v, 1);
+        r('feel').textContent = a() > 0.05 ? '😣 Kendini daha AĞIR hissediyorsun' : a() < -9.7 ? '🪶 Ağırlıksızlık! (serbest düşme)' : a() < -0.05 ? '😮 Kendini daha HAFİF hissediyorsun' : '🙂 Normal ağırlık (a = 0)';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        v += a() * dt;
+        if (Math.abs(v) > 25) v = Math.sign(v) * 25;
+        y += v * dt;
+        draw();
+        requestAnimationFrame(loop);
+      };
+      this.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="a"]')!;
+          inp.value = b.dataset.a!;
+          inp.dispatchEvent(new Event('input'));
+          if (b.dataset.a === '0') v = Math.abs(v) < 0.1 ? 0 : v;
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.55); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-elevator')) customElements.define('af-elevator', AfElevator);
+</script>
+
+<style>
+  af-elevator { display: block; }
+</style>

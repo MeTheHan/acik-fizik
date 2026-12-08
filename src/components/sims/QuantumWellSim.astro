@@ -1,0 +1,187 @@
+---
+// 1B Sonsuz Potansiyel Kuyusu (Kutudaki Parçacık): ψ_n(x), |ψ_n(x)|² ve E_n = n² E₁
+---
+
+<af-qwell class="widget">
+  <div class="widget-header">⚛️ Simülasyon: 1B Kuantum Kuyusu (Kutudaki Parçacık)</div>
+  <div class="widget-body">
+    <canvas aria-label="1 boyutlu kuantum kuyusunda dalga fonksiyonu ve olasılık yoğunluğu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kuantum sayısı n <output data-for="n" data-unit=""></output></label>
+        <input type="range" name="n" min="1" max="5" step="1" value="1" />
+      </div>
+      <div class="control">
+        <label>Kuyu genişliği L <output data-for="L" data-unit="nm"></output></label>
+        <input type="range" name="L" min="0.5" max="2.0" step="0.1" value="1.0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-n="1">n = 1 (Taban)</button>
+      <button type="button" class="btn-sm" data-n="2">n = 2</button>
+      <button type="button" class="btn-sm" data-n="3">n = 3</button>
+      <button type="button" class="btn-sm" data-n="4">n = 4</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Enerji Eₙ = <b data-r="en">0,38</b> eV</span>
+      <span class="readout">Oran Eₙ / E₁ = <b data-r="rat">1</b></span>
+      <span class="readout">İç düğüm (|ψ|²=0): <b data-r="nod">0</b></span>
+    </div>
+    <p class="sim-note">Mavi eğri dalga fonksiyonu <b>ψₙ(x)</b>, turuncu taralı alan ise parçacığı orada bulma olasılığı <b>|ψₙ(x)|²</b>'dir. Enerji <b>Eₙ ∝ n² / L²</b> olduğundan kuyu daraldıkça taban enerjisi hızla yükselir!</p>
+  </div>
+</af-qwell>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfQWell extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const nIn = bindRange(this, 'n', () => {}, 0);
+      const LIn = bindRange(this, 'L', () => {}, 1);
+      const nSlider = this.querySelector<HTMLInputElement>('input[name="n"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-n]').forEach((b) =>
+        b.addEventListener('click', () => {
+          nSlider.value = b.dataset.n!;
+          nSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.52);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); }).observe(canvas);
+      let t = 0;
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        t += 0.05;
+
+        const n = Math.round(nIn());
+        const L = LIn(); // nm
+        const E1 = 0.376 / (L * L); // eV for electron in 1D box
+        const En = n * n * E1;
+
+        const maxWellW = W - 120;
+        const wellW = maxWellW * (L / 2.0);
+        const x0 = (W - wellW) / 2;
+        const x1 = x0 + wellW;
+        const topY = 22, botY = H - 30;
+        const wellH = botY - topY;
+
+        // Kuyu duvarları (V = ∞)
+        ctx.fillStyle = c.surface;
+        ctx.fillRect(x0, topY, wellW, wellH);
+        ctx.strokeStyle = c.text;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x0, topY); ctx.lineTo(x0, botY); ctx.lineTo(x1, botY); ctx.lineTo(x1, topY);
+        ctx.stroke();
+
+        // Duvar etiketleri
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui';
+        ctx.textAlign = 'right'; ctx.fillText('V = ∞', x0 - 8, topY + 20);
+        ctx.textAlign = 'left'; ctx.fillText('V = ∞', x1 + 8, topY + 20);
+        ctx.textAlign = 'center';
+        ctx.fillText('x = 0', x0, botY + 16);
+        ctx.fillText(`x = ${fmt(L, 1)} nm`, x1, botY + 16);
+
+        // Referans enerji çizgileri (n = 1..5, ölçeklenmiş)
+        for (let k = 1; k <= 5; k++) {
+          const frac = (k * k) / 26;
+          const yk = botY - 18 - frac * (wellH - 44);
+          ctx.strokeStyle = k === n ? c.primary : c.border;
+          ctx.lineWidth = k === n ? 1.8 : 1;
+          ctx.setLineDash(k === n ? [] : [4, 4]);
+          ctx.beginPath(); ctx.moveTo(x0 + 2, yk); ctx.lineTo(x1 - 2, yk); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = k === n ? c.primary : c.muted;
+          ctx.font = k === n ? 'bold 11px system-ui' : '10px system-ui';
+          ctx.textAlign = 'left';
+          ctx.fillText(`n=${k}`, x1 + 8, yk + 4);
+        }
+
+        // Seçili seviyede |ψ_n|² (turuncu dolgu) ve ψ_n(x) cos(ωt) (mavi dalga)
+        const baseY = botY - 18 - ((n * n) / 26) * (wellH - 44);
+        const amp = Math.min(34, wellH * 0.19);
+
+        // |ψ_n|²
+        ctx.fillStyle = c.accent;
+        ctx.globalAlpha = 0.28;
+        ctx.beginPath();
+        ctx.moveTo(x0, baseY);
+        for (let i = 0; i <= 140; i++) {
+          const u = i / 140;
+          const s = Math.sin(n * Math.PI * u);
+          ctx.lineTo(x0 + u * wellW, baseY - s * s * amp * 1.15);
+        }
+        ctx.lineTo(x1, baseY);
+        ctx.closePath();
+        ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.strokeStyle = c.accent;
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const u = i / 140;
+          const s = Math.sin(n * Math.PI * u);
+          const px = x0 + u * wellW, py = baseY - s * s * amp * 1.15;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        // ψ_n(x) salınımı
+        const osc = Math.cos(t * (0.7 + 0.25 * n));
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        for (let i = 0; i <= 140; i++) {
+          const u = i / 140;
+          const s = Math.sin(n * Math.PI * u) * osc;
+          const px = x0 + u * wellW, py = baseY - s * amp;
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        // İç düğüm noktaları
+        ctx.fillStyle = c.danger;
+        for (let k = 1; k < n; k++) {
+          const nx = x0 + (k / n) * wellW;
+          ctx.beginPath();
+          ctx.arc(nx, baseY, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        out('en').textContent = fmt(En, 2);
+        out('rat').textContent = `${n * n}×`;
+        out('nod').textContent = String(n - 1);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-qwell')) customElements.define('af-qwell', AfQWell);
+</script>
+
+<style>
+  af-qwell { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

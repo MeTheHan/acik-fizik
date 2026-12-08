@@ -1,0 +1,146 @@
+---
+import { mathHtml } from '../utils/math';
+
+interface Props {
+  question: string;
+  answer: number;
+  unit?: string;
+  /** Kabul edilen bağıl hata (ör. 0.02 = %2) */
+  tolerance?: number;
+  hint?: string;
+  explanation?: string;
+}
+const { question, answer, unit = '', tolerance = 0.02, hint, explanation } = Astro.props;
+---
+
+<af-numeric class="numq" data-answer={answer} data-tol={tolerance}>
+  <div class="numq-head">🔢 Sayısal Soru</div>
+  <div class="numq-body">
+    <p class="numq-q" set:html={mathHtml(question)} />
+    <form class="numq-form">
+      <input type="text" inputmode="decimal" placeholder="Cevabın" aria-label="Cevap" required />
+      {unit && <span class="numq-unit" set:html={mathHtml(unit)} />}
+      <button class="btn" type="submit">Kontrol et</button>
+      {hint && <button class="btn btn-ghost numq-hint-btn" type="button">İpucu</button>}
+    </form>
+    {hint && <div class="numq-hint" hidden set:html={'💡 ' + mathHtml(hint)} />}
+    <div class="numq-feedback" hidden aria-live="polite">
+      <strong class="numq-verdict"></strong>
+      {explanation && <div class="numq-expl" hidden set:html={mathHtml(explanation)} />}
+    </div>
+  </div>
+</af-numeric>
+
+<script>
+  class AfNumeric extends HTMLElement {
+    connectedCallback() {
+      const answer = Number(this.dataset.answer);
+      const tol = Number(this.dataset.tol);
+      const form = this.querySelector('form')!;
+      const input = form.querySelector('input')!;
+      const fb = this.querySelector<HTMLElement>('.numq-feedback')!;
+      const verdict = this.querySelector<HTMLElement>('.numq-verdict')!;
+      const expl = this.querySelector<HTMLElement>('.numq-expl');
+      const hintBtn = this.querySelector<HTMLButtonElement>('.numq-hint-btn');
+      const hint = this.querySelector<HTMLElement>('.numq-hint');
+      hintBtn?.addEventListener('click', () => {
+        if (hint) hint.hidden = !hint.hidden;
+      });
+      let tries = 0;
+      form.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const val = Number(input.value.replace(',', '.').trim());
+        if (Number.isNaN(val)) {
+          fb.hidden = false;
+          fb.className = 'numq-feedback no';
+          verdict.textContent = 'Lütfen bir sayı gir (ondalık için virgül veya nokta kullanabilirsin).';
+          return;
+        }
+        tries++;
+        const ok = answer === 0 ? Math.abs(val) < 1e-6 + tol : Math.abs(val - answer) <= Math.abs(answer) * tol;
+        fb.hidden = false;
+        fb.className = 'numq-feedback ' + (ok ? 'ok' : 'no');
+        if (ok) {
+          verdict.textContent = '✅ Doğru! Cevap: ' + String(answer).replace('.', ',');
+          input.disabled = true;
+          if (expl) expl.hidden = false;
+          this.dispatchEvent(new CustomEvent('af-correct', { bubbles: true }));
+        } else {
+          verdict.textContent =
+            tries >= 3 ? '❌ Olmadı. Çözümü inceleyelim:' : '❌ Tam değil, tekrar dene. (' + tries + '. deneme)';
+          if (expl && tries >= 3) expl.hidden = false;
+        }
+      });
+    }
+  }
+  if (!customElements.get('af-numeric')) customElements.define('af-numeric', AfNumeric);
+</script>
+
+<style>
+  .numq {
+    display: block;
+    margin: 1.8em 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .numq-head {
+    padding: 0.6em 1.1em;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+  }
+  .numq-body {
+    padding: 0.4em 1.1em 1.1em;
+  }
+  .numq-q {
+    font-weight: 600;
+  }
+  .numq-form {
+    display: flex;
+    gap: 0.5em;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .numq-form input {
+    width: 150px;
+    padding: 0.6em 0.8em;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+  }
+  .numq-form input:focus {
+    outline: none;
+    border-color: var(--primary);
+  }
+  .numq-unit {
+    color: var(--text-muted);
+    font-weight: 600;
+    margin-right: 0.3em;
+  }
+  .numq-hint {
+    margin-top: 0.8em;
+    padding: 0.6em 0.9em;
+    border-radius: 10px;
+    background: var(--surface-2);
+  }
+  .numq-feedback {
+    margin-top: 0.9em;
+    padding: 0.7em 0.9em;
+    border-radius: 10px;
+  }
+  .numq-feedback.ok {
+    background: var(--success-soft);
+  }
+  .numq-feedback.no {
+    background: var(--danger-soft);
+  }
+  .numq-expl {
+    margin-top: 0.4em;
+  }
+</style>

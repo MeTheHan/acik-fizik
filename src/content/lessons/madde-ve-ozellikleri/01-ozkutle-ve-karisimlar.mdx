@@ -1,0 +1,97 @@
+---
+title: Özkütle ve Türdeş Karışımlar
+description: Aynı boyuttaki demir bilye neden tahta bilyeden çok daha ağırdır? Özkütle, m–V grafiği ve karışım özkütlesi.
+unit: madde-ve-ozellikleri
+order: 1
+duration: 14
+level: Temel
+objectives:
+  - Özkütleyi ($d = m/V$) maddeler için ayırt edici bir özellik olarak tanımlamak
+  - Kütle–hacim ($m$–$V$) grafiğinin eğiminden özkütle okumak
+  - İki sıvının türdeş karışımında karışım özkütlesini hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DensityMixSim from '../../../components/sims/DensityMixSim.astro';
+
+## Arşimet'in altın taç sırrı: Özkütle!
+
+Antik çağda kralın altın tacına gümüş karıştırılıp karıştırılmadığını anlamak için tacı eritmeden hacmini ve kütlesini ölçen Arşimet, maddelerin parmak izini keşfetti: **özkütle ($d$ veya $\rho$)**! Bir maddenin birim hacminin kütlesine özkütle denir ve sabit sıcaklık/basınçta her saf madde için **ayırt edicidir** (su $1{,}0\ \text{g/cm}^3$, altın $19{,}3\ \text{g/cm}^3$).
+
+<Callout type="formul" title="Özkütle ve Karışım Özkütlesi">
+$$
+d = \frac{m}{V} \qquad \left(1\ \text{g/cm}^3 = 1000\ \text{kg/m}^3\right)
+$$
+Birbiriyle türdeş karışan sıvıların karışım özkütlesi:
+$$
+d_{\text{kar}} = \frac{m_{\text{top}}}{V_{\text{top}}} = \frac{d_1 V_1 + d_2 V_2}{V_1 + V_2}
+$$
+**Kural:** $d_{\text{kar}}$ her zaman $d_1$ ile $d_2$ arasındadır ve **hacimce fazla konulan sıvıya** daha yakındır!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Madde miktarı artınca özkütle ARTMAZ!">
+Bir bardak suyun da bir havuz dolusu suyun da (aynı sıcaklıkta) özkütlesi **birebir aynıdır ($1\ \text{g/cm}^3$)**! Kütle $2$ katına çıktığında hacim de $2$ katına çıktığı için $m/V$ oranı sabit kalır.
+</Callout>
+
+## Simülasyonla keşfet: Karışım kabı ve m–V eğimi
+
+Aşağıda $d_1 = 1{,}0\ \text{g/cm}^3$ (mavi) ve $d_2 = 3{,}0\ \text{g/cm}^3$ (kırmızı) sıvılarını karıştırıyorsun. Şunları sırayla dene:
+
+1. **$V_1 = 100\ \text{cm}^3$** ve **$V_2 = 100\ \text{cm}^3$** (eşit hacim) yap: karışımın tam aritmetik ortalama ($2{,}00\ \text{g/cm}^3$) olduğunu ve yeşil doğrunun iki kesikli doğrunun tam ortasından geçtiğini gör!
+2. **$V_2$'yi $200\ \text{cm}^3$'e** çıkar: yeşil doğrunun $d_2 = 3$ doğrusuna yaklaştığını ($d_{\text{kar}} = 2{,}33\ \text{g/cm}^3$) izle!
+
+<DensityMixSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$m$–$V$ grafiğinde doğrunun **eğimi özkütleyi** verir! İki sıvı karıştırıldığında karışımın doğrusu her zaman iki sıvının doğruları arasında kalır ve hacmi büyük olana yaklaşır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sürekli yoğunluk dağılımı">
+Homojen olmayan (örneğin Dünya atmosferi veya yıldız içi gibi) cisimlerde yoğunluk konuma bağlı bir alandır $\rho(\vec{r})$ ve toplam kütle hacim integraliyle bulunur: $M = \iiint_V \rho(\vec{r})\,dV$.
+</Callout>
+
+<Example title="Çözümlü Örnek: Farklı hacimlerde sıvı karışımı">
+Özkütlesi $d_1 = 2\ \text{g/cm}^3$ olan sıvıdan $V_1 = 100\ \text{cm}^3$, özkütlesi $d_2 = 5\ \text{g/cm}^3$ olan sıvıdan $V_2 = 200\ \text{cm}^3$ alınarak türdeş bir karışım hazırlanıyor. Karışımın özkütlesi kaç $\text{g/cm}^3$'tür?
+
+<Fragment slot="cozum">
+Toplam kütle ve toplam hacim:
+$$
+m_{\text{top}} = d_1 V_1 + d_2 V_2 = 2 \cdot 100 + 5 \cdot 200 = 200 + 1000 = 1200\ \text{g}
+$$
+$$
+V_{\text{top}} = 100 + 200 = 300\ \text{cm}^3 \qquad \Rightarrow \qquad d_{\text{kar}} = \frac{1200}{300} = 4\ \text{g/cm}^3
+$$
+**Kontrol:** $2 < 4 < 5$ ve $V_2 > V_1$ olduğu için $5$'e daha yakın ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Sabit sıcaklıkta saf bir sıvıdan kaba daha fazla eklendiğinde sıvının kütlesi ($m$), hacmi ($V$) ve özkütlesi ($d$) nasıl değişir?"
+  options={["Üçü de artar", "m ve V artar, d sabit kalır", "d artar, V sabit kalır", "Üçü de sabit kalır"]}
+  answer={1}
+  explanation="Sabit sıcaklık ve basınçta saf maddenin özkütlesi ayırt edici ve **sabittir**; $m$ ve $V$ aynı oranda artar."
+/>
+
+<NumericQuestion
+  question="Kütlesi $m = 360\ \text{g}$ ve hacmi $V = 40\ \text{cm}^3$ olan saf bir metal bloğun özkütlesi kaç $\text{g/cm}^3$'tür?"
+  answer={9}
+  unit="g/cm³"
+  hint="$d = m / V$"
+  explanation="$d = 360 / 40 = 9\ \text{g/cm}^3$ (bakır)."
+/>
+
+<NumericQuestion
+  question="Özkütleleri $d_1 = 1\ \text{g/cm}^3$ ve $d_2 = 4\ \text{g/cm}^3$ olan iki sıvı **eşit hacimlerde** karıştırılırsa karışımın özkütlesi kaç $\text{g/cm}^3$ olur?"
+  answer={2.5}
+  unit="g/cm³"
+  hint="Eşit hacimde $d_{\text{kar}} = (d_1 + d_2) / 2$."
+  explanation="$d_{\text{kar}} = (1 + 4) / 2 = 2{,}5\ \text{g/cm}^3$."
+/>
+
+## Özet
+
+- Özkütle $d = m/V$ ($m$–$V$ grafiğinin eğimi), saf maddeler için ayırt edicidir.
+- Karışım özkütlesi $d_{\text{kar}} = m_{\text{top}}/V_{\text{top}}$ her zaman $d_1$ ile $d_2$ arasındadır.

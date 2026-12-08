@@ -1,0 +1,149 @@
+---
+title: Newton'un İkinci Yasası
+description: Net kuvvet sıfır değilse ne olur? F = ma, ağırlık ile kütle arasındaki fark ve dinamik problemleri.
+unit: newton-yasalari
+order: 2
+duration: 18
+level: Temel
+objectives:
+  - Newton'un 2. yasasını ($\vec{F}_{net} = m\vec{a}$) uygulamak
+  - Newton birimini temel SI birimleri cinsinden açıklamak
+  - Kütle ile ağırlık arasındaki farkı ayırt etmek
+  - Asansör gibi günlük hayat problemlerini çözmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ForceSim from '../../../components/sims/ForceSim.astro';
+import ElevatorSim from '../../../components/sims/ElevatorSim.astro';
+
+## Kuvvet, kütle ve ivme ilişkisi
+
+Birinci yasa bize net kuvvet *sıfır* olduğunda ne olduğunu söyledi. Peki net kuvvet **sıfırdan farklı** ise? O zaman cisim **ivmelenir**!
+
+Deneyler şunu gösterir:
+- Aynı cisme iki kat fazla net kuvvet uygularsan ivmesi **iki katına** çıkar ($a \propto F_{net}$).
+- Aynı net kuvveti iki kat ağır (kütleli) bir cisme uygularsan ivmesi **yarıya** iner ($a \propto 1/m$).
+
+Bu iki gözlemi birleştirdiğimizde fiziğin en ünlü denklemlerinden biri ortaya çıkar:
+
+<Callout type="formul" title="Newton'un 2. Yasası">
+$$
+\vec{F}_{net} = m\vec{a} \qquad \Longleftrightarrow \qquad \vec{a} = \frac{\vec{F}_{net}}{m}
+$$
+İvmenin yönü her zaman **net kuvvetin yönüyle aynıdır**.
+</Callout>
+
+Bu denklemden Newton biriminin tanımını hemen okuyabiliriz:
+
+$$
+1\ \text{N} = 1\ \text{kg}\cdot\text{m/s}^2
+$$
+
+Yani $1\ \text{N}$, $1\ \text{kg}$ kütleli bir cisme $1\ \text{m/s}^2$ ivme kazandıran kuvvettir.
+
+<Callout type="not" title="Üniversite öğrencileri için: Momentum formu">
+Newton, ikinci yasayı aslında **çizgisel momentum** ($\vec{p} = m\vec{v}$) cinsinden yazmıştır:
+$$
+\vec{F}_{net} = \frac{d\vec{p}}{dt} = \frac{d(m\vec{v})}{dt}
+$$
+Kütle sabit olduğunda bu ifade $m\dfrac{d\vec{v}}{dt} = m\vec{a}$ hâline gelir. Kütlesi değişen sistemlerde (örneğin yakıt yakan bir roket) genel momentum formu kullanılır.
+</Callout>
+
+## Simülasyonla keşfet
+
+Aşağıdaki simülasyonda şunları sırayla dene:
+
+1. Önce **sürtünmeyi ($\mu_k$) $0$** yap, kuvveti $F$ ve kütleyi $m$ değiştirerek ivmenin tam olarak $a = F/m$ olduğunu doğrula.
+2. Kütleyi $2$ katına çıkar: aynı kuvvette ivmenin yarıya düştüğünü gör.
+3. Sürtünmeyi artır: uygulanan kuvvet statik sınırı aşana kadar bloğun hareket etmediğini, aşınca ise ivmenin $(F - f_k)/m$ olduğunu izle!
+
+<ForceSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İvmeyi tek başına uygulanan kuvvet değil, **net kuvvet ($F_{\text{net}} = F - f$)** belirler! Kütle büyüdükçe aynı net kuvvet daha küçük bir ivme ($a = F_{\text{net}}/m$) üretir.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Kütle ile ağırlığı karıştırmak!">
+“Ağırlığım 60 kg” günlük dilde yaygındır ama fizikte **$60\ \text{kg}$ kütledir**! Ağırlık bir kuvvettir ($G = mg$) ve birimi Newton'dur ($588\ \text{N}$). Ay'a gitsen kütlen hâlâ $60\ \text{kg}$ kalır, ağırlığın altıda birine iner!
+</Callout>
+
+## Kütle mi, ağırlık mı?
+
+Günlük dilde “ağırlığım 60 kilo” deriz ama fizikte kütle ile ağırlık çok farklıdır:
+
+- **Kütle ($m$):** Cismin madde miktarı ve eylemsizliğinin ölçüsüdür. **Skalerdir**, birimi **kg**'dır. Evrenin her yerinde (Dünya'da, Ay'da, uzayda) **aynıdır**.
+- **Ağırlık ($\vec{G}$ veya $\vec{W}$):** Cisme etki eden **yerçekimi kuvvetidir**. **Vektöreldir**, birimi **Newton (N)**'dur. Bulunduğun gezegene göre **değişir**.
+
+Serbest düşen bir cismin ivmesi $g$ olduğuna göre Newton'un 2. yasasından ağırlığın büyüklüğü:
+
+$$
+G = m g
+$$
+
+Örneğin $60\ \text{kg}$ kütleli bir öğrencinin ağırlığı Dünya'da yaklaşık $60 \cdot 9{,}8 = 588\ \text{N}$, Ay'da ise $60 \cdot 1{,}6 = 96\ \text{N}$'dur — ama kütlesi her iki yerde de $60\ \text{kg}$'dır!
+
+<Example title="Çözümlü Örnek: Asansördeki baskül">
+$60\ \text{kg}$ kütleli bir kişi bir asansörün içindeki baskülün üzerinde duruyor ($g = 10\ \text{m/s}^2$). Asansör yukarı doğru $2\ \text{m/s}^2$ ivmeyle hızlanırken baskül kaç Newton gösterir?
+
+<Fragment slot="cozum">
+Baskülün gösterdiği değer, baskülün kişiye yukarı doğru uyguladığı **normal kuvvet ($N$)**'dir.
+
+Kişiye etki eden düşey kuvvetler (yukarı yön $+$):
+- Yukarı: normal kuvvet $+N$
+- Aşağı: ağırlık $-mg = -60 \cdot 10 = -600\ \text{N}$
+
+Newton'un 2. yasası:
+$$
+F_{net} = N - mg = m a
+$$
+$$
+N = m(g + a) = 60 \cdot (10 + 2) = 720\ \text{N}
+$$
+
+Asansör yukarı hızlanırken kendini daha ağır hissetmenin nedeni işte budur! **Kontrol:** $N - mg = 720 - 600 = 120\ \text{N} = 60 \cdot 2 = ma$ ✓
+</Fragment>
+</Example>
+
+### Asansörde kendin dene
+
+Aşağıdaki asansörde ivmeyi değiştir ve dijital baskülün ne gösterdiğine bak. Sağdaki serbest cisim diyagramında **mg okunun hiç değişmediğine**, yalnızca **N okunun** uzayıp kısaldığına dikkat et. Sonra **“Halat koptu!”** düğmesine bas: $a = -g$ olunca baskül ne gösteriyor?
+
+<ElevatorSim />
+
+<Callout type="not" title="Astronotlar neden süzülür?">
+Uluslararası Uzay İstasyonu'nda yerçekimi hâlâ Dünya'dakinin yaklaşık %90'ı kadardır! Astronotlar ağırlıksız *görünür* çünkü istasyonla birlikte sürekli **serbest düşme** hâlindedirler — tıpkı halatı kopan asansördeki gibi, baskül sıfır gösterir.
+</Callout>
+
+<Quiz
+  question="Bir cismin kütlesi $5\ \text{kg}$'dır. Bu cisim Ay'a götürülürse ($g_{Ay} \approx 1{,}6\ \text{m/s}^2$) kütlesi ve ağırlığı ne olur?"
+  options={["Kütle 5 kg, ağırlık 8 N", "Kütle 0,8 kg, ağırlık 8 N", "Kütle 5 kg, ağırlık 49 N", "Kütle 8 kg, ağırlık 5 N"]}
+  answer={0}
+  explanation="Kütle yere bağlı değildir, hâlâ $5\ \text{kg}$'dır. Ağırlık ise $G = m g_{Ay} = 5 \cdot 1{,}6 = 8\ \text{N}$ olur."
+/>
+
+<NumericQuestion
+  question="Sürtünmesiz yatay bir zeminde duran $4\ \text{kg}$ kütleli bir bloğa $24\ \text{N}$ yatay kuvvet uygulanıyor. Bloğun ivmesi kaç $\text{m/s}^2$ olur?"
+  answer={6}
+  unit="m/s²"
+  hint="$a = F_{net} / m$"
+  explanation="$a = \dfrac{24}{4} = 6\ \text{m/s}^2$"
+/>
+
+<NumericQuestion
+  question="$1200\ \text{kg}$ kütleli bir otomobil, $10\ \text{s}$ içinde durgun hâlden $25\ \text{m/s}$ hıza ulaşıyor. Otomobile etki eden ortalama net kuvvet kaç Newton'dur?"
+  answer={3000}
+  unit="N"
+  hint="Önce $a = \Delta v / \Delta t$ ile ivmeyi, sonra $F_{net} = ma$ ile kuvveti bul."
+  explanation="$a = \dfrac{25 - 0}{10} = 2{,}5\ \text{m/s}^2$. Buradan $F_{net} = 1200 \cdot 2{,}5 = 3000\ \text{N}$."
+/>
+
+## Özet
+
+| Kavram | Formül / İlişki | Birim |
+|---|---|---|
+| Newton'un 2. Yasası | $\vec{F}_{net} = m\vec{a}$ | N ($\text{kg}\cdot\text{m/s}^2$) |
+| Kütle | $m$ (yerden bağımsız, skaler) | kg |
+| Ağırlık | $G = mg$ (yere bağlı, vektör) | N |

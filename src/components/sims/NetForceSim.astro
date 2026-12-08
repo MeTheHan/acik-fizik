@@ -1,0 +1,188 @@
+---
+// Net kuvvet + Newton'un 1. ve 2. yasası: sürüklenebilir kuvvet vektörleri ve buz pistinde disk
+---
+
+<af-netforce class="widget">
+  <div class="widget-header">🧊 Simülasyon: Net Kuvvet ve Eylemsizlik</div>
+  <div class="widget-body">
+    <p class="sim-hint">👆 Soldaki <b>ok uçlarını sürükleyerek</b> kuvvetleri değiştir. Kesikli turuncu ok <b>net kuvvettir</b>. Sonra diski serbest bırak!</p>
+    <canvas aria-label="Kuvvet vektörleri ve buz pistindeki disk"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Diskin kütlesi m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="1" max="20" step="0.5" value="5" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">▶ Başlat</button>
+      <button class="btn btn-ghost" data-act="remove">✋ Tüm kuvvetleri kaldır</button>
+      <button class="btn btn-ghost" data-act="balance">⚖️ Dengele (F₃ = −(F₁+F₂))</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Sıfırla</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">|F<sub>net</sub>| = <b data-r="F">0</b> N</span>
+      <span class="readout">|a| = <b data-r="a">0</b> m/s²</span>
+      <span class="readout">|v| = <b data-r="v">0</b> m/s</span>
+      <span class="readout" data-r="state">—</span>
+    </div>
+  </div>
+</af-netforce>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  const DEFAULT: [number, number][] = [[30, 0], [0, -20], [-10, 25]];
+  const NAMES = ['F₁', 'F₂', 'F₃'];
+
+  class AfNetForce extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      canvas.style.touchAction = 'none';
+      let forces = DEFAULT.map((f) => [...f]) as [number, number][]; // N, y yukarı +
+      let pos = { x: 0, y: 0 }, vel = { x: 0, y: 0 };
+      let trail: { x: number; y: number }[] = [];
+      let running = false, last = 0, drag = -1;
+      const m = bindRange(this, 'm', () => draw(), 1);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      let cv = fitCanvas(canvas, 0.55);
+
+      const net = () => forces.reduce((s, f) => ({ x: s.x + f[0], y: s.y + f[1] }), { x: 0, y: 0 });
+      const layout = () => {
+        const { width: W, height: H } = cv;
+        const pw = Math.min(W * 0.42, H);
+        return { pw, cx: pw / 2, cy: H / 2, k: (Math.min(pw, H) * 0.42) / 50, rinkX: pw + 12, rinkW: W - pw - 12, H };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const L = layout();
+        ctx.clearRect(0, 0, W, H);
+        // --- Serbest cisim diyagramı paneli ---
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border;
+        ctx.fillRect(0, 0, L.pw, H); ctx.strokeRect(0.5, 0.5, L.pw - 1, H - 1);
+        ctx.strokeStyle = c.border; ctx.setLineDash([3, 4]);
+        ctx.beginPath(); ctx.moveTo(L.cx, 8); ctx.lineTo(L.cx, H - 8); ctx.moveTo(8, L.cy); ctx.lineTo(L.pw - 8, L.cy); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'left'; ctx.textBaseline = 'top';
+        ctx.fillText('Serbest cisim diyagramı', 8, 6);
+        const cols = [c.primary, c.success, c.danger];
+        forces.forEach((f, i) => {
+          const tx = L.cx + f[0] * L.k, ty = L.cy - f[1] * L.k;
+          arrow(ctx, L.cx, L.cy, tx, ty, cols[i], NAMES[i]);
+          ctx.fillStyle = cols[i]; ctx.globalAlpha = 0.25;
+          ctx.beginPath(); ctx.arc(tx, ty, 11, 0, Math.PI * 2); ctx.fill(); ctx.globalAlpha = 1;
+        });
+        const n = net();
+        ctx.setLineDash([6, 4]);
+        arrow(ctx, L.cx, L.cy, L.cx + n.x * L.k, L.cy - n.y * L.k, c.accent, 'F net', 3);
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.text; ctx.beginPath(); ctx.arc(L.cx, L.cy, 9, 0, Math.PI * 2); ctx.fill();
+
+        // --- Buz pisti ---
+        const rx = L.rinkX, rw = L.rinkW;
+        ctx.fillStyle = c.bg; ctx.strokeStyle = c.border;
+        ctx.fillRect(rx, 0, rw, H); ctx.strokeRect(rx + 0.5, 0.5, rw - 1, H - 1);
+        ctx.fillStyle = c.muted; ctx.textAlign = 'left'; ctx.fillText('Sürtünmesiz buz pisti', rx + 8, 6);
+        const S = 12; // px / m
+        const wx = (x: number) => rx + rw / 2 + x * S, wy = (y: number) => H / 2 - y * S;
+        ctx.strokeStyle = c.primary; ctx.globalAlpha = 0.45; ctx.lineWidth = 2;
+        ctx.beginPath();
+        trail.forEach((p, i) => {
+          const prev = trail[i - 1];
+          if (i && prev && Math.hypot(p.x - prev.x, p.y - prev.y) < 5) ctx.lineTo(wx(p.x), wy(p.y));
+          else ctx.moveTo(wx(p.x), wy(p.y));
+        });
+        ctx.stroke(); ctx.globalAlpha = 1;
+        const px = wx(pos.x), py = wy(pos.y);
+        ctx.fillStyle = c.text; ctx.beginPath(); ctx.arc(px, py, 10 + m() * 0.5, 0, Math.PI * 2); ctx.fill();
+        arrow(ctx, px, py, px + vel.x * 6, py - vel.y * 6, c.success, Math.hypot(vel.x, vel.y) > 0.5 ? 'v' : undefined, 2);
+        const a = { x: n.x / m(), y: n.y / m() };
+        if (Math.hypot(a.x, a.y) > 0.05) arrow(ctx, px, py, px + a.x * 10, py - a.y * 10, c.accent, 'a', 2);
+
+        const sp = Math.hypot(vel.x, vel.y), Fn = Math.hypot(n.x, n.y);
+        r('F').textContent = fmt(Fn, 1);
+        r('a').textContent = fmt(Fn / m(), 2);
+        r('v').textContent = fmt(sp, 2);
+        r('state').textContent = Fn < 0.5
+          ? sp < 0.01 ? '⚖️ Denge: duruyor (statik denge)' : '➡️ F_net = 0 → sabit hızla gidiyor (1. yasa)'
+          : '🚀 F_net ≠ 0 → ivmeli hareket (2. yasa)';
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const n = net();
+        vel.x += (n.x / m()) * dt; vel.y += (n.y / m()) * dt;
+        const max = 40;
+        const sp = Math.hypot(vel.x, vel.y);
+        if (sp > max) { vel.x *= max / sp; vel.y *= max / sp; }
+        pos.x += vel.x * dt; pos.y += vel.y * dt;
+        // Pist kenarından çıkınca karşı taraftan gir
+        const L = layout();
+        const hw = L.rinkW / 2 / 12, hh = L.H / 2 / 12;
+        if (pos.x > hw) pos.x -= 2 * hw; if (pos.x < -hw) pos.x += 2 * hw;
+        if (pos.y > hh) pos.y -= 2 * hh; if (pos.y < -hh) pos.y += 2 * hh;
+        trail.push({ ...pos }); if (trail.length > 400) trail.shift();
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      const toLocal = (e: PointerEvent) => {
+        const b = canvas.getBoundingClientRect();
+        return { x: e.clientX - b.left, y: e.clientY - b.top };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        const p = toLocal(e), L = layout();
+        drag = forces.findIndex((f) => Math.hypot(L.cx + f[0] * L.k - p.x, L.cy - f[1] * L.k - p.y) < 16);
+        if (drag >= 0) canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        const p = toLocal(e), L = layout();
+        if (drag < 0) {
+          const near = forces.some((f) => Math.hypot(L.cx + f[0] * L.k - p.x, L.cy - f[1] * L.k - p.y) < 16);
+          canvas.style.cursor = near ? 'grab' : 'default';
+          return;
+        }
+        let fx = (p.x - L.cx) / L.k, fy = (L.cy - p.y) / L.k;
+        const mag = Math.hypot(fx, fy);
+        if (mag > 50) { fx *= 50 / mag; fy *= 50 / mag; }
+        if (mag < 3) { fx = 0; fy = 0; }
+        forces[drag] = [Math.round(fx), Math.round(fy)];
+        draw();
+      });
+      const end = () => (drag = -1);
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+
+      playBtn.addEventListener('click', () => {
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+        if (running) requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="remove"]')!.addEventListener('click', () => {
+        forces = [[0, 0], [0, 0], [0, 0]]; draw();
+      });
+      this.querySelector('[data-act="balance"]')!.addEventListener('click', () => {
+        forces[2] = [-(forces[0][0] + forces[1][0]), -(forces[0][1] + forces[1][1])]; draw();
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', () => {
+        forces = DEFAULT.map((f) => [...f]) as [number, number][];
+        pos = { x: 0, y: 0 }; vel = { x: 0, y: 0 }; trail = [];
+        running = false; playBtn.textContent = '▶ Başlat'; draw();
+      });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.55); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-netforce')) customElements.define('af-netforce', AfNetForce);
+</script>
+
+<style>
+  af-netforce { display: block; }
+  .sim-hint { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 0.7em; }
+</style>

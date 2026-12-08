@@ -1,0 +1,119 @@
+---
+title: Işığın Kırılması ve Tam Yansıma
+description: Su bardağındaki pipet neden kırık görünür, fiber optik kablolar ışığı nasıl hapseder? Snell yasası ve tam yansıma.
+unit: dalgalar-ve-optik
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - Kırılma indisini ($n = c/v$) ışık hızıyla ilişkilendirmek
+  - Snell Yasasını ($n_1 \sin\theta_1 = n_2 \sin\theta_2$) kullanarak kırılma açısını hesaplamak
+  - Sınır açısı ve tam yansıma koşullarını (fiber optik) açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import RefractionSim from '../../../components/sims/RefractionSim.astro';
+
+## Bardaktaki pipet neden kırık görünür?
+
+İçi su dolu bir bardağa pipet koyduğunda su yüzeyinde pipet sanki ortadan ikiye kırılmış gibi görünür. Bunun sebebi ışığın sudan havaya geçerken **hızının ve yönünün değişmesidir** — buna **ışığın kırılması** denir.
+
+## Kırılma indisi ($n$) ve Snell Yasası
+
+Işık boşlukta evrendeki en yüksek hızla gider: $c \approx 3 \times 10^8\ \text{m/s}$. Ama su, cam veya elmas gibi saydam bir ortama girdiğinde **yavaşlar**. Ortamın ışığı ne kadar yavaşlattığını **kırılma indisi ($n$)** gösterir:
+
+$$
+n = \frac{c}{v} \qquad (n \ge 1)
+$$
+
+Örnek kırılma indisleri: Hava $\approx 1{,}00$, Su $\approx 1{,}33$, Cam $\approx 1{,}50$, Elmas $\approx 2{,}42$.
+
+Işık bir ortamdan ($n_1$) diğerine ($n_2$) normalle $\theta_1$ açısı yaparak geldiğinde, kırılma açısı ($\theta_2$) **Snell Yasası** ile bulunur:
+
+<Callout type="formul" title="Snell Yasası">
+$$
+n_1 \sin\theta_1 = n_2 \sin\theta_2
+$$
+- **Az yoğundan çok yoğuna ($n_1 \lt n_2$):** Işık yavaşlar ve **normale yaklaşır** ($\theta_2 \lt \theta_1$).
+- **Çok yoğundan az yoğuna ($n_1 \gt n_2$):** Işık hızlanır ve **normalden uzaklaşır** ($\theta_2 \gt \theta_1$).
+</Callout>
+
+## Sınır açısı ve Tam Yansıma (Fiber optiğin sırrı!)
+
+Işık **çok yoğun ortamdan az yoğun ortama** geçerken ($n_1 \gt n_2$) normalden uzaklaşır. Gelme açısını ($\theta_1$) büyüttükçe kırılan ışın yüzeye iyice yaklaşır; tam $\theta_2 = 90^\circ$ olduğu özel gelme açısına **sınır açısı ($\theta_{\text{sınır}}$)** denir:
+
+$$
+\sin\theta_{\text{sınır}} = \frac{n_2}{n_1} \qquad (\text{yalnızca } n_1 \gt n_2 \text{ iken!})
+$$
+
+Gelme açısı sınır açısından büyük olursa ($\theta_1 \gt \theta_{\text{sınır}}$), ışık diğer ortama **hiç geçemez** — ayna gibi **%100 tam yansıma** yapar! İnternet verilerini okyanusların altından ışık hızıyla taşıyan **fiber optik kablolar**, ışığı cam borunun içinde işte bu tam yansımayla hapseder!
+
+<Callout type="dikkat" title="Tam yansıma her zaman gerçekleşmez!">
+Tam yansıma yalnızca ışığın **çok yoğun ortamdan az yoğun ortama** ($n_1 \gt n_2$) geçmeye çalışırken gerçekleşebilir (ör. camdan havaya, sudan havaya). Havadan suya veya cama geçerken asla tam yansıma olmaz!
+</Callout>
+
+## Simülasyonla keşfet: Lazeri kır ve tam yansıt!
+
+Aşağıdaki lazer laboratuvarında üst ve alt ortamların kırılma indislerini ($n_1, n_2$) ve gelme açısını ($\theta_1$) değiştirebilirsin. Şunları sırayla dene:
+
+1. **💧 Hava → Su** ve **💎 Hava → Elmas** düğmelerine sırayla bas: kırılma indisi büyüdükçe lazer ışını normale ne kadar yaklaşıyor? (Elmasın bu kadar parlamasının sebebi de yüksek $n$ değeri!)
+2. **🔎 Cam → Hava (Kırılma)** seç: bu kez çok yoğundan az yoğuna geçiyoruz, ışın normalden uzaklaşıyor. Şimdi $\theta_1$ kaydırıcısını yavaşça artırarak **$41{,}8^\circ$ sınır açısını** geç!
+3. **✨ Cam → Hava (Tam Yansıma!)** düğmesine bas: alt ortamdaki ışın nereye gitti? 🤔
+
+<RefractionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Camdan ($n_1 = 1{,}50$) havaya ($n_2 = 1{,}00$) geçerken $\sin\theta_{\text{sınır}} = 1/1{,}5 \approx 0{,}667 \Rightarrow \theta_{\text{sınır}} \approx 41{,}8^\circ$. Gelme açısı $41{,}8^\circ$'yi geçtiği anda kırılan ışın yok olur ve ışığın tamamı üst ortama geri yansır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Fermat'nın En Kısa Zaman İlkesi">
+Snell Yasası, çok derin bir doğa ilkesinden — **Fermat İlkesi**'nden — türetilebilir: *Işık, A noktasından B noktasına her zaman **en kısa sürede** ulaşacağı yolu seçer.* Tıpkı sahildeki bir cankurtaranın kumsalda hızlı koşup suda yavaş yüzerek boğulan kişiye en çabuk varmak için kırık bir rota izlemesi gibi!
+</Callout>
+
+<Example title="Çözümlü Örnek: Havadan cama geçen ışık">
+Havadan ($n_1 = 1$) kırılma indisi $n_2 = \sqrt{2}$ olan bir cama normalle $\theta_1 = 45^\circ$ açı yaparak gelen ışının kırılma açısı ($\theta_2$) kaç derecedir? ($\sin 45^\circ = \sqrt{2}/2$, $\sin 30^\circ = 1/2$)
+
+<Fragment slot="cozum">
+Snell Yasası:
+$$
+n_1 \sin\theta_1 = n_2 \sin\theta_2
+$$
+$$
+1 \cdot \frac{\sqrt{2}}{2} = \sqrt{2} \cdot \sin\theta_2 \;\Rightarrow\; \sin\theta_2 = \frac{1}{2} \;\Rightarrow\; \theta_2 = 30^\circ
+$$
+
+**Kontrol:** Az yoğundan çok yoğuna geçtiği için $\theta_2 = 30^\circ \lt \theta_1 = 45^\circ$ (normale yaklaştı) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir ışık ışınının iki ortam arasındaki yüzeyde **tam yansıma** yapabilmesi için hangi iki koşul birlikte sağlanmalıdır?"
+  options={["Az yoğundan çok yoğuna geçmeli ve gelme açısı küçük olmalı", "Çok yoğundan az yoğuna geçmeli ve gelme açısı sınır açısından büyük olmalı", "İki ortamın kırılma indisleri eşit olmalı", "Işık yüzeye dik (0°) gelmeli"]}
+  answer={1}
+  explanation="Tam yansıma için ışık **çok yoğundan az yoğuna** ($n_1 \gt n_2$) gitmeli ve gelme açısı sınır açısından büyük olmalıdır ($\theta_1 \gt \theta_{\text{sınır}}$)."
+/>
+
+<NumericQuestion
+  question="Kırılma indisi $n = 1{,}5$ olan cam içinde ışığın yayılma hızı kaç $\times 10^8\ \text{m/s}$'dir? (Boşlukta $c = 3 \times 10^8\ \text{m/s}$; cevabı yalnızca katsayı olarak gir, örn. 2.)"
+  answer={2}
+  unit="× 10⁸ m/s"
+  hint="$v = c / n$"
+  explanation="$v = \dfrac{3 \times 10^8}{1{,}5} = 2 \times 10^8\ \text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Kırılma indisi $n_1 = 2$ olan bir ortamdan havaya ($n_2 = 1$) geçen ışık için sınır açısı kaç derecedir? ($\sin 30^\circ = 0{,}5$)"
+  answer={30}
+  unit="°"
+  hint="$\sin\theta_{\text{sınır}} = n_2 / n_1$"
+  explanation="$\sin\theta_{\text{sınır}} = \dfrac{1}{2} = 0{,}5 \Rightarrow \theta_{\text{sınır}} = 30^\circ$."
+/>
+
+## Özet
+
+- Kırılma indisi: $n = c / v$ ($n$ büyüdükçe ışık yavaşlar).
+- Snell Yasası: $n_1 \sin\theta_1 = n_2 \sin\theta_2$.
+- Sınır açısı ($n_1 \gt n_2$): $\sin\theta_{\text{sınır}} = n_2 / n_1$; $\theta_1 \gt \theta_{\text{sınır}}$ ise **tam yansıma** olur.

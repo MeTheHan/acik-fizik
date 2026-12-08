@@ -1,0 +1,223 @@
+---
+// Küresel Aynalar (Çukur ve Tümsek Ayna): 3 Asal Işın ve Gerçek / Sanal Görüntü
+---
+
+<af-mirror class="widget">
+  <div class="widget-header">🪞 Simülasyon: Küresel Ayna Işın Çizimi (Çukur & Tümsek)</div>
+  <div class="widget-body">
+    <canvas aria-label="Çukur ve tümsek aynada asal ışınlar ve görüntü oluşumu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Cisim uzaklığı dₒ <output data-for="do" data-unit=" cm"></output></label>
+        <input type="range" name="do" min="5" max="45" step="1" value="30" />
+      </div>
+      <div class="control">
+        <label>Odak uzaklığı |f| <output data-for="f" data-unit=" cm"></output></label>
+        <input type="range" name="f" min="8" max="20" step="1" value="12" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm active" data-kind="concave">🥣 Çukur Ayna (f &gt; 0)</button>
+      <button type="button" class="btn-sm" data-kind="convex">🔮 Tümsek Ayna (f &lt; 0)</button>
+      <button type="button" class="btn-sm" data-pos="24">dₒ = 2f (Merkez)</button>
+      <button type="button" class="btn-sm" data-pos="7">dₒ &lt; f (Dev Aynası)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Görüntü uzaklığı dᵢ = <b data-r="di">20,0</b> cm</span>
+      <span class="readout">Büyütme m = <b data-r="m">−0,67</b>×</span>
+      <span class="readout">Görüntü: <b data-r="type">Gerçek · Ters · Küçük</b></span>
+    </div>
+    <p class="sim-note">Mavi ok <b>cisim</b>, turuncu ok <b>görüntüdür</b>. Çukur aynada cismi odak noktasının (<b>F</b>) içine aldığında görüntü aynanın arkasında <b>düz ve büyümüş (sanal)</b> hâle geçer — makyaj/tıraş aynaları böyle çalışır!</p>
+  </div>
+</af-mirror>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfMirror extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let concave = true;
+      const doIn = bindRange(this, 'do', () => draw(), 0);
+      const fIn = bindRange(this, 'f', () => draw(), 0);
+      const doSlider = this.querySelector<HTMLInputElement>('input[name="do"]')!;
+
+      const kindBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+      kindBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          concave = b.dataset.kind === 'concave';
+          kindBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        }),
+      );
+      this.querySelectorAll<HTMLButtonElement>('[data-pos]').forEach((b) =>
+        b.addEventListener('click', () => {
+          concave = true;
+          kindBtns.forEach((x) => x.classList.toggle('active', x.dataset.kind === 'concave'));
+          const fAbs = fIn();
+          doSlider.value = b.dataset.pos === '24' ? String(Math.min(45, fAbs * 2)) : String(Math.max(5, Math.round(fAbs * 0.6)));
+          doSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+
+      const drawArrow = (ctx: CanvasRenderingContext2D, x: number, y0: number, y1: number, col: string, dashed = false) => {
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+        ctx.setLineDash([]);
+        const dir = y1 < y0 ? -1 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x - 5.5, y1 - dir * 9);
+        ctx.lineTo(x + 5.5, y1 - dir * 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const doCm = doIn();
+        const fAbs = fIn();
+        const f = concave ? fAbs : -fAbs;
+        const mx = W * 0.60; // Ayna tepe noktası
+        const cy = H * 0.52;
+        const pxPerCm = Math.min(W * 0.52 / 48, H * 0.36 / 18);
+
+        // Arka plan ve asal eksen
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(10, cy); ctx.lineTo(W - 10, cy); ctx.stroke();
+
+        // Küresel ayna kavisi
+        const mirH = H * 0.40;
+        const curve = concave ? -16 : 16;
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 4;
+        ctx.beginPath();
+        ctx.moveTo(mx + curve, cy - mirH);
+        ctx.quadraticCurveTo(mx - curve * 0.6, cy, mx + curve, cy + mirH);
+        ctx.stroke();
+
+        // Odak (F) ve Merkez (M = 2F) noktaları
+        const fx = concave ? mx - fAbs * pxPerCm : mx + fAbs * pxPerCm;
+        const cxPt = concave ? mx - 2 * fAbs * pxPerCm : mx + 2 * fAbs * pxPerCm;
+        const markPt = (x: number, lbl: string) => {
+          if (x < 14 || x > W - 14) return;
+          ctx.fillStyle = c.danger;
+          ctx.beginPath(); ctx.arc(x, cy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(lbl, x, cy + 16);
+        };
+        markPt(fx, 'F');
+        markPt(cxPt, 'M (2F)');
+
+        // Cisim (sol tarafta, x = mx - doCm * pxPerCm)
+        const objH = 44;
+        const ox = mx - doCm * pxPerCm;
+        const oy = cy - objH;
+
+        // İnce/küresel ayna formülü: 1/di = 1/f - 1/do
+        const denom = doCm - f;
+        const atFocus = Math.abs(denom) < 0.01;
+        const di = atFocus ? Infinity : (doCm * f) / denom;
+        const m = atFocus ? Infinity : -di / doCm;
+        const ix = mx - di * pxPerCm;
+        const iy = cy - objH * m;
+
+        // 1. Işın: Asal eksene paralel gelir -> odaktan (veya uzantısı odaktan) yansır
+        ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(mx, oy); ctx.stroke();
+        // Yansıyan ışın yönü: (mx, oy) -> (fx, cy) (çukur) veya (fx, cy) -> (mx, oy) uzantı (tümsek)
+        const dx1 = concave ? (fx - mx) : (mx - fx);
+        const dy1 = concave ? (cy - oy) : (oy - cy);
+        const len1 = Math.hypot(dx1, dy1) || 1;
+        ctx.beginPath();
+        ctx.moveTo(mx, oy);
+        ctx.lineTo(mx + (dx1 / len1) * W, oy + (dy1 / len1) * W);
+        ctx.stroke();
+        // Sanal uzantı (ayna arkası)
+        if (!concave || di < 0) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.65;
+          ctx.beginPath(); ctx.moveTo(mx, oy); ctx.lineTo(mx - (dx1 / len1) * W, oy - (dy1 / len1) * W); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Işın: Tepe noktasına (mx, cy) gider -> eşit açıyla yansır
+        ctx.strokeStyle = '#20c997'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(mx, cy); ctx.stroke();
+        const dx2 = ox - mx, dy2 = cy - oy; // yansıyan ışın sola ve aşağı
+        const len2 = Math.hypot(dx2, dy2) || 1;
+        ctx.beginPath();
+        ctx.moveTo(mx, cy);
+        ctx.lineTo(mx + (dx2 / len2) * W, cy + (dy2 / len2) * W);
+        ctx.stroke();
+        if (!concave || di < 0) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.65;
+          ctx.beginPath(); ctx.moveTo(mx, cy); ctx.lineTo(mx - (dx2 / len2) * W, cy - (dy2 / len2) * W); ctx.stroke();
+          ctx.restore();
+        }
+
+        // Cisim ve Görüntü okları
+        drawArrow(ctx, ox, cy, oy, c.primary, false);
+        ctx.fillStyle = c.primary; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Cisim', ox, oy - 7);
+
+        if (!atFocus && Number.isFinite(ix) && ix > -150 && ix < W + 150) {
+          const clampedIy = Math.max(14, Math.min(H - 14, iy));
+          drawArrow(ctx, ix, cy, clampedIy, c.accent, di < 0);
+          ctx.fillStyle = c.accent;
+          ctx.fillText(di < 0 ? 'Sanal Görüntü' : 'Gerçek Görüntü', ix, clampedIy + (clampedIy < cy ? -7 : 14));
+        }
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Ayna Önü (Gerçek)', 12, 16);
+        ctx.textAlign = 'right';
+        ctx.fillText('Ayna Arkası (Sanal)', W - 12, 16);
+
+        if (atFocus) {
+          out('di').textContent = '∞';
+          out('m').textContent = '∞';
+          out('type').textContent = 'Sonsuzda (Işınlar paralel!)';
+        } else {
+          out('di').textContent = fmt(di, 1);
+          out('m').textContent = fmt(m, 2);
+          const nature = di > 0 ? 'Gerçek' : 'Sanal';
+          const orient = m > 0 ? 'Düz' : 'Ters';
+          const sz = Math.abs(m) > 1.04 ? 'Büyük' : Math.abs(m) < 0.96 ? 'Küçük' : 'Eşit Boy';
+          out('type').textContent = `${nature} · ${orient} · ${sz}`;
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-mirror')) customElements.define('af-mirror', AfMirror);
+</script>
+
+<style>
+  af-mirror { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover, .btn-sm.active { border-color: var(--primary); color: var(--primary); }
+  .btn-sm.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

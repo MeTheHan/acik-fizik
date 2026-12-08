@@ -1,0 +1,223 @@
+---
+// İnce ve Kalın Kenarlı Mercekler: Canlı Işın Çizimi ve 1/f = 1/dₒ + 1/dᵢ
+---
+
+<af-lens class="widget">
+  <div class="widget-header">🔍 Simülasyon: İnce ve Kalın Kenarlı Mercek Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="İnce ve kalın kenarlı mercekte kırılan ışınlar ve görüntü oluşumu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Cisim uzaklığı dₒ <output data-for="do" data-unit=" cm"></output></label>
+        <input type="range" name="do" min="5" max="42" step="1" value="28" />
+      </div>
+      <div class="control">
+        <label>Odak uzaklığı |f| <output data-for="f" data-unit=" cm"></output></label>
+        <input type="range" name="f" min="8" max="18" step="1" value="12" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm active" data-kind="conv">🔎 İnce Kenarlı (Yakınsak)</button>
+      <button type="button" class="btn-sm" data-kind="div">🔬 Kalın Kenarlı (Iraksak)</button>
+      <button type="button" class="btn-sm" data-preset="proj">📽️ Projektör (f &lt; dₒ &lt; 2f)</button>
+      <button type="button" class="btn-sm" data-preset="mag">🔍 Büyüteç (dₒ &lt; f)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Görüntü uzaklığı dᵢ = <b data-r="di">21,0</b> cm</span>
+      <span class="readout">Büyütme m = <b data-r="m">−0,75</b>×</span>
+      <span class="readout">Görüntü: <b data-r="type">Gerçek · Ters · Küçük</b></span>
+    </div>
+    <p class="sim-note">İnce kenarlı mercekte cismi <b>f ile 2f arasına</b> koyarsan görüntü devleşip karşı ekrana düşer (projektör); <b>f'nin içine</b> alırsan düz ve dev bir <b>büyüteç</b> görüntüsü elde edersin!</p>
+  </div>
+</af-lens>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfLens extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let converging = true;
+      const doIn = bindRange(this, 'do', () => draw(), 0);
+      const fIn = bindRange(this, 'f', () => draw(), 0);
+      const doSlider = this.querySelector<HTMLInputElement>('input[name="do"]')!;
+
+      const kindBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+      kindBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          converging = b.dataset.kind === 'conv';
+          kindBtns.forEach((x) => x.classList.toggle('active', x === b));
+          draw();
+        }),
+      );
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+        b.addEventListener('click', () => {
+          converging = true;
+          kindBtns.forEach((x) => x.classList.toggle('active', x.dataset.kind === 'conv'));
+          const fAbs = fIn();
+          doSlider.value = b.dataset.preset === 'proj' ? String(Math.round(fAbs * 1.45)) : String(Math.max(5, Math.round(fAbs * 0.6)));
+          doSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+
+      const drawArrow = (ctx: CanvasRenderingContext2D, x: number, y0: number, y1: number, col: string, dashed = false) => {
+        ctx.save();
+        ctx.strokeStyle = col; ctx.fillStyle = col; ctx.lineWidth = 3;
+        if (dashed) ctx.setLineDash([5, 4]);
+        ctx.beginPath(); ctx.moveTo(x, y0); ctx.lineTo(x, y1); ctx.stroke();
+        ctx.setLineDash([]);
+        const dir = y1 < y0 ? -1 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, y1);
+        ctx.lineTo(x - 5.5, y1 - dir * 9);
+        ctx.lineTo(x + 5.5, y1 - dir * 9);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const doCm = doIn();
+        const fAbs = fIn();
+        const f = converging ? fAbs : -fAbs;
+        const lx = W * 0.50;
+        const cy = H * 0.52;
+        const pxPerCm = Math.min((W * 0.45) / 42, (H * 0.36) / 18);
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+        ctx.strokeStyle = c.border; ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(10, cy); ctx.lineTo(W - 10, cy); ctx.stroke();
+
+        // Mercek gövdesi
+        const lh = H * 0.41;
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.16)';
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        if (converging) {
+          ctx.moveTo(lx, cy - lh);
+          ctx.quadraticCurveTo(lx + 16, cy, lx, cy + lh);
+          ctx.quadraticCurveTo(lx - 16, cy, lx, cy - lh);
+        } else {
+          ctx.moveTo(lx - 10, cy - lh);
+          ctx.lineTo(lx + 10, cy - lh);
+          ctx.quadraticCurveTo(lx + 2, cy, lx + 10, cy + lh);
+          ctx.lineTo(lx - 10, cy + lh);
+          ctx.quadraticCurveTo(lx - 2, cy, lx - 10, cy - lh);
+        }
+        ctx.fill(); ctx.stroke();
+
+        // F ve 2F noktaları (her iki tarafta)
+        const marks: [number, string][] = [
+          [lx - fAbs * pxPerCm, 'F'],
+          [lx + fAbs * pxPerCm, "F'"],
+          [lx - 2 * fAbs * pxPerCm, '2F'],
+          [lx + 2 * fAbs * pxPerCm, "2F'"],
+        ];
+        for (const [mx, lbl] of marks) {
+          if (mx < 12 || mx > W - 12) continue;
+          ctx.fillStyle = c.danger;
+          ctx.beginPath(); ctx.arc(mx, cy, 3.8, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = c.text; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(lbl, mx, cy + 15);
+        }
+
+        const objH = 42;
+        const ox = lx - doCm * pxPerCm;
+        const oy = cy - objH;
+
+        const denom = doCm - f;
+        const atFocus = Math.abs(denom) < 0.01;
+        const di = atFocus ? Infinity : (doCm * f) / denom;
+        const m = atFocus ? Infinity : -di / doCm;
+        const ix = lx + di * pxPerCm; // Mercekte gerçek görüntü SAĞ taraftadır (+di)
+        const iy = cy - objH * m;
+
+        // 1. Işın: Paralel gelir -> sağ odaktan (yakınsak) veya sol odaktan çıkmış gibi (ıraksak) kırılır
+        ctx.strokeStyle = '#f59f00'; ctx.lineWidth = 1.8;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(lx, oy); ctx.stroke();
+        const fxTarget = converging ? lx + fAbs * pxPerCm : lx - fAbs * pxPerCm;
+        const dx1 = converging ? (fxTarget - lx) : (lx - fxTarget);
+        const dy1 = converging ? (cy - oy) : (oy - cy);
+        const len1 = Math.hypot(dx1, dy1) || 1;
+        ctx.beginPath();
+        ctx.moveTo(lx, oy);
+        ctx.lineTo(lx + (dx1 / len1) * W, oy + (dy1 / len1) * W);
+        ctx.stroke();
+        if (!converging || di < 0) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.65;
+          ctx.beginPath(); ctx.moveTo(lx, oy); ctx.lineTo(lx - (dx1 / len1) * W, oy - (dy1 / len1) * W); ctx.stroke();
+          ctx.restore();
+        }
+
+        // 2. Işın: Optik merkezden sapmadan geçer
+        ctx.strokeStyle = '#20c997'; ctx.lineWidth = 1.8;
+        const dx2 = lx - ox, dy2 = cy - oy;
+        const len2 = Math.hypot(dx2, dy2) || 1;
+        ctx.beginPath();
+        ctx.moveTo(ox, oy);
+        ctx.lineTo(lx + (dx2 / len2) * W, cy + (dy2 / len2) * W);
+        ctx.stroke();
+        if (di < 0) {
+          ctx.save(); ctx.setLineDash([4, 4]); ctx.globalAlpha = 0.65;
+          ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(ox - (dx2 / len2) * W, oy - (dy2 / len2) * W); ctx.stroke();
+          ctx.restore();
+        }
+
+        drawArrow(ctx, ox, cy, oy, c.primary, false);
+        ctx.fillStyle = c.primary; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Cisim', ox, oy - 7);
+
+        if (!atFocus && Number.isFinite(ix) && ix > 8 && ix < W - 8) {
+          const clampedIy = Math.max(14, Math.min(H - 14, iy));
+          drawArrow(ctx, ix, cy, clampedIy, c.accent, di < 0);
+          ctx.fillStyle = c.accent;
+          ctx.fillText(di < 0 ? 'Sanal Görüntü' : 'Gerçek Görüntü', ix, clampedIy + (clampedIy < cy ? -7 : 14));
+        }
+
+        if (atFocus) {
+          out('di').textContent = '∞';
+          out('m').textContent = '∞';
+          out('type').textContent = 'Sonsuzda (Işınlar paralel!)';
+        } else {
+          out('di').textContent = fmt(di, 1);
+          out('m').textContent = fmt(m, 2);
+          const nature = di > 0 ? 'Gerçek' : 'Sanal';
+          const orient = m > 0 ? 'Düz' : 'Ters';
+          const sz = Math.abs(m) > 1.04 ? 'Büyük' : Math.abs(m) < 0.96 ? 'Küçük' : 'Eşit Boy';
+          out('type').textContent = `${nature} · ${orient} · ${sz}`;
+        }
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-lens')) customElements.define('af-lens', AfLens);
+</script>
+
+<style>
+  af-lens { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover, .btn-sm.active { border-color: var(--primary); color: var(--primary); }
+  .btn-sm.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

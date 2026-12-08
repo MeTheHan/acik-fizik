@@ -1,0 +1,111 @@
+---
+title: Einstein Postülatları ve Zaman Genişlemesi
+description: Işık hızı neden herkes için aynıdır? Işık saati deneyi, Lorentz çarpanı, zaman genişlemesi ve İkizler Paradoksu.
+unit: ozel-gorelilik
+order: 1
+duration: 18
+level: İleri
+objectives:
+  - Özel göreliliğin iki temel postülatını ifade etmek
+  - Işık saati üzerinden Lorentz çarpanını ($\gamma = 1/\sqrt{1 - v^2/c^2}$) türetmek
+  - Zaman genişlemesi formülü ($\Delta t = \gamma \Delta t_0$) ile hesaplama yapmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LightClockSim from '../../../components/sims/LightClockSim.astro';
+
+## Herkes için aynı hız: $c$
+
+$100\ \text{km/sa}$ hızla giden bir trende ileri doğru $20\ \text{km/sa}$ ile yürürsen, yerdeki gözlemci hızını $120\ \text{km/sa}$ ölçer. Peki aynı trende bir el fenerini yakarsan ışığın hızı $c + 100\ \text{km/sa}$ mı olur?
+
+**Hayır!** 19. yüzyıl sonundaki Michelson–Morley deneyi ve Maxwell denklemleri şaşırtıcı bir gerçeği ortaya çıkardı. Albert Einstein 1905'te bunu iki kısa postülatla özetledi:
+
+1. **Görelilik İlkesi:** Fizik yasaları, sabit hızla hareket eden (eylemsiz) tüm gözlem çerçevelerinde birebir aynıdır.
+2. **Işık Hızının Değişmezliği:** Boşluktaki ışık hızı ($c \approx 3{,}00 \times 10^8\ \text{m/s}$), kaynağın veya gözlemcinin hızından bağımsız olarak tüm eylemsiz gözlemciler için **aynıdır**.
+
+Bu ikinci kural masum görünür ama uzay ve zaman algımızı kökünden sarsar: eğer hız ($v = \Delta x / \Delta t$) herkes için sabit kalacaksa, **zamanın kendisi** gözlemciye göre farklı akmak zorundadır!
+
+## Işık Saati ve Zaman Genişlemesi
+
+İki ayna arasında yukarı–aşağı gidip gelen tek bir ışık darbesinden yapılmış bir **ışık saati** düşün:
+
+- Geminin içindeki astronot ışığın dikey olarak gidip geldiğini görür; bir tik-tak süresi **öz zaman** $\Delta t_0$'dır.
+- Dünya'daki gözlemci ise gemi ileri kaydığı için ışığın **çapraz (zig-zag)** daha uzun bir yol katettiğini görür.
+- Işığın hızı her ikisi için de $c$ olduğuna göre, daha uzun yol daha uzun süre demektir! Pisagor teoreminden:
+
+<Callout type="formul" title="Lorentz Çarpanı ve Zaman Genişlemesi">
+$$
+\gamma = \frac{1}{\sqrt{1 - \dfrac{v^2}{c^2}}} \ge 1 \qquad \Longrightarrow \qquad \Delta t = \gamma \, \Delta t_0
+$$
+Burada $\Delta t_0$ olayların **aynı konumda** gerçekleştiği çerçevede ölçülen **öz zamandır** (her zaman en kısa süre). Hareketli saat, durgun gözlemciye göre daha **yavaş** işler!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Astronot zamanın yavaşladığını hisseder mi?">
+Hayır! Uzay gemisindeki astronot kendi kalp atışını, kol saatini ve kahvesinin soğumasını tamamen normal görür. Zaman genişlemesi **karşılıklı bir karşılaştırmadır**: Dünya'daki gözlemci gemideki saati yavaş görür. (İkizler Paradoksu'nda gemideki ikiz dönüş için **ivmelenip yön değiştirdiği** için simetri bozulur ve Dünya'ya döndüğünde gerçekten daha genç kalır.)
+</Callout>
+
+## Simülasyonla keşfet: Hareketli ışık saati
+
+Aşağıda sol tarafta Dünya'da duran, sağ tarafta ise $v$ hızıyla giden bir uzay gemisinin içindeki ışık saati var. Şunları sırayla dene:
+
+1. Önce **$v = 0$** iken iki saatin aynı anda tik-tak yaptığını ve $\gamma = 1{,}00$ olduğunu gör.
+2. Hazır düğmelerden **$v = 0{,}6c$** seç: hareketli ışık darbesinin çapraz yol çizdiğini ve Dünya saatine göre daha geç vurduğunu izle.
+3. **$v = 0{,}87c$** seç: $\gamma \approx 2{,}0$ olduğunda Dünya'da $2$ tik geçerken gemide yalnızca $1$ tik geçtiğini fark et!
+
+<LightClockSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Gemi hızlandıkça ışığın çizdiği çapraz üçgenin hipotenüsü uzar. Işık hızı $c$ artamadığı için aynalar arasındaki gidiş–geliş süresi tam $\gamma$ katına çıkar. GPS uyduları yörüngede hızlı hareket ettikleri için bu göreli düzeltme yapılmasa konum ölçümleri günde kilometrelerce sapardı!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Uzay-zaman aralığı">
+Minkowski uzay-zamanında iki olay arasındaki $ds^2 = c^2 dt^2 - dx^2 - dy^2 - dz^2$ aralığı tüm Lorentz dönüşümleri altında **değişmezdir** (invariant). Öz zaman doğrudan $d\tau = ds / c = dt / \gamma$ ile tanımlanır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Yıldızlararası yolculuk">
+Bir uzay gemisi Dünya'dan $v = 0{,}8c$ sabit hızıyla uzaklaşıyor. Gemideki astronotun saatine göre $\Delta t_0 = 6\ \text{yıl}$ geçtiğinde, Dünya'daki gözlemcinin saatine göre kaç yıl geçmiştir?
+
+<Fragment slot="cozum">
+Önce Lorentz çarpanı $\gamma$'yı hesaplayalım:
+$$
+\gamma = \frac{1}{\sqrt{1 - (0{,}8)^2}} = \frac{1}{\sqrt{1 - 0{,}64}} = \frac{1}{\sqrt{0{,}36}} = \frac{1}{0{,}6} = \frac{5}{3} \approx 1{,}67
+$$
+Zaman genişlemesi bağıntısından:
+$$
+\Delta t = \gamma \, \Delta t_0 = \frac{5}{3} \cdot 6 = 10\ \text{yıl}
+$$
+**Kontrol:** Öz zaman her zaman daha küçüktür: $\Delta t_0 / \Delta t = 6 / 10 = 0{,}6 = \sqrt{1 - 0{,}8^2}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Işık hızının $0{,}9$'u ($0{,}9c$) hızla sana doğru yaklaşan bir uzay gemisi farlarını yakıyor. Gemiden gelen ışığın hızını sen kaç ölçersin?"
+  options={["1,9c", "0,9c", "Tam olarak c", "0,1c"]}
+  answer={2}
+  explanation="Einstein'ın ikinci postülatına göre boşluktaki ışık hızı, kaynağın ve gözlemcinin hareketinden bağımsız olarak tüm eylemsiz gözlemciler için **tam olarak $c$** ölçülür."
+/>
+
+<NumericQuestion
+  question="$v = 0{,}6c$ hızla hareket eden bir uzay aracı için Lorentz çarpanı $\gamma$ kaçtır?"
+  answer={1.25}
+  unit=""
+  hint="$\gamma = 1 / \sqrt{1 - 0{,}6^2}$ ve $\sqrt{0{,}64} = 0{,}8$."
+  explanation="$\gamma = 1 / \sqrt{1 - 0{,}36} = 1 / 0{,}8 = 1{,}25$."
+/>
+
+<NumericQuestion
+  question="$v = 0{,}6c$ ($\gamma = 1{,}25$) hızla yolculuk yapan bir astronotun saatinde $\Delta t_0 = 8\ \text{yıl}$ geçiyor. Dünya'daki ikizi için kaç yıl geçmiştir?"
+  answer={10}
+  unit="yıl"
+  hint="$\Delta t = \gamma \cdot \Delta t_0$"
+  explanation="$\Delta t = 1{,}25 \cdot 8 = 10\ \text{yıl}$."
+/>
+
+## Özet
+
+- Işık hızı $c$, tüm eylemsiz gözlem çerçevelerinde aynıdır.
+- Lorentz çarpanı: $\gamma = 1 / \sqrt{1 - v^2/c^2} \ge 1$.
+- Hareketli saat yavaş işler: $\Delta t = \gamma \Delta t_0$ (öz zaman $\Delta t_0$ daima en kısadır).

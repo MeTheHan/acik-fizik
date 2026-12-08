@@ -1,0 +1,123 @@
+---
+title: Newton'un Üçüncü Yasası (Etki–Tepki)
+description: Kuvvetler her zaman çiftler hâlinde gelir! Etki-tepki yasası, sık yapılan yanılgılar, normal kuvvet ve ip gerilmesi.
+unit: newton-yasalari
+order: 3
+duration: 15
+level: Temel
+objectives:
+  - Newton'un 3. yasasını doğru biçimde ifade etmek
+  - Etki-tepki çiftlerinin neden birbirini yok etmediğini açıklamak
+  - Normal kuvvet ve ip gerilmesi içeren iki cisimli sistemleri çözmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ActionReactionSim from '../../../components/sims/ActionReactionSim.astro';
+
+## Kuvvetler tek başına var olamaz
+
+Bir duvarı elinle ittiğinde duvarın da elini geri ittiğini hissedersin. Kaykay üzerindeyken duvardan kendini itersen geriye doğru kayarsın. Bunun arkasında doğanın en simetrik yasalarından biri vardır:
+
+<Callout type="formul" title="Newton'un 3. Yasası (Etki–Tepki)">
+A cismi B cismine $\vec{F}_{A \to B}$ kuvveti uyguluyorsa, B cismi de A cismine **eşit büyüklükte ve zıt yönde** bir $\vec{F}_{B \to A}$ kuvveti uygular:
+$$
+\vec{F}_{A \to B} = -\vec{F}_{B \to A}
+$$
+</Callout>
+
+## En büyük yanılgı: “O zaman hiçbir şey hareket edemezdi!”
+
+Öğrencilerin en çok sorduğu soru şudur: *“At arabayı çekiyor, araba da atı aynı kuvvetle geri çekiyor. Bunlar birbirini sıfırlamıyor mu? Araba nasıl ilerliyor?”*
+
+Cevap çok net: **Etki ve tepki kuvvetleri FARKLI cisimlere etki eder!**
+
+Bir cismin ivmelenip ivmelenmeyeceğini bulmak için sadece **o tek cisme** etki eden kuvvetleri toplarız (serbest cisim diyagramı):
+- **Arabaya etki eden kuvvetler:** Atın çekme kuvveti (öne) ve yol sürtünmesi (geriye). Atın çekmesi sürtünmeden büyükse araba öne hızlanır!
+- **Ata etki eden kuvvetler:** Yerin atın toynaklarına uyguladığı sürtünme (öne) ve arabanın çekmesi (geriye). At yeri geriye iter, yer de atı öne iter!
+
+## Simülasyonla gör: Buz üzerinde iki patenci
+
+Buz üzerinde duran iki patenci birbirini itiyor. Kim kimi daha sert itiyor? Tahminini yap, sonra **İtiş!** düğmesine bas.
+
+1. Önce kütleleri **eşit** yap ve **İtiş!** düğmesine bas: ikisi de aynı hızla zıt yönlere kayar.
+2. Sonra sağdaki patenciyi **iki kat ağır** yap: kuvvet okları hâlâ eşit mi, hızlar nasıl değişti?
+
+<ActionReactionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kütleler ne olursa olsun, itiş boyunca iki ok **her an aynı uzunluktadır** (3. yasa). Ama $a = F/m$ olduğundan hafif patenci daha büyük ivme kazanır: kütle iki katına çıkınca hız yarıya iner. Yani $m_A v_A = m_B v_B$ — bu, ileride göreceğin **momentumun korunumunun** ilk ipucu!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Etki–tepki ve momentumun korunumu">
+İki cisimli izole bir sistemde $\vec{F}_{12} + \vec{F}_{21} = 0$ olduğundan toplam momentumun zaman türevi $\dfrac{d}{dt}(\vec{p}_1 + \vec{p}_2) = \vec{F}_{12} + \vec{F}_{21} = 0$ olur. Yani Newton'un 3. yasası doğrudan **çizgisel momentumun korunumunu** doğurur!
+</Callout>
+
+<Callout type="dikkat" title="Etki–tepki testi: Masa üstündeki kitap">
+Masanın üzerinde duran bir kitaba iki kuvvet etki eder: aşağı doğru **ağırlık ($mg$)** ve yukarı doğru **normal kuvvet ($N$)**. Bu ikisi eşit ve zıt yönlüdür, peki etki–tepki çifti midir?
+
+**HAYIR!** İkisi de *aynı cisme* (kitaba) etki ediyor.
+- Kitaba etki eden yerçekiminin tepkisi: **Kitabın Dünya'yı yukarı çekmesidir.**
+- Masanın kitaba uyguladığı normal kuvvetin tepkisi: **Kitabın masayı aşağı itmesidir.**
+</Callout>
+
+## Roketler uzayda nasıl ilerler?
+
+Uzayda itecek hava yoktur. Peki roket nasıl hızlanır? Roket, yanan gazları büyük bir kuvvetle **geriye** fırlatır (**etki**); gazlar da roketi eşit büyüklükte bir kuvvetle **öne** iter (**tepki**).
+
+## Bağlı cisimler ve ip gerilmesi
+
+İdeal (kütlesiz ve esnemeyen) bir ip, iki ucundaki cisimleri **aynı büyüklükte** bir gerilme kuvveti ($T$) ile çeker. İp asla itmez, yalnızca çeker!
+
+<Example title="Çözümlü Örnek: İple bağlı iki blok">
+Sürtünmesiz yatay bir zeminde $m_1 = 2\ \text{kg}$ ve $m_2 = 4\ \text{kg}$ kütleli iki blok hafif bir iple birbirine bağlıdır. $m_2$ bloğu sağa doğru $F = 18\ \text{N}$ kuvvetle çekiliyor.
+
+(a) Sistemin ivmesini, (b) ipteki gerilme kuvvetini ($T$) bulunuz.
+
+<Fragment slot="cozum">
+**(a) Sistemi tek parça gibi düşün:**
+İki blok birlikte hareket ettiği için aynı $a$ ivmesine sahiptir. İp gerilmeleri sistem içinde iç kuvvettir ve birbirini götürür. Toplam kütle $m_{top} = 2 + 4 = 6\ \text{kg}$:
+$$
+a = \frac{F}{m_1 + m_2} = \frac{18}{6} = 3\ \text{m/s}^2
+$$
+
+**(b) Sadece $m_1$ bloğuna bak (SCD):**
+$m_1$'i yatayda çeken tek kuvvet ip gerilmesi $T$'dir:
+$$
+T = m_1 \cdot a = 2 \cdot 3 = 6\ \text{N}
+$$
+
+**Kontrol ($m_2$ için):** $F - T = 18 - 6 = 12\ \text{N}$ ve $m_2 a = 4 \cdot 3 = 12\ \text{N}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Hızla giden bir kamyonun ön camına küçük bir sinek çarpıyor. Çarpışma anında kamyonun sineğe uyguladığı kuvvet ile sineğin kamyona uyguladığı kuvveti karşılaştır."
+  options={["Kamyon sineğe çok daha büyük kuvvet uygular", "Sinek kamyona daha büyük kuvvet uygular", "İki kuvvetin büyüklüğü birbirine eşittir", "Kamyonun hızına bağlıdır"]}
+  answer={2}
+  explanation="Newton'un 3. yasasına göre kuvvetler **birebir eşit büyüklüktedir**! Sineğin çok daha fazla etkilenmesinin sebebi kuvvetin büyük olması değil, kütlesi çok küçük olduğu için ivmesinin ($a = F/m$) devasa olmasıdır."
+/>
+
+<NumericQuestion
+  question="Sürtünmesiz yatay zeminde birbirine değerek duran $3\ \text{kg}$ (A) ve $5\ \text{kg}$ (B) kütleli iki kutudan A kutusu sağa doğru $32\ \text{N}$ ile itiliyor. A'nın B'ye uyguladığı temas kuvveti kaç Newton'dur?"
+  answer={20}
+  unit="N"
+  hint="Önce toplam ivmeyi $a = F/(m_A + m_B)$ ile bul. Sonra sadece B kutusunu iten kuvveti ($F_{AB} = m_B a$) hesapla."
+  explanation="İvme: $a = \dfrac{32}{3 + 5} = 4\ \text{m/s}^2$. B kutusunu iten tek yatay kuvvet A'nın uyguladığı kuvvettir: $F_{AB} = 5 \cdot 4 = 20\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="Birbirine hafif bir iple bağlı $1\ \text{kg}$ ve $3\ \text{kg}$ kütleli iki kutu sürtünmesiz zeminde $3\ \text{kg}$'lık kutudan $20\ \text{N}$ kuvvetle çekiliyor. İpteki gerilme kuvveti kaç Newton'dur?"
+  answer={5}
+  unit="N"
+  hint="Sistem ivmesi $a = 20 / (1 + 3)$. Arkadaki $1\ \text{kg}$'lık kutuyu sadece ip çekiyor."
+  explanation="$a = \dfrac{20}{4} = 5\ \text{m/s}^2$. Arkadaki kutu için $T = m_1 a = 1 \cdot 5 = 5\ \text{N}$."
+/>
+
+## Özet
+
+- Etki ve tepki kuvvetleri her zaman **eşit büyüklükte**, **zıt yönde** ve **farklı cisimler üzerindedir**.
+- Farklı cisimlere etki ettikleri için asla birbirini yok etmezler.
+- Aynı kuvvete maruz kalan iki cisimden kütlesi küçük olanın ivmesi daha büyüktür.

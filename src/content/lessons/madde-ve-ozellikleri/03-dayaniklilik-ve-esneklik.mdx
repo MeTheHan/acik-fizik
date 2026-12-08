@@ -1,0 +1,105 @@
+---
+title: Dayanıklılık ve Kare–Küp Yasası
+description: Karınca kendi ağırlığının 50 katını taşırken filin bacakları neden kütük gibidir? Kesit alanı / hacim oranı ve Galileo’nun yasası.
+unit: madde-ve-ozellikleri
+order: 3
+duration: 14
+level: Temel
+objectives:
+  - Katı cisimlerin kendi ağırlığına karşı dayanıklılığını kesit alanı / hacim ($A/V$) oranıyla ifade etmek
+  - Düzgün geometrik cisimlerde dayanıklılığın yükseklikle ters orantılı ($D \propto 1/h$) olduğunu göstermek
+  - Galileo'nun Kare–Küp Yasasını canlılar ve mühendislik yapılarına uygulamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ScalingStrengthSim from '../../../components/sims/ScalingStrengthSim.astro';
+
+## Neden 20 metre boyunda bir "dev karınca" yaşayamaz?
+
+Bilim kurgu filmlerinde dev böcekler görürsün ama fizik yasaları buna izin vermez! Galileo Galilei bunu 1638'de **Kare–Küp Yasası** ile açıkladı:
+
+Bir cismin tüm boyutlarını $k$ kat büyütürsen:
+- Bacaklarının taşıma kapasitesi (**kesit alanı $A$**) yalnızca **$k^2$** kat artar.
+- Taşıması gereken **ağırlık (hacim $V$)** ise **$k^3$** kat fırlar!
+
+Bu yüzden bir karıncayı $100$ kat büyütürsen ağırlığı $1.000.000$ kat artarken bacaklarının gücü yalnızca $10.000$ kat artar — kendi ağırlığı altında anında ezilir!
+
+<Callout type="formul" title="Kendi Ağırlığına Karşı Dayanıklılık">
+Aynı maddeden yapılmış katı bir cismin kendi ağırlığına karşı dayanıklılığı:
+$$
+D \propto \frac{\text{Kesit Alanı}}{\text{Hacim}} = \frac{A}{V}
+$$
+Küp, prizma ve silindir gibi tabandan tavana düzgün yükselen cisimlerde $V = A \cdot h$ olduğundan:
+$$
+D \propto \frac{A}{A \cdot h} = \frac{1}{h}
+$$
+Yani düzgün bir sütunun kendi ağırlığına karşı dayanıklılığı yalnızca **yüksekliğiyle ($h$) ters orantılıdır**!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Daha kalın silindir kendi ağırlığına karşı daha dayanıklı DEĞİLDİR!">
+Aynı yükseklikteki ($h$) ince bir silindir ile çok kalın bir silindirin **kendi ağırlığına karşı** dayanıklılıkları ($1/h$) **eşittir**! (Elbette kalın silindir *dışarıdan konulan* ek yükü daha fazla taşır; ama kendi ağırlığına oranı değişmez.)
+</Callout>
+
+## Simülasyonla keşfet: Kare–Küp Yasası!
+
+Aşağıdaki küpün boyutlarını ölçek katsayısı **$k$** ile büyüt. Şunları sırayla dene:
+
+1. **$k = 2{,}0\times$** yap: kesit alanı $4\times$, ağırlık $8\times$ olur; dayanıklılık **$\%50$'ye (yarıya)** düşer!
+2. **$k = 5{,}0\times$** yap: kesit alanı $25\times$ büyürken ağırlık **$125\times$** patlar ve dayanıklılık **$\%20$'ye** geriler!
+
+<ScalingStrengthSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Hacim ($k^3$) alandan ($k^2$) çok daha hızlı büyüdüğü için büyük cisimler kendi ağırlıklarına karşı görece **daha dayanıksız** olur! Büyük binalar ve köprüler bu yüzden üst katlarda daralır ve çelik gibi yüksek çekme dayanımlı malzemeler kullanılır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Gerilme ve Young Modülü">
+Katı mekaniğinde bir çubuğun kopma/ezilme sınırı **normal gerilme** $\sigma = F/A$ ile ölçülür. Kendi ağırlığı $F = \rho g A h$ olan düzgün bir sütunun tabanındaki gerilme $\sigma = \rho g h$'dir — kesit alanından bağımsız olarak yalnızca yüksekliğe ($h$) bağlıdır! Elastik bölgede $\sigma = E \cdot (\Delta L / L_0)$ (Hooke / Young modülü).
+</Callout>
+
+<Example title="Çözümlü Örnek: Ölçeklenen küp">
+Türdeş bir küpün tüm ayrıtları $2$ katına çıkarılıyor. (a) Küpün ağırlığı kaç katına çıkar? (b) Kendi ağırlığına karşı dayanıklılığı nasıl değişir?
+
+<Fragment slot="cozum">
+**(a)** Ağırlık hacimle doğru orantılıdır ($V = a^3$):
+$$
+V' = (2a)^3 = 8a^3 \implies \text{Ağırlık } 8\text{ katına çıkar.}
+$$
+**(b)** Dayanıklılık $D \propto A/V$:
+$$
+\frac{D'}{D} = \frac{2^2}{2^3} = \frac{4}{8} = \frac{1}{2} \implies \text{Dayanıklılık yarıya iner.}
+$$
+**Kontrol:** Yükseklik $2$ katına çıktığı için $1/h$ yarıya indi ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aynı maddeden yapılmış, yükseklikleri eşit fakat yarıçapları $r$ ve $2r$ olan iki dolu silindirin **kendi ağırlıklarına karşı dayanıklılıkları** nasıl karşılaştırılır?"
+  options={["2r yarıçaplı olan 4 kat dayanıklıdır", "2r yarıçaplı olan 2 kat dayanıklıdır", "İkisinin dayanıklılığı eşittir", "r yarıçaplı olan daha dayanıklıdır"]}
+  answer={2}
+  explanation="Düzgün silindirde $A/V = (\pi r^2)/(\pi r^2 h) = 1/h$ olduğundan yükseklikleri eşit iki silindirin kendi ağırlığına karşı dayanıklılığı **eşittir**."
+/>
+
+<NumericQuestion
+  question="Ayrıt uzunluğu $a = 4\ \text{cm}$ olan türdeş bir küpün kendi ağırlığına karşı dayanıklılık oranı ($A/V = 1/a$) kaç $\text{cm}^{-1}$'dir?"
+  answer={0.25}
+  unit="cm⁻¹"
+  hint="$1 / 4$"
+  explanation="$A/V = 1 / 4 = 0{,}25\ \text{cm}^{-1}$."
+/>
+
+<NumericQuestion
+  question="Aynı maddeden yapılmış iki düzgün silindirden birincisinin yüksekliği $h_1 = 10\ \text{cm}$, ikincisinin yüksekliği $h_2 = 30\ \text{cm}$'dir. Birinci silindirin kendi ağırlığına karşı dayanıklılığı, ikincinin kaç katıdır?"
+  answer={3}
+  unit="kat"
+  hint="$D_1 / D_2 = (1/h_1) / (1/h_2) = h_2 / h_1$"
+  explanation="$D_1 / D_2 = 30 / 10 = 3$ katıdır."
+/>
+
+## Özet
+
+- Dayanıklılık: $D \propto A / V$; düzgün yükselen cisimlerde $D \propto 1/h$.
+- Kare–Küp Yasası: Boyutlar $k$ kat büyüyünce alan $k^2$, ağırlık $k^3$ kat büyür; dayanıklılık $1/k$ katına iner.

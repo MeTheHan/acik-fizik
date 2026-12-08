@@ -1,0 +1,116 @@
+---
+title: Bernoulli İlkesi ve Akışkan Hızı
+description: Bahçe hortumunun ucunu sıkınca su neden fışkırır, uçak kanatları nasıl kaldırma kuvveti üretir? Süreklilik ve Bernoulli.
+unit: akiskanlar
+order: 3
+duration: 15
+level: Orta
+objectives:
+  - Süreklilik denklemini ($A_1 v_1 = A_2 v_2$) kullanarak daralan borudaki akış hızını bulmak
+  - Bernoulli İlkesini (akışkan hızı arttıkça basıncın düşmesi) açıklamak
+  - Uçak kanadı, fırtınada uçan çatılar ve parfüm şişesi gibi günlük örnekleri yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BernoulliSim from '../../../components/sims/BernoulliSim.astro';
+
+## İki kağıdın arasına üflersen ne olur?
+
+Eline iki A4 kağıdı al, aralarında 3–4 cm boşluk bırakarak paralel tut ve **tam aralarına** kuvvetlice üfle! Kağıtlar birbirinden uzaklaşır mı?
+
+**TAM TERSİ — birbirine yapışırlar!** Çünkü aralarındaki hava hızlandığında **basıncı düşer**, dışarıdaki durgun havanın daha yüksek basıncı kağıtları birbirine iter! İşte bu, **Bernoulli İlkesi**'dir.
+
+## 1. Süreklilik Denklemi ($A_1 v_1 = A_2 v_2$)
+
+Bahçe hortumunun ucunu parmağınla daralttığında su çok daha hızlı fışkırır. Çünkü sıkıştırılamaz bir akışkanın borunun geniş kısmından saniyede geçen hacmi, dar kısmından geçene eşit olmalıdır:
+
+<Callout type="formul" title="Süreklilik Denklemi">
+$$
+A_1 v_1 = A_2 v_2
+$$
+Kesit alanı ($A$) daraldıkça akışkanın hızı ($v$) **artar!**
+</Callout>
+
+## 2. Bernoulli İlkesi (Akışkanlar için Enerjinin Korunumu)
+
+Akışkanın hızı arttığında kinetik enerjisi artar — bu enerji basınçtan gelir! Yatay bir boru boyunca:
+
+<Callout type="formul" title="Bernoulli Denklemi (yatay akış)">
+$$
+P_1 + \frac{1}{2}\rho v_1^2 = P_2 + \frac{1}{2}\rho v_2^2 = \text{sabit}
+$$
+**Altın kural:** Akışkanın **hızı arttıkça iç basıncı DÜŞER!**
+</Callout>
+
+Bu yüzden:
+- **Uçak kanatları:** Üst yüzey kavisli olduğu için üstteki hava daha hızlı akar → üstte basınç düşer → alttaki yüksek basınç kanadı yukarı kaldırır!
+- **Fırtınada uçan çatılar:** Çatının üzerinden hızla esen rüzgâr üstteki basıncı düşürür; evin içindeki durgun havanın basıncı çatıyı yukarı fırlatır!
+
+<Callout type="dikkat" title="Sezgi tuzağı: Dar yerde basınç ARTMAZ, DÜŞER!">
+Birçok öğrenci “boru daraldı, sıvı sıkıştı, basınç arttı” sanır. **YANLIŞ!** Daralan kısımda sıvı hızlandığı için **basınç DÜŞER** ($P_2 \lt P_1$)!
+</Callout>
+
+## Simülasyonla keşfet: Venturi borusunda basınç düşüşü
+
+Aşağıdaki ortası daralan boruda (Venturi tüpü) akış parçacıklarını ve üstteki iki basınç sütununu ($P_1$ ve $P_2$) izle! Şunları sırayla dene:
+
+1. **Dar boğaz oranı ($A_1/A_2$)** kaydırıcısını $1$'den $3{,}5$'e doğru yavaşça artır. Dar kısımdaki parçacıkların nasıl hızlandığına ve kırmızı **$P_2$ basınç sütununun nasıl alçaldığına** bak!
+2. Şimdi **Giriş hızı $v_1$** değerini artır: $v_2$ hızı ve $P_1 - P_2$ basınç farkı nasıl değişiyor? 🤔
+
+<BernoulliSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kesit oranı $2\times$ olduğunda $v_2 = 2 v_1$ oldu; $v_2^2$ dört katına çıktığı için dar boğazdaki basınç ($P_2$) belirgin biçimde düştü! Karbüratörler, parfüm spreyleri ve tıbbi oksijen maskeleri bu basınç düşüşüyle sıvıyı/havayı vakumlar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Tam Bernoulli Denklemi">
+Boru yüksekliği ($y$) de değişiyorsa yerçekimi potansiyel enerji yoğunluğu ($\rho g y$) eklenir:
+$$
+P + \frac{1}{2}\rho v^2 + \rho g y = \text{sabit}
+$$
+Bu denklem doğrudan iş–enerji teoreminin sürtünmesiz, sıkıştırılamaz, kararlı akışa uygulanmış hâlidir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Daralan su borusu">
+Kesit alanı $A_1 = 6\ \text{cm}^2$ olan bir boruda su $v_1 = 2\ \text{m/s}$ hızla akıyor. Boru $A_2 = 2\ \text{cm}^2$ kesit alanına daraldığında suyun yeni hızı ($v_2$) kaç m/s olur?
+
+<Fragment slot="cozum">
+Süreklilik denklemi ($A_1 v_1 = A_2 v_2$):
+$$
+6 \cdot 2 = 2 \cdot v_2 \;\Rightarrow\; 12 = 2 v_2 \;\Rightarrow\; v_2 = 6\ \text{m/s}
+$$
+
+**Kontrol:** Alan $3$ kat daraldı → hız $3$ kat arttı ($2 \cdot 3 = 6\ \text{m/s}$) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Yatay bir su borusunun kesiti daraldığında, daralan bölgede suyun hızı ve basıncı nasıl değişir?"
+  options={["Hız artar, basınç artar", "Hız artar, basınç azalır", "Hız azalır, basınç artar", "İkisi de değişmez"]}
+  answer={1}
+  explanation="Süreklilik denklemine göre kesit daralınca **hız artar**; Bernoulli ilkesine göre hız artınca **basınç azalır**."
+/>
+
+<NumericQuestion
+  question="Kesit alanı $A_1 = 10\ \text{cm}^2$ olan boruda su $v_1 = 3\ \text{m/s}$ hızla akmaktadır. Kesit alanı $A_2 = 5\ \text{cm}^2$ olan dar kısımda suyun hızı kaç m/s olur?"
+  answer={6}
+  unit="m/s"
+  hint="$A_1 v_1 = A_2 v_2$"
+  explanation="$10 \cdot 3 = 5 \cdot v_2 \Rightarrow v_2 = 30 / 5 = 6\ \text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Yatay borunun geniş kısmında su ($\rho = 1000\ \text{kg/m}^3$) $v_1 = 2\ \text{m/s}$ hızla ve $P_1 = 100\,000\ \text{Pa}$ basınçla akıyor. Dar kısımda hız $v_2 = 6\ \text{m/s}$ olduğuna göre dar kısımdaki basınç kaç kilopaskal (kPa) olur?"
+  answer={84}
+  unit="kPa"
+  hint="$P_2 = P_1 - \frac{1}{2}\rho(v_2^2 - v_1^2)$ (kPa için $1000$'e böl)."
+  explanation="$P_2 = 100\,000 - 500(36 - 4) = 100\,000 - 16\,000 = 84\,000\ \text{Pa} = 84\ \text{kPa}$."
+/>
+
+## Özet
+
+- Süreklilik: $A_1 v_1 = A_2 v_2$ (daralan boruda hız artar).
+- Bernoulli: $P + \frac{1}{2}\rho v^2 + \rho g y = \text{sabit}$ (hız artarsa basınç düşer).

@@ -1,0 +1,171 @@
+---
+// Kepler Yasaları: Eliptik Yörünge, Günberi/Günöte Hız Değişimi ve T² = a³
+---
+
+<af-kepler class="widget">
+  <div class="widget-header">🪐 Simülasyon: Kepler Yasaları (Eliptik Yörünge ve T² = a³)</div>
+  <div class="widget-body">
+    <canvas aria-label="Güneş çevresinde eliptik yörüngede dönen gezegen ve taranan alan"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Dışmerkezlik e <output data-for="e" data-unit=""></output></label>
+        <input type="range" name="e" min="0" max="0.72" step="0.04" value="0.52" />
+      </div>
+      <div class="control">
+        <label>Yarı büyük eksen a <output data-for="a" data-unit="AU"></output></label>
+        <input type="range" name="a" min="0.5" max="4.0" step="0.5" value="1.0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-p="0.00,1.0">🌍 Dünya (e≈0, a=1)</button>
+      <button type="button" class="btn-sm" data-p="0.20,1.5">🔴 Mars benzeri (a=1,5)</button>
+      <button type="button" class="btn-sm" data-p="0.68,4.0">☄️ Kuyruklu Yıldız (e=0,68, a=4)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Periyot T = a³/² = <b data-r="T">1,00</b> yıl</span>
+      <span class="readout">Anlık uzaklık r = <b data-r="r">1,00</b> AU</span>
+      <span class="readout">Anlık hız v = <b data-r="v">30,0</b> km/s</span>
+    </div>
+    <p class="sim-note">Gezegen Güneş'e yaklaştıkça (<b>günberi</b>) hız oku uzar ve hızlı geçer; uzaklaştıkça (<b>günöte</b>) yavaşlar! Böylece eşit zamanlarda eşit alan tarar (Kepler'in 2. Yasası).</p>
+  </div>
+</af-kepler>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfKepler extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const eIn = bindRange(this, 'e', () => { trail = []; }, 2);
+      const aIn = bindRange(this, 'a', () => { trail = []; }, 1);
+      const eSlider = this.querySelector<HTMLInputElement>('input[name="e"]')!;
+      const aSlider = this.querySelector<HTMLInputElement>('input[name="a"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [ev, av] = b.dataset.p!.split(',');
+          eSlider.value = ev; aSlider.value = av;
+          eSlider.dispatchEvent(new Event('input'));
+          aSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+
+      let M = 0; // Ortalama anomali (radyan)
+      let trail: { x: number; y: number }[] = [];
+      let last = performance.now();
+
+      const solveE = (Mval: number, e: number) => {
+        let E = Mval;
+        for (let i = 0; i < 6; i++) E = E - (E - e * Math.sin(E) - Mval) / (1 - e * Math.cos(E));
+        return E;
+      };
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const e = eIn();
+        const a = aIn();
+        const T = Math.pow(a, 1.5); // yıl
+        M = (M + (dt * 1.9) / Math.pow(a, 0.7)) % (Math.PI * 2);
+
+        const E = solveE(M, e);
+        const rx = a * (Math.cos(E) - e);
+        const ry = a * Math.sqrt(1 - e * e) * Math.sin(E);
+        const r = Math.hypot(rx, ry);
+        // Vis-viva hız (km/s): Dünya için 29.8 km/s @ r=a=1
+        const vKms = 29.78 * Math.sqrt(2 / r - 1 / a);
+
+        // Elipsin ekrana ölçeklenmesi (rx, ry Güneş odaklı koordinatlardır)
+        const scale = Math.min((W * 0.40) / a, (H * 0.40) / a);
+        const ox = W * 0.5 + e * a * scale * 0.65;
+        const oy = H * 0.5;
+        const px = ox + rx * scale;
+        const py = oy - ry * scale;
+
+        trail.push({ x: px, y: py });
+        if (trail.length > 26) trail.shift();
+
+        // Arka plan elips yörüngesi
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1.6;
+        ctx.setLineDash([4, 4]);
+        ctx.beginPath();
+        ctx.ellipse(ox - e * a * scale, oy, a * scale, a * Math.sqrt(1 - e * e) * scale, 0, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Taranan alan kaması (Kepler 2. Yasası)
+        if (trail.length > 2) {
+          ctx.fillStyle = c.primary;
+          ctx.globalAlpha = 0.2;
+          ctx.beginPath();
+          ctx.moveTo(ox, oy);
+          for (const pt of trail) ctx.lineTo(pt.x, pt.y);
+          ctx.closePath();
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+
+        // Güneş (Odak)
+        ctx.fillStyle = '#f59f00';
+        ctx.beginPath(); ctx.arc(ox, oy, 11, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fcc419';
+        ctx.beginPath(); ctx.arc(ox, oy, 7, 0, Math.PI * 2); ctx.fill();
+
+        // Yarıçap çizgisi
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 1;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(px, py); ctx.stroke();
+
+        // Gezegen
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.arc(px, py, 6.5, 0, Math.PI * 2); ctx.fill();
+
+        // Hız vektörü oku (teğet yön)
+        const vx = -Math.sin(E), vy = Math.sqrt(1 - e * e) * Math.cos(E);
+        const vmag = Math.hypot(vx, vy) || 1;
+        const arrowLen = Math.min(54, vKms * 1.15);
+        const ax = px + (vx / vmag) * arrowLen;
+        const ay = py - (vy / vmag) * arrowLen;
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(ax, ay); ctx.stroke();
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Güneş (Odak) · Kırmızı ok: Hız v · Mavi kama: Taranan alan', 12, 16);
+
+        out('T').textContent = fmt(T, 2);
+        out('r').textContent = fmt(r, 2);
+        out('v').textContent = fmt(vKms, 1);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-kepler')) customElements.define('af-kepler', AfKepler);
+</script>
+
+<style>
+  af-kepler { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,326 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { mathHtml } from '../utils/math';
+import { url } from '../utils/paths';
+
+const sections = [
+  {
+    unit: 'kinematik',
+    title: '🏃 Kinematik (Hareket)',
+    items: [
+      { name: 'Ortalama hız', eq: '$\\bar{v} = \\dfrac{\\Delta x}{\\Delta t}$', lesson: 'kinematik/01-konum-ve-hiz' },
+      { name: 'Ortalama ivme', eq: '$\\bar{a} = \\dfrac{\\Delta v}{\\Delta t}$', lesson: 'kinematik/02-ivme' },
+      { name: 'Sabit ivmeli hareket', eq: '$v = v_0 + at$, $\\Delta x = v_0 t + \\frac{1}{2}at^2$, $v^2 = v_0^2 + 2a\\Delta x$', lesson: 'kinematik/02-ivme' },
+      { name: 'Serbest düşme', eq: '$h = \\frac{1}{2}gt^2$, $v = gt$, $h_{\\text{maks}} = \\dfrac{v_0^2}{2g}$', lesson: 'kinematik/03-serbest-dusme' },
+      { name: 'Eğik atış menzili', eq: '$R = \\dfrac{v_0^2 \\sin(2\\theta)}{g}$, $T = \\dfrac{2v_0\\sin\\theta}{g}$', lesson: 'kinematik/04-egik-atis' },
+    ],
+  },
+  {
+    unit: 'newton-yasalari',
+    title: '🍎 Newton’un Hareket Yasaları',
+    items: [
+      { name: 'Newton 2. Yasası & Ağırlık', eq: '$\\vec{F}_{net} = m\\vec{a}$, $G = mg$', lesson: 'newton-yasalari/02-ikinci-yasa' },
+      { name: 'Etki–Tepki (3. Yasa)', eq: '$\\vec{F}_{A \\to B} = -\\vec{F}_{B \\to A}$', lesson: 'newton-yasalari/03-ucuncu-yasa' },
+      { name: 'Sürtünme kuvveti', eq: '$f_s \\le \\mu_s N$, $f_k = \\mu_k N$', lesson: 'newton-yasalari/04-surtunme-ve-egik-duzlem' },
+      { name: 'Eğik düzlem', eq: '$N = mg\\cos\\theta$, $a = g(\\sin\\theta - \\mu_k\\cos\\theta)$', lesson: 'newton-yasalari/04-surtunme-ve-egik-duzlem' },
+    ],
+  },
+  {
+    unit: 'is-ve-enerji',
+    title: '⚡ İş, Enerji ve Güç',
+    items: [
+      { name: 'İş', eq: '$W = F d \\cos\\theta$', lesson: 'is-ve-enerji/01-is' },
+      { name: 'Kinetik enerji & İş–Enerji', eq: '$E_k = \\frac{1}{2}mv^2$, $W_{net} = \\Delta E_k$', lesson: 'is-ve-enerji/02-kinetik-enerji' },
+      { name: 'Potansiyel enerjiler', eq: '$E_p = mgh$, $E_{\\text{yay}} = \\frac{1}{2}kx^2$', lesson: 'is-ve-enerji/03-potansiyel-enerji-ve-korunum' },
+      { name: 'Güç ve Verim', eq: '$P = \\dfrac{W}{t} = Fv$, $\\eta = \\dfrac{E_{\\text{yararlı}}}{E_{\\text{harcanan}}}$', lesson: 'is-ve-enerji/04-guc' },
+    ],
+  },
+  {
+    unit: 'momentum',
+    title: '🎱 Momentum ve Çarpışmalar',
+    items: [
+      { name: 'Momentum ve İtme', eq: '$\\vec{p} = m\\vec{v}$, $\\vec{J} = \\vec{F}_{\\text{ort}}\\Delta t = \\Delta\\vec{p}$', lesson: 'momentum/01-momentum-ve-itme' },
+      { name: 'Momentumun korunumu', eq: '$m_1\\vec{v}_1 + m_2\\vec{v}_2 = m_1\\vec{v}_1\' + m_2\\vec{v}_2\'$', lesson: 'momentum/02-momentumun-korunumu' },
+      { name: 'Yapışan çarpışma', eq: '$v_{\\text{ortak}} = \\dfrac{m_1 v_1 + m_2 v_2}{m_1 + m_2}$', lesson: 'momentum/03-carpismalar' },
+    ],
+  },
+  {
+    unit: 'dairesel-hareket',
+    title: '🛰️ Dairesel Hareket ve Kütle Çekimi',
+    items: [
+      { name: 'Açısal & Çizgisel hız', eq: '$\\omega = \\dfrac{2\\pi}{T} = 2\\pi f$, $v = \\omega r$', lesson: 'dairesel-hareket/01-duzgun-dairesel-hareket' },
+      { name: 'Merkezcil ivme & kuvvet', eq: '$a_m = \\dfrac{v^2}{r} = \\omega^2 r$, $F_m = \\dfrac{mv^2}{r}$', lesson: 'dairesel-hareket/02-merkezcil-kuvvet-ve-virajlar' },
+      { name: 'Güvenli viraj hızı', eq: '$v_{\\text{maks}} = \\sqrt{\\mu_s g r}$', lesson: 'dairesel-hareket/02-merkezcil-kuvvet-ve-virajlar' },
+      { name: 'Kütle çekimi & Yörünge', eq: '$F = G\\dfrac{m_1 m_2}{r^2}$, $v_c = \\sqrt{\\dfrac{GM}{r}}$, $v_{\\text{kaçış}} = \\sqrt{2}\\,v_c$', lesson: 'dairesel-hareket/03-evrensel-kutle-cekimi-ve-yorungeler' },
+    ],
+  },
+  {
+    unit: 'elektrik',
+    title: '🔌 Elektrik ve Devreler',
+    items: [
+      { name: 'Coulomb & Elektrik alanı', eq: '$F = k\\dfrac{|q_1 q_2|}{r^2}$, $E = \\dfrac{F}{q_0} = k\\dfrac{|q|}{r^2}$', lesson: 'elektrik/01-coulomb-ve-elektrik-alani' },
+      { name: 'Ohm Yasası & Güç', eq: '$V = IR$, $P = VI = I^2 R = \\dfrac{V^2}{R}$', lesson: 'elektrik/02-ohm-yasasi-ve-devreler' },
+      { name: 'Seri & Paralel direnç', eq: '$R_{\\text{seri}} = R_1 + R_2$, $\\dfrac{1}{R_{\\text{par}}} = \\dfrac{1}{R_1} + \\dfrac{1}{R_2}$', lesson: 'elektrik/03-seri-ve-paralel-devreler' },
+    ],
+  },
+  {
+    unit: 'dalgalar-ve-optik',
+    title: '🌊 Dalgalar ve Optik',
+    items: [
+      { name: 'Dalga denklemi', eq: '$v = \\lambda f = \\dfrac{\\lambda}{T}$', lesson: 'dalgalar-ve-optik/01-dalgalar-ve-ozellikleri' },
+      { name: 'Doppler olayı', eq: '$f\' = f_0 \\dfrac{v_{\\text{ses}}}{v_{\\text{ses}} \\mp v_s}$', lesson: 'dalgalar-ve-optik/02-ses-ve-doppler-olayi' },
+      { name: 'Snell & Tam yansıma', eq: '$n = \\dfrac{c}{v}$, $n_1\\sin\\theta_1 = n_2\\sin\\theta_2$, $\\sin\\theta_{\\text{sınır}} = \\dfrac{n_2}{n_1}$', lesson: 'dalgalar-ve-optik/03-isigin-kirilmasi-ve-tam-yansima' },
+    ],
+  },
+  {
+    unit: 'donme-ve-tork',
+    title: '⚖️ Dönme Hareketi ve Tork',
+    items: [
+      { name: 'Tork & Denge', eq: '$\\tau = r F \\sin\\theta$, $\\sum \\tau = 0$', lesson: 'donme-ve-tork/01-tork-ve-denge' },
+      { name: 'Eylemsizlik & Dinamik', eq: '$I = \\sum m r^2$, $\\tau_{\\text{net}} = I\\alpha$', lesson: 'donme-ve-tork/02-eylemsizlik-momenti' },
+      { name: 'Açısal momentum', eq: '$L = I\\omega$, $I_1\\omega_1 = I_2\\omega_2$', lesson: 'donme-ve-tork/03-acisal-momentum' },
+    ],
+  },
+  {
+    unit: 'manyetizma',
+    title: '🧲 Manyetizma ve İndüksiyon',
+    items: [
+      { name: 'Lorentz kuvveti & Yarıçap', eq: '$F_B = |q|vB\\sin\\theta$, $r = \\dfrac{mv}{|q|B}$', lesson: 'manyetizma/01-manyetik-alan-ve-lorentz' },
+      { name: 'Akım teli & Paralel teller', eq: '$B = \\dfrac{\\mu_0 I}{2\\pi r}$, $F = BIL\\sin\\theta$', lesson: 'manyetizma/02-akim-tasiyan-tel-ve-motor' },
+      { name: 'Faraday & Akı', eq: '$\\Phi = BA\\cos\\theta$, $\\varepsilon = -N\\dfrac{\\Delta\\Phi}{\\Delta t}$', lesson: 'manyetizma/03-faraday-induksiyonu' },
+    ],
+  },
+  {
+    unit: 'termodinamik-modern',
+    title: '🔥 Termodinamik ve Modern Fizik',
+    items: [
+      { name: 'İdeal gaz & Kelvin', eq: '$PV = nRT$, $T(\\text{K}) = T(^\\circ\\text{C}) + 273$', lesson: 'termodinamik-modern/01-ideal-gaz-ve-kinetik-teori' },
+      { name: '1. Yasa & Carnot verimi', eq: '$\\Delta U = Q - W$, $\\eta_{\\text{Carnot}} = 1 - \\dfrac{T_C}{T_H}$', lesson: 'termodinamik-modern/02-termodinamik-yasalari-ve-verim' },
+      { name: 'Foton & Fotoelektrik', eq: '$E = hf = \\dfrac{hc}{\\lambda}$, $E_{k,\\text{maks}} = hf - \\phi$', lesson: 'termodinamik-modern/03-fotoelektrik-olay-ve-fotonlar' },
+    ],
+  },
+  {
+    unit: 'akiskanlar',
+    title: '💧 Akışkanlar Mekaniği',
+    items: [
+      { name: 'Basınç & Pascal', eq: '$P = \\dfrac{F}{A} = P_0 + \\rho g h$, $\\dfrac{F_1}{A_1} = \\dfrac{F_2}{A_2}$', lesson: 'akiskanlar/01-basinc-ve-pascal' },
+      { name: 'Arşimet kaldırma kuvveti', eq: '$F_k = \\rho_{\\text{sıvı}} V_{\\text{batan}} g$', lesson: 'akiskanlar/02-arsimet-kaldirma-kuvveti' },
+      { name: 'Süreklilik & Bernoulli', eq: '$A_1 v_1 = A_2 v_2$, $P + \\frac{1}{2}\\rho v^2 + \\rho g h = \\text{sabit}$', lesson: 'akiskanlar/03-bernoulli-ilkesi' },
+    ],
+  },
+  {
+    unit: 'harmonik-hareket',
+    title: '〰️ Basit Harmonik Hareket ve Rezonans',
+    items: [
+      { name: 'Geri çağırıcı kuvvet & İvme', eq: '$F = -kx$, $a = -\\omega^2 x$', lesson: 'harmonik-hareket/01-basit-harmonik-hareket' },
+      { name: 'Maksimum hız & ivme', eq: '$v_{\\text{maks}} = \\omega A$, $a_{\\text{maks}} = \\omega^2 A$', lesson: 'harmonik-hareket/01-basit-harmonik-hareket' },
+      { name: 'Yaylı & Basit sarkaç', eq: '$T_{\\text{yay}} = 2\\pi\\sqrt{\\dfrac{m}{k}}$, $T_{\\text{sarkaç}} = 2\\pi\\sqrt{\\dfrac{L}{g}}$', lesson: 'harmonik-hareket/02-sarkac-ve-periyot' },
+    ],
+  },
+  {
+    unit: 'ozel-gorelilik',
+    title: '🚀 Özel Görelilik',
+    items: [
+      { name: 'Lorentz çarpanı & Zaman', eq: '$\\gamma = \\dfrac{1}{\\sqrt{1 - v^2/c^2}}$, $\\Delta t = \\gamma \\Delta t_0$', lesson: 'ozel-gorelilik/01-zaman-genislemesi' },
+      { name: 'Boy kısalması', eq: '$L = \\dfrac{L_0}{\\gamma} = L_0\\sqrt{1 - v^2/c^2}$', lesson: 'ozel-gorelilik/02-boy-kisalmasi' },
+      { name: 'Kütle–Enerji eşdeğerliği', eq: '$E_0 = mc^2$, $E = \\gamma mc^2$, $E_k = (\\gamma - 1)mc^2$', lesson: 'ozel-gorelilik/03-kutle-enerji-esdegerligi' },
+    ],
+  },
+  {
+    unit: 'kuantum',
+    title: '⚛️ Kuantum Mekaniğine Giriş',
+    items: [
+      { name: 'de Broglie dalga boyu', eq: '$\\lambda = \\dfrac{h}{p} = \\dfrac{h}{mv}$', lesson: 'kuantum/01-madde-dalgalari' },
+      { name: 'Heisenberg belirsizliği', eq: '$\\Delta x \\cdot \\Delta p \\ge \\dfrac{\\hbar}{2}$, $\\Delta E \\cdot \\Delta t \\ge \\dfrac{\\hbar}{2}$', lesson: 'kuantum/02-belirsizlik-ilkesi' },
+      { name: '1B sonsuz kuantum kuyusu', eq: '$E_n = \\dfrac{n^2 h^2}{8mL^2} = n^2 E_1$ ($n = 1, 2, 3\\dots$)', lesson: 'kuantum/03-kuantum-kuyusu' },
+    ],
+  },
+  {
+    unit: 'nukleer-fizik',
+    title: '☢️ Nükleer Fizik ve Radyoaktivite',
+    items: [
+      { name: 'Yarı ömür yasası', eq: '$N(t) = N_0 \\left(\\dfrac{1}{2}\\right)^{t/T_{1/2}} = N_0 e^{-\\lambda t}$', lesson: 'nukleer-fizik/01-radyoaktivite-ve-yari-omur' },
+      { name: 'Bağlanma enerjisi', eq: '$B = \\Delta m c^2$ ($1\\ \\text{akb} \\approx 931{,}5\\ \\text{MeV}/c^2$)', lesson: 'nukleer-fizik/02-baglanma-enerjisi' },
+      { name: 'Fisyon enerjisi', eq: '$^{235}\\text{U} + n \\to \\text{ürünler} + 2\\text{–}3n + \\sim 200\\ \\text{MeV}$', lesson: 'nukleer-fizik/03-fisyon-ve-fuzyon' },
+    ],
+  },
+  {
+    unit: 'astrofizik',
+    title: '🌌 Astrofizik ve Kozmoloji',
+    items: [
+      { name: 'Kepler’in 3. Yasası', eq: '$T^2 = a^3$ (yıl, AU), $T^2 = \\dfrac{4\\pi^2}{GM}a^3$', lesson: 'astrofizik/01-kepler-yasalari' },
+      { name: 'Stefan–Boltzmann & Kara Delik', eq: '$L = 4\\pi R^2 \\sigma T^4$, $R_s = \\dfrac{2GM}{c^2}$', lesson: 'astrofizik/02-yildizlar-ve-hr-diyagrami' },
+      { name: 'Hubble Yasası', eq: '$v = H_0 d$ ($H_0 \\approx 70\\ \\text{km/(s}\\cdot\\text{Mpc)}$)', lesson: 'astrofizik/03-genisleyen-evren-ve-hubble' },
+    ],
+  },
+  {
+    unit: 'geometrik-optik',
+    title: '🔍 Geometrik Optik: Aynalar ve Mercekler',
+    items: [
+      { name: 'Küresel ayna & İnce mercek', eq: '$f = \\dfrac{R}{2}$, $\\dfrac{1}{f} = \\dfrac{1}{d_o} + \\dfrac{1}{d_i}$', lesson: 'geometrik-optik/01-kuresel-aynalar' },
+      { name: 'Büyütme (Magnifikasyon)', eq: '$m = -\\dfrac{d_i}{d_o} = \\dfrac{h_i}{h_o}$', lesson: 'geometrik-optik/02-mercekler' },
+      { name: 'Diyoptri & Göz Kusurları', eq: '$P = \\dfrac{1}{f\\text{ (m)}}$ (Miyop: $-$, Hipermetrop: $+$)', lesson: 'geometrik-optik/03-goz-ve-optik-aletler' },
+    ],
+  },
+  {
+    unit: 'alternatif-akim',
+    title: '📡 Sığaçlar, Alternatif Akım ve EM Dalgalar',
+    items: [
+      { name: 'Sığa, Enerji & RC', eq: '$C = \\dfrac{q}{V} = \\varepsilon\\dfrac{A}{d}$, $E = \\frac{1}{2}CV^2$, $\\tau = RC$', lesson: 'alternatif-akim/01-sigaclar-ve-rc' },
+      { name: 'İdeal Transformatör', eq: '$\\dfrac{V_2}{V_1} = \\dfrac{N_2}{N_1} = \\dfrac{I_1}{I_2}$, $V_{\\text{etk}} = \\dfrac{V_{\\text{maks}}}{\\sqrt{2}}$', lesson: 'alternatif-akim/02-alternatif-akim-ve-transformator' },
+      { name: 'Elektromanyetik Dalga', eq: '$c = \\lambda f = 3 \\times 10^8\\ \\text{m/s}$, $E = cB$ ($\\vec{E} \\perp \\vec{B}$)', lesson: 'alternatif-akim/03-elektromanyetik-dalgalar' },
+    ],
+  },
+  {
+    unit: 'yari-iletkenler',
+    title: '💻 Katıhâl Fiziği ve Yarı İletkenler',
+    items: [
+      { name: 'Optik Bant Eşiği & LED', eq: '$\\lambda = \\dfrac{hc}{E_g} = \\dfrac{1240\\ \\text{eV}\\cdot\\text{nm}}{E_g}$', lesson: 'yari-iletkenler/01-bant-teorisi' },
+      { name: 'LED Koruma Direnci', eq: '$R = \\dfrac{V_{\\text{kaynak}} - V_{\\text{LED}}}{I}$', lesson: 'yari-iletkenler/02-diyot-ve-led' },
+      { name: 'Süperiletken & Transistör', eq: '$T < T_c \\Rightarrow R = 0$ (Meissner), $I_C = \\beta I_B$', lesson: 'yari-iletkenler/03-superiletkenler-ve-transistor' },
+    ],
+  },
+  {
+    unit: 'parcacik-fizigi',
+    title: '🧬 Parçacık Fiziği ve Standart Model',
+    items: [
+      { name: 'Kuark Yükleri & Hadronlar', eq: '$u = +\\frac{2}{3}e$, $d = -\\frac{1}{3}e$ · Proton ($uud$), Nötron ($udd$)', lesson: 'parcacik-fizigi/01-kuarklar-ve-hadronlar' },
+      { name: '4 Temel Kuvvet Bozonları', eq: 'Güçlü ($g$), EM ($\\gamma$), Zayıf ($W^\\pm, Z^0$), Kütle Çekimi', lesson: 'parcacik-fizigi/02-dort-temel-kuvvet' },
+      { name: 'CERN LHC & Higgs Bozonu', eq: '$\\sqrt{s} = 2E_{\\text{demet}}$, $m_H \\approx 125\\ \\text{GeV}/c^2$', lesson: 'parcacik-fizigi/03-cern-ve-higgs' },
+    ],
+  },
+  {
+    unit: 'madde-ve-ozellikleri',
+    title: '🧪 Madde ve Özellikleri',
+    items: [
+      { name: 'Özkütle & Karışım', eq: '$d = \\dfrac{m}{V}$, $d_{\\text{kar}} = \\dfrac{d_1 V_1 + d_2 V_2}{V_1 + V_2}$', lesson: 'madde-ve-ozellikleri/01-ozkutle-ve-karisimlar' },
+      { name: 'Kılcallık (Jurin)', eq: '$h \\propto \\dfrac{1}{r}$ (Su: yükselir, Cıva: alçalır)', lesson: 'madde-ve-ozellikleri/02-adezyon-kohezyon-kilcallik' },
+      { name: 'Dayanıklılık', eq: '$D \\propto \\dfrac{A}{V}$ (Düzgün cisimde $D \\propto \\dfrac{1}{h}$)', lesson: 'madde-ve-ozellikleri/03-dayaniklilik-ve-esneklik' },
+    ],
+  },
+  {
+    unit: 'isi-ve-sicaklik',
+    title: '🌡️ Isı, Sıcaklık ve Genleşme',
+    items: [
+      { name: 'Özısı & Isıl Denge', eq: '$Q = mc\\Delta T$, $Q_{\\text{alınan}} = Q_{\\text{verilen}}$', lesson: 'isi-ve-sicaklik/01-isi-ve-ozisi' },
+      { name: 'Hâl Değişimi', eq: '$Q = mL$ (Su: $L_e = 80$, $L_b = 540\\ \\text{cal/g}$)', lesson: 'isi-ve-sicaklik/02-hal-degisimi' },
+      { name: 'Isıl Genleşme', eq: '$\\Delta L = L_0 \\alpha \\Delta T$ (Yüzeyce $2\\alpha$, hacimce $3\\alpha$)', lesson: 'isi-ve-sicaklik/03-isil-genlesme-ve-iletim' },
+    ],
+  },
+  {
+    unit: 'dalga-optigi',
+    title: '🌈 Dalga Optiği',
+    items: [
+      { name: 'Young Çift Yarık', eq: '$\\Delta x = \\dfrac{L\\lambda}{d \\cdot n}$', lesson: 'dalga-optigi/01-young-cift-yarik' },
+      { name: 'Tek Yarık Kırınımı', eq: '$\\Delta x = \\dfrac{L\\lambda}{w \\cdot n}$, Merkez $= 2\\Delta x$', lesson: 'dalga-optigi/02-tek-yarik-kirinimi' },
+      { name: 'Polarizasyon (Malus)', eq: '$I = I_0 \\cos^2\\theta$ (Doğal ışıkta ilk filtre $I_0/2$)', lesson: 'dalga-optigi/03-polarizasyon' },
+    ],
+  },
+  {
+    title: '🕳️ Genel Görelilik ve Kütle Çekim Dalgaları',
+    items: [
+      { name: 'Schwarzschild Yarıçapı (Olay Ufku)', eq: '$R_s = \\dfrac{2GM}{c^2} \\approx 3\\left(\\dfrac{M}{M_\\odot}\\right)\\ \\text{km}$', lesson: 'genel-gorelilik/01-esdegerlik-ve-uzayzaman' },
+      { name: 'Kütle Çekimsel Zaman Genişlemesi', eq: '$\\Delta t_r = \\Delta t_\\infty \\sqrt{1 - \\dfrac{R_s}{r}}$', lesson: 'genel-gorelilik/02-kutlecekimsel-zaman' },
+      { name: 'Kütle Çekim Dalgası Gerinimi', eq: '$h = \\dfrac{\\Delta L}{L}, \\qquad c = \\lambda f$', lesson: 'genel-gorelilik/03-kutlecekim-dalgalari' },
+    ],
+  },
+  {
+    title: '🦋 Kaos Teorisi ve İstatistiksel Entropi',
+    items: [
+      { name: 'Boltzmann Entropisi', eq: '$S = k_B \\ln \\Omega, \\qquad \\Delta S = \\dfrac{Q}{T}$', lesson: 'kaos-ve-entropi/01-entropi-ve-boltzmann' },
+      { name: 'Lojistik Harita & Kelebek Etkisi', eq: '$x_{n+1} = r x_n (1 - x_n)$ ($r > 3{,}57 \\to \\text{Kaos}$)', lesson: 'kaos-ve-entropi/02-kelebek-etkisi' },
+      { name: 'Lyapunov Üssü & Öngörü Ufku', eq: '$\\delta(t) \\approx \\delta_0 e^{\\lambda t}, \\qquad t_{\\text{ufuk}} \\approx \\dfrac{1}{\\lambda}\\ln\\!\\left(\\dfrac{\\Delta}{\\delta_0}\\right)$', lesson: 'kaos-ve-entropi/02-kelebek-etkisi' },
+    ],
+  },
+];
+
+const constants = [
+  ['Yerçekimi ivmesi (Dünya)', '$g$', '$9{,}8\\ \\text{m/s}^2$ (sınavlarda $10$)'],
+  ['Evrensel çekim sabiti', '$G$', '$6{,}67 \\times 10^{-11}\\ \\text{N}\\cdot\\text{m}^2/\\text{kg}^2$'],
+  ['Coulomb sabiti', '$k$', '$9 \\times 10^9\\ \\text{N}\\cdot\\text{m}^2/\\text{C}^2$'],
+  ['Işık hızı (boşlukta)', '$c$', '$3 \\times 10^8\\ \\text{m/s}$'],
+  ['Planck sabiti', '$h$', '$6{,}63 \\times 10^{-34}\\ \\text{J}\\cdot\\text{s}$ ($hc \\approx 1240\\ \\text{eV}\\cdot\\text{nm}$)'],
+  ['İdeal gaz sabiti', '$R$', '$8{,}31\\ \\text{J/(mol}\\cdot\\text{K)}$'],
+  ['Boşluk manyetik geçirgenliği', '$\\mu_0$', '$4\\pi \\times 10^{-7}\\ \\text{T}\\cdot\\text{m/A}$'],
+  ['Boltzmann sabiti', '$k_B$', '$1{,}38 \\times 10^{-23}\\ \\text{J/K}$'],
+];
+---
+
+<BaseLayout title="Formül Kağıdı" description="Lise ve üniversite fiziğinin tüm temel formülleri ve sabitleri tek sayfada.">
+  <div class="container">
+    <div class="top-row">
+      <div>
+        <h1>📋 Fizik Formül Kağıdı</h1>
+        <p class="lead">{sections.length} ünitenin tüm temel denklemleri ve fiziksel sabitleri tek sayfada. Sınav öncesi yazdırabilir veya PDF olarak kaydedebilirsin.</p>
+      </div>
+      <button class="btn no-print" id="print-btn">🖨️ Yazdır / PDF Kaydet</button>
+    </div>
+
+    <div class="grid">
+      {
+        sections.map((sec) => (
+          <section class="fcard card">
+            <h2>{sec.title}</h2>
+            <ul class="flist">
+              {sec.items.map((it) => (
+                <li>
+                  <div class="fname">
+                    <a href={url(`/ders/${it.lesson}/`)}>{it.name}</a>
+                  </div>
+                  <div class="feq" set:html={mathHtml(it.eq)} />
+                </li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+
+    <section class="card consts">
+      <h2>🔢 Temel Fiziksel Sabitler</h2>
+      <table>
+        <thead>
+          <tr><th>Sabit</th><th>Sembol</th><th>Değer</th></tr>
+        </thead>
+        <tbody>
+          {
+            constants.map(([n, s, v]) => (
+              <tr>
+                <td>{n}</td>
+                <td set:html={mathHtml(s)} />
+                <td set:html={mathHtml(v)} />
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  document.getElementById('print-btn')?.addEventListener('click', () => window.print());
+</script>
+
+<style>
+  .top-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+  .top-row h1 { margin: 0; }
+  .lead { color: var(--text-muted); margin: 0.4em 0 0; max-width: 680px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1rem; margin-top: 1.5rem; }
+  .fcard h2 { margin-top: 0; font-size: 1.15rem; border-bottom: 1px solid var(--border); padding-bottom: 0.45em; }
+  .flist { list-style: none; padding: 0; margin: 0; display: grid; gap: 0.7rem; }
+  .flist li { display: flex; flex-direction: column; gap: 0.2rem; }
+  .fname a { font-size: 0.86rem; font-weight: 600; color: var(--text-muted); }
+  .fname a:hover { color: var(--primary); }
+  .feq { font-size: 1rem; overflow-x: auto; }
+  .consts { margin-top: 1.5rem; overflow-x: auto; }
+  .consts h2 { margin-top: 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
+  th, td { border: 1px solid var(--border); padding: 0.5em 0.75em; text-align: left; }
+  th { background: var(--surface-2); }
+  @media print {
+    .no-print, :global(.site-header), :global(.site-footer) { display: none !important; }
+    .grid { grid-template-columns: 1fr 1fr; }
+    .card { box-shadow: none; break-inside: avoid; }
+  }
+</style>

@@ -1,0 +1,139 @@
+---
+// Zorlanmış Salınım ve Rezonans Laboratuvarı: f = f0 anında patlayan genlik + canlı Rezonans Eğrisi
+---
+
+<af-resonance class="widget">
+  <div class="widget-header">🌉 Simülasyon: Rezonans Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="Motorla itilen yay-kütle sistemi ve canlı rezonans genlik-frekans grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>İtme frekansı f (doğal f₀ = 1,0 Hz) <output data-for="f" data-unit="Hz"></output></label>
+        <input type="range" name="f" min="0.2" max="2.2" step="0.05" value="0.5" />
+      </div>
+      <div class="control">
+        <label>Sönümleme (amortisör) ζ <output data-for="z"></output></label>
+        <input type="range" name="z" min="0.06" max="0.6" step="0.02" value="0.1" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-f="1" data-z="0.08">💥 Tam Rezonans! (f = f₀)</button>
+      <button class="btn btn-ghost" data-f="1" data-z="0.45">🛡️ Amortisörü aç (Sönümle)</button>
+      <button class="btn btn-ghost" data-f="0.4" data-z="0.1">🐢 Düşük frekans</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Doğal frekans f₀ = <b>1,00</b> Hz</span>
+      <span class="readout">Genlik büyütmesi = <b data-r="amp">0</b>×</span>
+      <span class="readout" data-r="state">Normal salınım</span>
+    </div>
+  </div>
+</af-resonance>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfResonance extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0, last = performance.now();
+      const fIn = bindRange(this, 'f', () => {}, 2);
+      const zIn = bindRange(this, 'z', () => {}, 2);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      const gain = (r: number, z: number) => 1 / Math.sqrt(Math.pow(1 - r * r, 2) + Math.pow(2 * z * r, 2));
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const f = fIn(), z = zIn();
+        const A = gain(f, z);
+        const phase = Math.atan2(2 * z * f, 1 - f * f);
+        const driveY = Math.sin(2 * Math.PI * f * t);
+        const massY = Math.min(6.5, A) * Math.sin(2 * Math.PI * f * t - phase);
+
+        // Sol panel: Motor + Yay + Kütle
+        const mx = W * 0.2, topY = 34 + driveY * 10, eqY = H * 0.56;
+        const by = eqY + massY * 14;
+
+        ctx.fillStyle = c.border; ctx.fillRect(mx - 28, topY - 12, 56, 12);
+        // Yay zikzak
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(mx, topY);
+        const coils = 10;
+        for (let i = 1; i <= coils; i++) {
+          const yy = topY + ((by - 18 - topY) * (i - 0.5)) / coils;
+          ctx.lineTo(mx + (i % 2 ? -10 : 10), yy);
+        }
+        ctx.lineTo(mx, by - 18); ctx.stroke();
+
+        // Kütle
+        const res = A > 3.2;
+        ctx.fillStyle = res ? c.danger : c.primary;
+        ctx.beginPath(); ctx.roundRect(mx - 20, by - 18, 40, 36, 6); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('m', mx, by + 4);
+
+        // Sağ panel: Canlı Rezonans Eğrisi (Genlik – Frekans)
+        const gx = W * 0.44, gy = 24, gw = W - gx - 16, gh = H - 54;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+
+        const X = (ff: number) => gx + ((ff - 0.2) / 2.0) * gw;
+        const Y = (aa: number) => gy + gh - (Math.min(aa, 8) / 8) * gh;
+
+        // f0 = 1.0 Hz çizgisi
+        ctx.strokeStyle = c.danger; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.4;
+        ctx.beginPath(); ctx.moveTo(X(1), gy); ctx.lineTo(X(1), gy + gh); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Eğri
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2.5; ctx.beginPath();
+        for (let i = 0; i <= 100; i++) {
+          const ff = 0.2 + (i / 100) * 2.0;
+          const px = X(ff), py = Y(gain(ff, z));
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        // Çalışma noktası
+        ctx.fillStyle = res ? c.danger : c.accent;
+        ctx.beginPath(); ctx.arc(X(f), Y(A), 6.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Rezonans Eğrisi (Genlik – f)', gx + 6, gy + 14);
+        ctx.textAlign = 'center';
+        ctx.fillStyle = c.danger; ctx.fillText('f₀ = 1,0 Hz', X(1), gy + gh + 15);
+
+        out('amp').textContent = fmt(A, 2);
+        out('state').textContent = res ? '💥 REZONANS! Genlik tehlikeli boyutta!' : '✅ Kontrollü salınım';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        t += dt;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const fi = this.querySelector<HTMLInputElement>('input[name="f"]')!;
+          const zi = this.querySelector<HTMLInputElement>('input[name="z"]')!;
+          fi.value = b.dataset.f!; zi.value = b.dataset.z!;
+          fi.dispatchEvent(new Event('input')); zi.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-resonance')) customElements.define('af-resonance', AfResonance);
+</script>
+
+<style>
+  af-resonance { display: block; }
+</style>

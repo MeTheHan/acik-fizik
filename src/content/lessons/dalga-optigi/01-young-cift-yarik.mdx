@@ -1,0 +1,96 @@
+---
+title: Young Çift Yarık Deneyi (Işıkta Girişim)
+description: İki ışık ışını birleşip nasıl karanlık oluşturabilir? Thomas Young’ın 1801 deneyi ve saçak aralığı Δx = Lλ/d.
+unit: dalga-optigi
+order: 1
+duration: 16
+level: Orta
+objectives:
+  - Işıkta yapıcı (aydınlık) ve yıkıcı (karanlık) girişim koşullarını yol farkıyla açıklamak
+  - Saçak aralığı formülünü ($\Delta x = L\lambda / (d \cdot n)$) problemlerde uygulamak
+  - Dalga boyu, yarık aralığı ve ortam kırılma indisinin deseni nasıl değiştirdiğini yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import YoungSlitSim from '../../../components/sims/YoungSlitSim.astro';
+
+## Işık + Işık = Karanlık!
+
+1801 yılında Thomas Young tek renkli bir ışığı birbirine çok yakın iki ince yarıktan geçirip karşı perdeye düşürdüğünde fizik dünyasını şoke eden bir desen gördü: perdede yalnızca iki çizgi değil, sırayla dizilmiş **aydınlık ve kapkaranlık şeritler (girişim saçakları)** oluşmuştu!
+
+Bu, ışığın bir **dalga** olduğunun kesin kanıtıydı:
+- İki yarıktan gelen dalgalar perdeye **aynı fazda** (tepe + tepe) ulaşırsa birbirini güçlendirir $\to$ **Aydınlık saçak** ($\Delta S = k\lambda$).
+- **Zıt fazda** (tepe + çukur) ulaşırsa birbirini söndürür $\to$ **Karanlık saçak** ($\Delta S = (k - \frac{1}{2})\lambda$).
+
+<Callout type="formul" title="Young Çift Yarık Saçak Aralığı">
+Ardışık iki aydınlık (veya iki karanlık) saçak arasındaki uzaklık (**saçak aralığı $\Delta x$**):
+$$
+\Delta x = \frac{L \, \lambda}{d \cdot n}
+$$
+- $L$: Yarık düzlemi ile perde arası uzaklık, $\lambda$: ışığın dalga boyu,
+- $d$: Yarıklar arası uzaklık, $n$: yarıklar ile perde arasındaki ortamın kırılma indisi (havada $n = 1$).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Yarıklarla perde arasına su konursa saçaklar GENİŞLEMEZ, DARALIR!">
+Ortamın kırılma indisi ($n$) büyüdüğünde ışığın ortamdaki dalga boyu küçülür ($\lambda' = \lambda / n$). Bu yüzden $\Delta x = L\lambda/(dn)$ **küçülür** ve perdeye **daha fazla** saçak sığar!
+</Callout>
+
+## Simülasyonla keşfet: Lazer rengi ve yarık aralığı
+
+Aşağıda Young çift yarık deneyinin canlı perde görüntüsü ve ışık şiddeti grafiği var. Şunları sırayla dene:
+
+1. **🔴 Kırmızı (640 nm)** ile **🟣 Mor (440 nm)** arasında geçiş yap: mor ışığın dalga boyu daha küçük olduğu için saçaklar nasıl sıklaştı?
+2. **Yarık aralığı $d$**'yi $1{,}0\ \text{mm}$'den $0{,}2\ \text{mm}$'ye küçült: $d$ paydada olduğu için saçak aralığı $\Delta x$ nasıl büyüdü?
+
+<YoungSlitSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$\Delta x = L\lambda / d$ gereği kırmızı ışıkta (büyük $\lambda$) saçaklar geniş, mor ışıkta (küçük $\lambda$) saçaklar dardır. Merkezde ($A_0$) yol farkı sıfır olduğundan her zaman parlak bir **merkezi aydınlık saçak** oluşur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Şiddet dağılımı">
+İki özdeş yarıktan gelen dalgaların faz farkı $\phi = \dfrac{2\pi d \sin\theta}{\lambda}$ olmak üzere perdedeki ışık şiddeti $I(\theta) = I_{\text{maks}} \cos^2\!\left(\dfrac{\pi d \sin\theta}{\lambda}\right)$ ile verilir. Küçük açılarda $\sin\theta \approx y/L$ alınır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Saçak aralığı hesabı">
+Aralarında $d = 0{,}4\ \text{mm}$ ($4 \times 10^{-4}\ \text{m}$) uzaklık bulunan çift yarığa $\lambda = 600\ \text{nm}$ ($6 \times 10^{-7}\ \text{m}$) dalga boylu ışık düşürülüyor. Perde yarıklardan $L = 2\ \text{m}$ uzakta olduğuna göre saçak aralığı $\Delta x$ kaç mm'dir? ($n = 1$)
+
+<Fragment slot="cozum">
+Saçak aralığı formülünden:
+$$
+\Delta x = \frac{L \lambda}{d} = \frac{2 \cdot (6 \times 10^{-7})}{4 \times 10^{-4}} = \frac{12 \times 10^{-7}}{4 \times 10^{-4}} = 3 \times 10^{-3}\ \text{m} = 3\ \text{mm}
+$$
+**Kontrol:** $\Delta x \cdot d = 3 \times 10^{-3} \cdot 4 \times 10^{-4} = 1{,}2 \times 10^{-6} = L\lambda$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Young çift yarık deneyinde kırmızı ışık yerine **mor ışık** (daha küçük dalga boyu $\lambda$) kullanılırsa perdedeki saçak aralığı ($\Delta x$) nasıl değişir?"
+  options={["Artar", "Azalır (saçaklar sıklaşır)", "Değişmez", "Sıfır olur"]}
+  answer={1}
+  explanation="$\Delta x = L\lambda / (dn)$ olduğundan $\lambda$ küçüldüğünde saçak aralığı **azalır** ve saçaklar birbirine yaklaşır."
+/>
+
+<NumericQuestion
+  question="$L = 1\ \text{m}$, $d = 0{,}5\ \text{mm}$ ($5 \times 10^{-4}\ \text{m}$) ve $\lambda = 500\ \text{nm}$ ($5 \times 10^{-7}\ \text{m}$) değerleriyle yapılan çift yarık deneyinde saçak aralığı $\Delta x$ kaç mm'dir?"
+  answer={1}
+  unit="mm"
+  hint="$\Delta x = L\lambda / d$"
+  explanation="$\Delta x = (1 \cdot 5 \times 10^{-7}) / (5 \times 10^{-4}) = 10^{-3}\ \text{m} = 1\ \text{mm}$."
+/>
+
+<NumericQuestion
+  question="Havada saçak aralığı $\Delta x = 4\ \text{mm}$ olan bir çift yarık düzeneğinde yarıklar ile perde arası kırılma indisi $n = 2$ olan saydam bir sıvıyla doldurulursa yeni saçak aralığı kaç mm olur?"
+  answer={2}
+  unit="mm"
+  hint="$\Delta x' = \Delta x / n$"
+  explanation="$\Delta x' = 4 / 2 = 2\ \text{mm}$."
+/>
+
+## Özet
+
+- Young deneyi ışığın dalga doğasını kanıtlar; saçak aralığı $\Delta x = L\lambda / (dn)$.
+- Tüm saçaklar eşit genişliktedir ($\Delta x$) ve merkezde ($A_0$) daima aydınlık saçak bulunur.

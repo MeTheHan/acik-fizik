@@ -1,0 +1,124 @@
+---
+title: Momentumun Korunumu ve Geri Tepme
+description: Uzayda hareketsiz mahsur kalan bir astronot gemisine nasıl döner? Kapalı sistemlerde momentumun korunumu.
+unit: momentum
+order: 2
+duration: 15
+level: Temel
+objectives:
+  - Kapalı (yalıtılmış) bir sistemde toplam momentumun korunduğunu açıklamak
+  - Momentumun korunumunu Newton'un 3. yasasından türetmek
+  - Geri tepme (roket, astronot, kayık) problemlerini çözmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import RecoilSim from '../../../components/sims/RecoilSim.astro';
+
+## Uzayda mahsur kalsan ne yaparsın?
+
+Düşün ki bir astronotsun. Güvenlik halatın koptu ve uzay geminden birkaç metre ötede, boşlukta hareketsiz süzülüyorsun. İtecek hava yok, basacak zemin yok; kollarını yüzermiş gibi sallasan da bir milimetre bile ilerleyemezsin. Elinde sadece ağır bir **alet çantası** var.
+
+Gemiye dönmek için ne yaparsın? Çantayı geminin **ters yönüne** doğru var gücünle fırlatırsın! Çünkü çanta sağa doğru momentum kazandığında, sen de eşit büyüklükte bir momentumla **sola** (gemine doğru) geri tepersin.
+
+## Momentum neden korunur?
+
+İki cisim (örneğin astronot ve çanta) birbirine kuvvet uyguladığında Newton'un 3. yasası gereği bu kuvvetler eşit ve zıttır:
+
+$$
+\vec{F}_{1 \to 2} = -\vec{F}_{2 \to 1}
+$$
+
+İki cisim aynı $\Delta t$ süresi boyunca etkileştiği için birbirlerine uyguladıkları itmeler de eşit ve zıttır: $\Delta\vec{p}_2 = -\Delta\vec{p}_1$, yani:
+
+$$
+\Delta\vec{p}_1 + \Delta\vec{p}_2 = 0
+$$
+
+Birinin kazandığı momentumu diğeri tam olarak ters yönde kaybeder — **toplam momentum hiç değişmez!**
+
+<Callout type="formul" title="Çizgisel Momentumun Korunumu">
+Bir sisteme dışarıdan etki eden **net dış kuvvet sıfır** ise ($\vec{F}_{\text{dış,net}} = 0$), sistemin toplam momentumu sabit kalır:
+$$
+\vec{p}_{\text{ilk,top}} = \vec{p}_{\text{son,top}}
+$$
+İki cisim için:
+$$
+m_1\vec{v}_{1,\text{ilk}} + m_2\vec{v}_{2,\text{ilk}} = m_1\vec{v}_{1,\text{son}} + m_2\vec{v}_{2,\text{son}}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Yön (işaret) çok önemlidir!">
+Momentum **vektöreldir**! Aynı büyüklükte ama zıt yönlü iki momentumun toplamı $2p$ değil, **$0$**'dır. Bir problemde mutlaka pozitif yön seç ve zıt yöndeki hızlara eksi ($-$) işareti koy.
+</Callout>
+
+## Simülasyonla keşfet: Astronotu gemiye geri döndür!
+
+Aşağıdaki simülasyonda uzayda hareketsiz duran bir astronot elindeki alet çantasını sağa fırlatıyor. Şunları sırayla dene:
+
+1. Varsayılan ayarlarda ($80\ \text{kg}$ astronot, $10\ \text{kg}$ çanta, $v_2 = 8\ \text{m/s}$) **Fırlat!** düğmesine bas. Astronotun hızı neden çantanın hızının tam **sekizde biri** ($-1\ \text{m/s}$)?
+2. Alttaki momentum denge çubuğuna bak: $p_1$ ve $p_2$ okları nasıl? Toplam momentum kaç?
+3. Çantanın kütlesini **40 kg** yap ve astronotu da **40 kg** yap. Şimdi ikisi de aynı hızla mı uzaklaşıyor? 🤔
+
+<RecoilSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Başlangıçta her şey durgun olduğu için $p_{\text{ilk}} = 0$. Fırlatmadan sonra $m_1 v_1 + m_2 v_2 = 0 \Rightarrow v_1 = -\dfrac{m_2}{m_1} v_2$. Yani kütlesi büyük olan **daha yavaş**, kütlesi küçük olan **daha hızlı** gider — ama ikisinin momentumları her an eşit büyüklükte ve zıt yönlüdür!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kütle merkezi">
+Dış net kuvvet sıfırsa sistemin **kütle merkezinin hızı** $\vec{v}_{KM} = \dfrac{\sum m_i\vec{v}_i}{\sum m_i}$ sabittir. Başlangıçta durgun olan astronot–çanta sisteminde astronot sola, çanta sağa giderken sistemin kütle merkezi tam başlangıç noktasında **hareketsiz kalır**!
+</Callout>
+
+<Example title="Çözümlü Örnek: Kayıktan iskeleye atlamak">
+Durgun suda hareketsiz duran $120\ \text{kg}$ kütleli bir kayığın içindeki $60\ \text{kg}$'lık bir öğrenci, kıyıya doğru $4\ \text{m/s}$ yatay hızla atlıyor. Suyun direncini ihmal ederek kayığın geri tepme hızını bulunuz.
+
+<Fragment slot="cozum">
+**Yön seçimi:** Kıyı yönü pozitif ($+$).
+
+Başlangıçta hem öğrenci hem kayık durgun olduğundan $p_{\text{ilk}} = 0$.
+
+Momentumun korunumu:
+$$
+0 = m_{\text{öğrenci}} v_{\text{öğrenci}} + m_{\text{kayık}} v_{\text{kayık}}
+$$
+$$
+0 = 60 \cdot (+4) + 120 \cdot v_{\text{kayık}} \;\Rightarrow\; 120\,v_{\text{kayık}} = -240 \;\Rightarrow\; v_{\text{kayık}} = -2\ \text{m/s}
+$$
+
+Kayık, kıyıdan uzağa (ters yönde) $2\ \text{m/s}$ hızla geri teper.
+
+**Kontrol:** $p_{\text{öğrenci}} = +240$, $p_{\text{kayık}} = 120 \cdot (-2) = -240$, toplam $= 0$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir tüfek ateşlendiğinde mermi çok büyük bir hızla ileri fırlar, tüfek ise daha küçük bir hızla omuza geri teper. Mermi ve tüfeğin kazandığı momentumların büyüklükleri hakkında ne söylenebilir?"
+  options={["Merminin momentumu daha büyüktür", "Tüfeğin momentumu daha büyüktür", "İkisinin momentum büyüklükleri birbirine eşittir", "Sadece mermi hızına bağlıdır"]}
+  answer={2}
+  explanation="Başlangıçta toplam momentum sıfırdır. Dış kuvvet olmadığı için $p_{\text{mermi}} + p_{\text{tüfek}} = 0 \Rightarrow |p_{\text{mermi}}| = |p_{\text{tüfek}}|$. Tüfeğin daha yavaş tepmesinin sebebi kütlesinin çok daha büyük olmasıdır."
+/>
+
+<NumericQuestion
+  question="Sürtünmesiz buzda yan yana duran $50\ \text{kg}$ ve $75\ \text{kg}$ kütleli iki arkadaş birbirini itiyor. $50\ \text{kg}$'lık arkadaş sola doğru $3\ \text{m/s}$ hızla kaydığına göre $75\ \text{kg}$'lık arkadaş sağa doğru kaç m/s hızla kayar?"
+  answer={2}
+  unit="m/s"
+  hint="$m_1 v_1 + m_2 v_2 = 0$"
+  explanation="$50 \cdot (-3) + 75 \cdot v_2 = 0 \Rightarrow 75 v_2 = 150 \Rightarrow v_2 = 2\ \text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Uzayda hareketsiz duran $100\ \text{kg}$ kütleli bir astronot, $5\ \text{kg}$'lık bir oksijen tüpünü $10\ \text{m/s}$ hızla fırlatıyor. Astronot ters yönde kaç m/s hız kazanır?"
+  answer={0.5}
+  unit="m/s"
+  hint="$|v_1| = \dfrac{m_2}{m_1} v_2$"
+  explanation="$|v_1| = \dfrac{5 \cdot 10}{100} = 0{,}5\ \text{m/s}$."
+/>
+
+## Özet
+
+- Net dış kuvvet sıfırsa toplam momentum korunur: $\vec{p}_{\text{ilk,top}} = \vec{p}_{\text{son,top}}$.
+- Momentumun korunumu doğrudan Newton'un 3. yasasının sonucudur.
+- Geri tepmede iki parça eşit büyüklükte, zıt yönlü momentum kazanır; ağır olan yavaş, hafif olan hızlı gider.

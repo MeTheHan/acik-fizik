@@ -1,0 +1,136 @@
+---
+title: Düzgün Dairesel Hareket
+description: Sabit süratle dönen bir cismin neden hâlâ ivmesi vardır? Periyot, frekans, açısal hız ve merkezcil ivme.
+unit: dairesel-hareket
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - Periyot ($T$), frekans ($f$), açısal hız ($\omega$) ve çizgisel hız ($v$) arasındaki ilişkileri kurmak
+  - Sabit süratle dönen cismin hız yönü değiştiği için merkezcil ivmeye ($a_m = v^2/r$) sahip olduğunu açıklamak
+  - İp koptuğunda cismin merkezden dışarı değil, teğet doğrultusunda gittiğini göstermek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CircularMotionSim from '../../../components/sims/CircularMotionSim.astro';
+
+## Sabit süratle giderken ivmelenebilir misin?
+
+Bir dönme dolapta sabit bir süratle dönüyorsun. Hız göstergesi hep aynı sayıyı gösteriyor. Peki ivmen sıfır mı?
+
+**Hayır!** İvme, **hız vektöründeki** değişimdir. Hızın büyüklüğü (sürati) sabit kalsa bile **yönü her an değişiyorsa**, cismin mutlaka bir ivmesi vardır!
+
+## Dönme hareketini tanımlayan dört büyüklük
+
+$r$ yarıçaplı bir çemberde sabit süratle dönen bir cisim için:
+
+- **Periyot ($T$):** Tam $1$ tur atması için geçen süre. Birimi saniye ($\text{s}$).
+- **Frekans ($f$):** $1$ saniyedeki tur sayısı. Birimi Hertz ($\text{Hz} = 1/\text{s}$). Aralarındaki ilişki: $T \cdot f = 1$.
+- **Çizgisel hız ($v$):** Çember çevresi $2\pi r$ olduğuna göre:
+  $$
+  v = \frac{2\pi r}{T} = 2\pi r f
+  $$
+- **Açısal hız ($\omega$):** Birim zamanda taranan açı (radyan cinsinden):
+  $$
+  \omega = \frac{2\pi}{T} = 2\pi f \qquad \Rightarrow \qquad v = \omega r
+  $$
+
+## Merkezcil ivme ($\vec{a}_m$)
+
+Hız vektörünü çemberin teğeti boyunca sürekli içeri büken ivme her an **çemberin merkezine doğrudur** ve hız vektörüne **diktir** ($\vec{a}_m \perp \vec{v}$). Buna **merkezcil ivme** denir:
+
+<Callout type="formul" title="Merkezcil İvme">
+$$
+a_m = \frac{v^2}{r} = \omega^2 r
+$$
+Yönü her an **çemberin merkezine doğrudur**.
+</Callout>
+
+<Callout type="dikkat" title="En büyük yanılgı: İp koparsa taş dışarı mı fırlar?">
+İpe bağlı döndürdüğün bir taşta ip koptuğu anda taşın merkezden dümdüz dışarı fırlayacağını düşünen çok kişi vardır. **YANLIŞ!** İp koptuğu anda net kuvvet sıfır olur; Newton'un 1. yasasına göre taş, kopma anındaki hız vektörünün yönünde — yani **çembere teğet** — düz bir çizgide gider!
+</Callout>
+
+## Simülasyonla keşfet: İpi tam zamanında kes!
+
+Aşağıda ipe bağlı dönen bir topun yeşil hız vektörünü ($\vec{v}$) ve kırmızı merkezcil ivme vektörünü ($\vec{a}_m$) canlı görüyorsun. Şunları sırayla dene:
+
+1. **Başlat**'a bas ve okları izle: yeşil ok ($\vec{v}$) her zaman çembere **teğet**, kırmızı ok ($\vec{a}_m$) ise her zaman **merkeze** mi bakıyor?
+2. Top dönerken **✂️ İpi kes!** düğmesine bas. İp koptuğu anda topun izlediği turuncu yola bak: dışarı mı gitti, yoksa kopma anındaki yeşil ok doğrultusunda **düz teğet** mi gitti?
+3. **Sıfırla**, yarıçapı sabit tutarak periyodu ($T$) **yarıya indir** (hızı iki katına çıkar). Merkezcil ivme ($a_m$) kaç katına çıktı? 🤔
+
+<CircularMotionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İp koptuğu anda kırmızı merkezcil ivme sıfırlanır ve top tam o andaki teğet yönünde sabit hızla yoluna devam eder. Periyot yarıya indiğinde ise hız $2$ katına, $a_m = v^2/r$ olduğundan merkezcil ivme **$4$ katına** çıkar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Konum vektörünün türevleri">
+Konum vektörü $\vec{r}(t) = r\cos(\omega t)\,\hat{i} + r\sin(\omega t)\,\hat{j}$ olarak yazıldığında iki kez zamana göre türev alınırsa:
+$$
+\vec{v}(t) = \frac{d\vec{r}}{dt} = -\omega r\sin(\omega t)\,\hat{i} + \omega r\cos(\omega t)\,\hat{j}
+$$
+$$
+\vec{a}(t) = \frac{d\vec{v}}{dt} = -\omega^2\vec{r}(t)
+$$
+Eksi işareti, ivmenin her an konum vektörüne zıt — yani doğrudan **merkeze doğru** — olduğunu matematiksel olarak kanıtlar!
+</Callout>
+
+<Example title="Çözümlü Örnek: Çamaşır makinesi tamburu">
+Yarıçapı $r = 0{,}25\ \text{m}$ olan bir çamaşır makinesi tamburu sıkma modunda dakikada $600$ devir yapıyor ($\pi = 3$ alınız).
+
+(a) Frekansı ve periyodu, (b) tambur kenarındaki çizgisel hızı, (c) merkezcil ivmeyi bulunuz.
+
+<Fragment slot="cozum">
+**(a) Frekans ve periyot:** Dakikada $600$ devir demek saniyede:
+$$
+f = \frac{600}{60} = 10\ \text{Hz} \qquad\qquad T = \frac{1}{f} = 0{,}1\ \text{s}
+$$
+
+**(b) Çizgisel hız:**
+$$
+v = 2\pi r f = 2 \cdot 3 \cdot 0{,}25 \cdot 10 = 15\ \text{m/s}
+$$
+
+**(c) Merkezcil ivme:**
+$$
+a_m = \frac{v^2}{r} = \frac{15^2}{0{,}25} = \frac{225}{0{,}25} = 900\ \text{m/s}^2
+$$
+
+**Kontrol:** $\omega = 2\pi f = 60\ \text{rad/s} \Rightarrow a_m = \omega^2 r = 3600 \cdot 0{,}25 = 900\ \text{m/s}^2$ (yaklaşık $90\,g$ — suyun çamaşırlardan fırlamasının sebebi bu!) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir taş ipe bağlı olarak yatay düzlemde sabit süratle döndürülüyor. İp aniden koparsa taş (yerçekimini ihmal ederek) hangi yönde hareket eder?"
+  options={["Merkezden dışarı doğru düz bir çizgide", "Kopma anında çembere teğet doğrultuda düz bir çizgide", "Merkeze doğru çekilir", "Kıvrılarak spiral çizer"]}
+  answer={1}
+  explanation="İp koptuğunda net kuvvet sıfırlanır. Eylemsizlik yasası gereği taş, kopma anındaki hız vektörü yönünde (**çembere teğet**) düz gider."
+/>
+
+<NumericQuestion
+  question="Yarıçapı $2\ \text{m}$ olan bir çemberde $6\ \text{m/s}$ sabit süratle dönen bir cismin merkezcil ivmesi kaç $\text{m/s}^2$'dir?"
+  answer={18}
+  unit="m/s²"
+  hint="$a_m = v^2 / r$"
+  explanation="$a_m = \dfrac{6^2}{2} = \dfrac{36}{2} = 18\ \text{m/s}^2$."
+/>
+
+<NumericQuestion
+  question="Periyodu $4\ \text{s}$ olan düzgün dairesel harekette $r = 2\ \text{m}$ ise çizgisel hız kaç m/s'dir? ($\pi = 3$ alınız.)"
+  answer={3}
+  unit="m/s"
+  hint="$v = \dfrac{2\pi r}{T}$"
+  explanation="$v = \dfrac{2 \cdot 3 \cdot 2}{4} = \dfrac{12}{4} = 3\ \text{m/s}$."
+/>
+
+## Özet
+
+| Büyüklük | Formül | Birim |
+|---|---|---|
+| Periyot ve frekans | $T = 1/f$ | $\text{s}$ ve $\text{Hz}$ |
+| Açısal hız | $\omega = 2\pi / T = 2\pi f$ | $\text{rad/s}$ |
+| Çizgisel hız | $v = \omega r = 2\pi r / T$ | $\text{m/s}$ |
+| Merkezcil ivme | $a_m = v^2 / r = \omega^2 r$ | $\text{m/s}^2$ (merkeze doğru) |

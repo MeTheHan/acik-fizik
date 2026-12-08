@@ -1,0 +1,113 @@
+---
+title: Dalgalar ve Temel Özellikleri
+description: Deniz dalgası ilerlerken sudaki ördek neden kıyıya sürüklenmez? Genlik, dalga boyu, frekans ve dalga hızı.
+unit: dalgalar-ve-optik
+order: 1
+duration: 14
+level: Temel
+objectives:
+  - Dalgaların madde değil enerji taşıdığını açıklamak
+  - Genlik ($A$), dalga boyu ($\lambda$), periyot ($T$) ve frekans ($f$) kavramlarını tanımlamak
+  - Temel dalga denklemini ($v = \lambda f$) problemlerde kullanmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import WaveSim from '../../../components/sims/WaveSim.astro';
+
+## Dalga madde değil, ENERJİ taşır!
+
+Stadyumda taraftarların yaptığı “Meksika dalgasını” düşün. Dalga tribün boyunca hızla döner ama **kimse koltuğundan başka bir yere koşmaz** — herkes sadece yerinde ayağa kalkıp oturur!
+
+Fiziksel dalgalar da (su dalgaları, yay dalgaları, ses, ışık) aynen böyledir: **bir ortamda maddeyi değil, yalnızca enerjiyi taşıyan titreşimlerdir.**
+
+- **Enine dalga:** Titreşim yönü, ilerleme yönüne **diktir** (ipteki dalga, ışık).
+- **Boyuna dalga:** Titreşim yönü, ilerleme yönüne **paraleldir** (ses dalgaları).
+
+## Bir dalganın dört kimlik bilgisi
+
+- **Genlik ($A$):** Denge konumundan tepeye (veya çukura) olan maksimum uzaklık. Dalganın **enerjisini** (seste gürlüğünü, ışıkta parlaklığını) belirler.
+- **Dalga boyu ($\lambda$):** Ardışık iki tepe (veya iki çukur) arasındaki uzaklık. Birimi metre ($\text{m}$).
+- **Frekans ($f$) ve Periyot ($T$):** $f$ saniyedeki titreşim sayısı ($\text{Hz}$), $T = 1/f$ ise bir tam dalganın oluşma süresidir ($\text{s}$).
+- **Dalga hızı ($v$):** Bir periyotluk ($T$) sürede dalga bir dalga boyu ($\lambda$) kadar ilerlediğine göre:
+
+<Callout type="formul" title="Temel Dalga Denklemi">
+$$
+v = \frac{\lambda}{T} = \lambda \cdot f
+$$
+</Callout>
+
+<Callout type="dikkat" title="Çok önemli kural: Hız ortama, frekans kaynağa bağlıdır!">
+- **Dalga hızı ($v$)** yalnızca **ortamın özelliklerine** bağlıdır (ör. ipin gerginliği ve kalınlığı, havanın sıcaklığı).
+- **Frekans ($f$)** yalnızca **kaynağa** bağlıdır (dalga bir ortamdan başka ortama geçse bile frekans **değişmez**!).
+- Bu yüzden hız sabitken frekansı artırırsan hız artmaz — **dalga boyu ($\lambda$) küçülür**!
+</Callout>
+
+## Simülasyonla keşfet: Kırmızı boncuğu takip et!
+
+Aşağıda sağa doğru ilerleyen bir enine dalga ve ipin üzerine takılmış **kırmızı bir boncuk** var. Şunları sırayla dene:
+
+1. Kırmızı boncuğa 5 saniye odaklan: dalga sağa giderken boncuk sağa gidiyor mu, yoksa sadece kesikli çizgi üzerinde **yukarı–aşağı** mı titreşiyor?
+2. **⚡ Yüksek frekans** ve **🐢 Düşük frekans** düğmelerine sırayla bas. Dalga hızı ($v = 3\ \text{m/s}$) aynı kalırken frekans $2$ katına çıktığında turuncu **$\lambda$ ölçüm oku** nasıl değişiyor?
+3. **Genlik ($A$)** kaydırıcısını oynat: dalga boyu ($\lambda$) veya hız değişti mi? 🤔
+
+<WaveSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Genlik ($A$) yalnızca dalganın yüksekliğini (enerjisini) değiştirir; dalga boyunu ($\lambda$) veya hızı ($v$) **etkilemez**! Frekans iki katına çıktığında ise $\lambda = v/f$ gereği dalga boyu tam **yarıya iner**.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Dalga fonksiyonu">
+$+x$ yönünde ilerleyen harmonik bir dalganın matematiksel ifadesi:
+$$
+y(x, t) = A \sin(k x - \omega t)
+$$
+Burada $k = \dfrac{2\pi}{\lambda}$ **dalga sayısı**, $\omega = 2\pi f$ **açısal frekans** ve faz hızı $v = \dfrac{\omega}{k} = \lambda f$'dir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Radyo dalgasının dalga boyu">
+Bir FM radyo istasyonu $f = 100\ \text{MHz}$ ($100 \times 10^6\ \text{Hz}$) frekansında yayın yapıyor. Radyo dalgaları ışık hızıyla ($c = 3 \times 10^8\ \text{m/s}$) yayıldığına göre bu dalgaların dalga boyu kaç metredir?
+
+<Fragment slot="cozum">
+Temel dalga denkleminden ($c = \lambda f$):
+$$
+\lambda = \frac{c}{f} = \frac{3 \times 10^8}{100 \times 10^6} = \frac{3 \times 10^8}{10^8} = 3\ \text{m}
+$$
+
+**Kontrol:** $\lambda f = 3 \cdot 10^8 = 3 \times 10^8\ \text{m/s}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Gergin bir ipteki dalganın hızı sabitken, dalga kaynağının frekansı $2$ katına çıkarılırsa dalga boyu ($\lambda$) nasıl değişir?"
+  options={["2 katına çıkar", "Yarıya iner", "4 katına çıkar", "Değişmez"]}
+  answer={1}
+  explanation="Hız ($v$) ortama bağlı olup sabit kaldığından $\lambda = v/f$ gereği frekans $2$ katına çıkınca dalga boyu **yarıya iner**."
+/>
+
+<NumericQuestion
+  question="Frekansı $5\ \text{Hz}$ ve dalga boyu $4\ \text{m}$ olan bir su dalgasının yayılma hızı kaç m/s'dir?"
+  answer={20}
+  unit="m/s"
+  hint="$v = \lambda \cdot f$"
+  explanation="$v = 4 \cdot 5 = 20\ \text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Havada $340\ \text{m/s}$ hızla yayılan $680\ \text{Hz}$ frekanslı bir ses dalgasının dalga boyu kaç metredir?"
+  answer={0.5}
+  unit="m"
+  hint="$\lambda = v / f$"
+  explanation="$\lambda = \dfrac{340}{680} = 0{,}5\ \text{m}$."
+/>
+
+## Özet
+
+| Büyüklük | Sembol | Birim | Ne belirler? |
+|---|---|---|---|
+| Genlik | $A$ | $\text{m}$ | Enerji / şiddet |
+| Dalga boyu | $\lambda$ | $\text{m}$ | İki tepe arası mesafe |
+| Frekans | $f$ | $\text{Hz}$ | Yalnızca kaynak belirler |
+| Hız | $v = \lambda f$ | $\text{m/s}$ | Yalnızca ortam belirler |

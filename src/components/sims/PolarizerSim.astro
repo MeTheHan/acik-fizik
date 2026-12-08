@@ -1,0 +1,128 @@
+---
+// Polarizasyon ve Malus Yasası: I = I₀ cos²θ
+---
+
+<af-polar class="widget">
+  <div class="widget-header">🕶️ Simülasyon: Polarizasyon Filtresi ve Malus Yasası (I = I₀ cos²θ)</div>
+  <div class="widget-body">
+    <canvas aria-label="İki polarizasyon filtresi arasındaki açıya göre geçen ışık şiddeti"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>2. Filtre (Analizör) açısı θ <output data-for="th" data-unit="°"></output></label>
+        <input type="range" name="th" min="0" max="90" step="5" value="45" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-th="0">0° (%100 Geçer)</button>
+      <button type="button" class="btn-sm" data-th="45">45° (%50)</button>
+      <button type="button" class="btn-sm" data-th="60">60° (%25)</button>
+      <button type="button" class="btn-sm" data-th="90">90° (Tam Karanlık!)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Açı θ = <b data-r="th">45</b>°</span>
+      <span class="readout">cos²θ = <b data-r="c2">0,50</b></span>
+      <span class="readout">Geçen ışık I / I₀ = <b data-r="pct">%50</b></span>
+    </div>
+    <p class="sim-note">Yalnızca <b>enine dalgalar</b> (ışık gibi) polarize edilebilir — ses boyuna olduğu için polarize edilemez! İki filtre birbirine <b>dik (90°)</b> olduğunda ışık tamamen kesilir (LCD ekranlar böyle çalışır).</p>
+  </div>
+</af-polar>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfPolar extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const thIn = bindRange(this, 'th', () => draw(), 0);
+      const slider = this.querySelector<HTMLInputElement>('input[name="th"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-th]').forEach((b) =>
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.th!;
+          slider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.44);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const th = thIn();
+        const rad = (th * Math.PI) / 180;
+        const c2 = Math.cos(rad) ** 2;
+
+        ctx.fillStyle = '#0b1020'; ctx.fillRect(0, 0, W, H);
+
+        const cy = H * 0.5;
+        const x1 = W * 0.28, x2 = W * 0.60, xScr = W * 0.86;
+
+        // Gelen polarize ışık ışını (1. filtre sonrası)
+        ctx.strokeStyle = 'rgba(255, 212, 59, 0.9)';
+        ctx.lineWidth = 10;
+        ctx.beginPath(); ctx.moveTo(20, cy); ctx.lineTo(x2, cy); ctx.stroke();
+
+        // 2. filtre sonrası geçen ışık (şiddet = c2)
+        ctx.strokeStyle = `rgba(255, 212, 59, ${(c2 * 0.95).toFixed(3)})`;
+        ctx.lineWidth = Math.max(2, 10 * c2);
+        ctx.beginPath(); ctx.moveTo(x2, cy); ctx.lineTo(xScr, cy); ctx.stroke();
+
+        // 1. Filtre (Düşey 0°)
+        const drawFilter = (x: number, ang: number, lbl: string) => {
+          ctx.save();
+          ctx.translate(x, cy);
+          ctx.fillStyle = 'rgba(59, 130, 246, 0.25)';
+          ctx.strokeStyle = '#74c0fc'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(0, 0, 34, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+          ctx.rotate(ang);
+          ctx.strokeStyle = '#e2e8f0'; ctx.lineWidth = 1.6;
+          for (let dx = -20; dx <= 20; dx += 10) {
+            ctx.beginPath(); ctx.moveTo(dx, -26); ctx.lineTo(dx, 26); ctx.stroke();
+          }
+          ctx.restore();
+          ctx.fillStyle = '#cbd5e1'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(lbl, x, cy + 50);
+        };
+        drawFilter(x1, 0, '1. Filtre (0°)');
+        drawFilter(x2, rad, `2. Filtre (${th}°)`);
+
+        // Dedektör diski
+        ctx.fillStyle = `rgb(${Math.round(c2 * 255)}, ${Math.round(c2 * 212)}, ${Math.round(c2 * 59)})`;
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(xScr, cy, 24, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`%${Math.round(c2 * 100)}`, xScr, cy + 42);
+
+        out('th').textContent = String(th);
+        out('c2').textContent = fmt(c2, 2);
+        out('pct').textContent = `%${Math.round(c2 * 100)}`;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.44); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-polar')) customElements.define('af-polar', AfPolar);
+</script>
+
+<style>
+  af-polar { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

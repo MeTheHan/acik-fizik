@@ -1,0 +1,129 @@
+---
+// Arşimet Kaldırma Kuvveti: Yüzer mi, askıda mı kalır, batar mı? (F_k = ρ_sıvı * V_batan * g)
+---
+
+<af-buoyancy class="widget">
+  <div class="widget-header">🧊 Simülasyon: Arşimet — Yüzer mi, Batar mı?</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıvı dolu kapta yüzen veya batan blok, ağırlık ve kaldırma kuvveti okları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Cismin yoğunluğu ρ<sub>cisim</sub> <output data-for="rc" data-unit="g/cm³"></output></label>
+        <input type="range" name="rc" min="0.2" max="2.5" step="0.05" value="0.6" />
+      </div>
+      <div class="control">
+        <label>Sıvının yoğunluğu ρ<sub>sıvı</sub> <output data-for="rs" data-unit="g/cm³"></output></label>
+        <input type="range" name="rs" min="0.6" max="2" step="0.05" value="1" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-p="0.6,1">🪵 Tahta / Su</button>
+      <button class="btn btn-ghost" data-p="0.9,1">🧊 Buz / Su (%90 batar!)</button>
+      <button class="btn btn-ghost" data-p="1,1">⚖️ Askıda (ρ = ρ)</button>
+      <button class="btn btn-ghost" data-p="2.4,1">🪨 Taş / Su (Batar!)</button>
+      <button class="btn btn-ghost" data-p="1.1,1.25">🌊 Tuzlu Deniz</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Batan oran = <b data-r="sub">0</b>%</span>
+      <span class="readout">Ağırlık G = <b data-r="G">0</b> N</span>
+      <span class="readout">Kaldırma F<sub>k</sub> = <b data-r="Fk">0</b> N</span>
+      <span class="readout" data-r="state">Yüzüyor</span>
+    </div>
+  </div>
+</af-buoyancy>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfBuoyancy extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let curY = 0.35, vY = 0, last = performance.now();
+
+      const rcIn = bindRange(this, 'rc', () => {}, 2);
+      const rsIn = bindRange(this, 'rs', () => {}, 2);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      const draw = (dt: number) => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const rc = rcIn(), rs = rsIn();
+        // Blok hacmi V = 1 L = 0.001 m³ -> G = rc * 10 N, Fk_maks = rs * 10 N
+        const G = rc * 10;
+        const subRatio = Math.min(1, rc / rs);
+        const Fk = Math.min(G, rs * 10);
+
+        const tankL = W * 0.22, tankR = W * 0.78, tankT = 22, tankB = H - 20;
+        const waterY = H * 0.42;
+        const bs = 58; // blok kenarı px
+
+        // Hedef y konumu (bloğun üst kenarı)
+        const targetY = rc < rs ? waterY - bs * (1 - subRatio) : rc === rs ? waterY + 26 : tankB - bs - 2;
+        const aY = (targetY - curY) * 18 - vY * 6.5;
+        vY += aY * dt;
+        curY += vY * dt;
+        curY = Math.max(tankT + 8, Math.min(tankB - bs - 2, curY));
+
+        // Su
+        const saltTint = rs > 1.1 ? 'rgba(12, 133, 153, 0.32)' : 'rgba(34, 139, 230, 0.26)';
+        ctx.fillStyle = saltTint;
+        ctx.fillRect(tankL, waterY, tankR - tankL, tankB - waterY);
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(tankL, waterY); ctx.lineTo(tankR, waterY); ctx.stroke();
+
+        // Kap duvarları
+        ctx.strokeStyle = c.text; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(tankL, tankT); ctx.lineTo(tankL, tankB); ctx.lineTo(tankR, tankB); ctx.lineTo(tankR, tankT); ctx.stroke();
+
+        // Blok
+        const bx = W / 2 - bs / 2;
+        ctx.fillStyle = rc <= 0.7 ? '#d9480f' : rc <= 0.95 ? '#a5d8ff' : rc <= 1.2 ? '#40c057' : '#495057';
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.roundRect(bx, curY, bs, bs, 6); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = rc <= 0.95 && rc > 0.7 ? '#1b2033' : '#fff';
+        ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(fmt(rc, 2), W / 2, curY + bs / 2 + 4);
+
+        // Kuvvet okları (G aşağı, Fk yukarı)
+        const cx = W / 2, cy = curY + bs / 2, k = 3.2;
+        arrow(ctx, cx - 10, cy, cx - 10, cy + Math.min(72, G * k), c.danger, 'G', 2.5);
+        arrow(ctx, cx + 10, cy, cx + 10, cy - Math.min(72, Fk * k), c.success, 'Fₖ', 2.5);
+
+        out('sub').textContent = fmt(subRatio * 100, 0);
+        out('G').textContent = fmt(G, 1);
+        out('Fk').textContent = fmt(Fk, 1);
+        out('state').textContent =
+          rc < rs - 0.01 ? '🟢 Yüzer (Fₖ = G)' : Math.abs(rc - rs) <= 0.01 ? '🟡 Askıda kalır (Fₖ = G)' : '🔴 Batar (G > Fₖ)';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        draw(dt);
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [rc, rs] = b.dataset.p!.split(',');
+          const set = (n: string, v: string) => {
+            const inp = this.querySelector<HTMLInputElement>(`input[name="${n}"]`)!;
+            inp.value = v; inp.dispatchEvent(new Event('input'));
+          };
+          set('rc', rc); set('rs', rs);
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-buoyancy')) customElements.define('af-buoyancy', AfBuoyancy);
+</script>
+
+<style>
+  af-buoyancy { display: block; }
+</style>

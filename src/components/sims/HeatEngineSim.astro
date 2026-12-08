@@ -1,0 +1,152 @@
+---
+// Isı Makinesi ve Carnot Verimi: QH -> W + QC enerji akışı ve dönen motor çarkı
+---
+
+<af-engine class="widget">
+  <div class="widget-header">🔥 Simülasyon: Isı Makinesi ve Carnot Verimi</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıcak ve soğuk kaynak arasında çalışan ısı makinesi enerji akışı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sıcak kaynak T<sub>H</sub> <output data-for="TH" data-unit="K"></output></label>
+        <input type="range" name="TH" min="300" max="1200" step="20" value="600" />
+      </div>
+      <div class="control">
+        <label>Soğuk kaynak T<sub>C</sub> <output data-for="TC" data-unit="K"></output></label>
+        <input type="range" name="TC" min="100" max="600" step="20" value="300" />
+      </div>
+      <div class="control">
+        <label>Giren ısı Q<sub>H</sub> <output data-for="QH" data-unit="J"></output></label>
+        <input type="range" name="QH" min="200" max="1000" step="50" value="1000" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-p="600,300">⚙️ Tipik motor (%50)</button>
+      <button class="btn btn-ghost" data-p="1200,300">🚀 Yüksek sıcaklık (%75)</button>
+      <button class="btn btn-ghost" data-p="300,300">❄️ Sıcaklık farkı yok (%0!)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Maks. Carnot Verimi η = <b data-r="eta">0</b>%</span>
+      <span class="readout">Yararlı iş W = <b data-r="W">0</b> J</span>
+      <span class="readout">Atık ısı Q<sub>C</sub> = <b data-r="QC">0</b> J</span>
+    </div>
+  </div>
+</af-engine>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfEngine extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let ang = 0, last = performance.now();
+
+      const THIn = bindRange(this, 'TH', () => {}, 0);
+      const TCIn = bindRange(this, 'TC', () => {}, 0);
+      const QHIn = bindRange(this, 'QH', () => {}, 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.52);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const TH = THIn(), TC = Math.min(TCIn(), TH), QH = QHIn();
+        const eta = TH > 0 ? Math.max(0, 1 - TC / TH) : 0;
+        const Work = QH * eta;
+        const QC = QH - Work;
+
+        const cx = W * 0.42, cy = H * 0.5;
+
+        // Üst: Sıcak kaynak (TH)
+        ctx.fillStyle = '#e03131';
+        ctx.beginPath(); ctx.roundRect(cx - 86, 12, 172, 34, 8); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`🔥 Sıcak Kaynak: ${TH} K`, cx, 34);
+
+        // Alt: Soğuk kaynak (TC)
+        ctx.fillStyle = '#1971c2';
+        ctx.beginPath(); ctx.roundRect(cx - 86, H - 46, 172, 34, 8); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillText(`❄️ Soğuk Kaynak: ${TC} K`, cx, H - 24);
+
+        // Enerji boruları (kalınlık enerjiyle orantılı!)
+        const qhW = Math.max(6, (QH / 1000) * 34);
+        const wW = Math.max(0, (Work / 1000) * 34);
+        const qcW = Math.max(4, (QC / 1000) * 34);
+
+        // Giren ısı (QH)
+        ctx.fillStyle = 'rgba(224, 49, 49, 0.72)';
+        ctx.fillRect(cx - qhW / 2, 46, qhW, cy - 46 - 30);
+        ctx.fillStyle = c.danger; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText(`Q_H = ${QH} J ↓`, cx - qhW / 2 - 8, (46 + cy - 30) / 2 + 4);
+
+        // Atık ısı (QC)
+        ctx.fillStyle = 'rgba(25, 113, 194, 0.72)';
+        ctx.fillRect(cx - qcW / 2, cy + 30, qcW, H - 46 - (cy + 30));
+        ctx.fillStyle = c.primary; ctx.textAlign = 'right';
+        ctx.fillText(`Q_C = ${fmt(QC, 0)} J ↓`, cx - qcW / 2 - 8, (cy + 30 + H - 46) / 2 + 4);
+
+        // Yararlı İş (W) sağa çıkar
+        if (wW > 1) {
+          ctx.fillStyle = 'rgba(43, 138, 62, 0.82)';
+          ctx.fillRect(cx + 30, cy - wW / 2, W * 0.34, wW);
+          ctx.fillStyle = c.success; ctx.textAlign = 'left'; ctx.font = 'bold 13px system-ui';
+          ctx.fillText(`⚡ Yararlı İş W = ${fmt(Work, 0)} J →`, cx + 38, cy - wW / 2 - 8);
+        } else {
+          ctx.fillStyle = c.muted; ctx.textAlign = 'left'; ctx.font = 'bold 12px system-ui';
+          ctx.fillText('⛔ İş üretilemez (T_H = T_C)', cx + 40, cy + 4);
+        }
+
+        // Ortadaki dönen motor çarkı
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.text; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(0, 0, 32, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 4;
+        for (let i = 0; i < 4; i++) {
+          const a = (i * Math.PI) / 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(Math.cos(a) * 26, Math.sin(a) * 26); ctx.stroke();
+        }
+        ctx.restore();
+        ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`%${fmt(eta * 100, 0)}`, cx, cy + 4);
+
+        out('eta').textContent = fmt(eta * 100, 1);
+        out('W').textContent = fmt(Work, 0);
+        out('QC').textContent = fmt(QC, 0);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const TH = THIn(), TC = Math.min(TCIn(), TH);
+        const eta = TH > 0 ? Math.max(0, 1 - TC / TH) : 0;
+        ang += eta * (QHIn() / 400) * dt * 3;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [th, tc] = b.dataset.p!.split(',');
+          const set = (n: string, v: string) => {
+            const inp = this.querySelector<HTMLInputElement>(`input[name="${n}"]`)!;
+            inp.value = v; inp.dispatchEvent(new Event('input'));
+          };
+          set('TH', th); set('TC', tc);
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-engine')) customElements.define('af-engine', AfEngine);
+</script>
+
+<style>
+  af-engine { display: block; }
+</style>

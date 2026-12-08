@@ -1,0 +1,95 @@
+---
+import type { Unit } from '../data/units';
+import { url } from '../utils/paths';
+
+interface Props {
+  unit: Unit;
+  lessonIds: string[];
+}
+const { unit, lessonIds } = Astro.props;
+---
+
+<a class="unit-card card" href={url(`/konular/${unit.slug}/`)} style={`--unit:${unit.color}`} data-lessons={JSON.stringify(lessonIds)} data-track={unit.track}>
+  <div class="unit-top-row">
+    <div class="unit-icon">{unit.icon}</div>
+    <span class="badge track-badge">{unit.curriculumTag}</span>
+  </div>
+  <h3>{unit.title}</h3>
+  <p>{unit.description}</p>
+  <div class="unit-foot">
+    <span class="badge">{lessonIds.length} ders</span>
+    <span class="unit-progress-text">0 / {lessonIds.length}</span>
+  </div>
+  <div class="unit-bar"><span></span></div>
+</a>
+
+<script>
+  import { getProgress } from '../scripts/progress';
+  const done = getProgress();
+  document.querySelectorAll<HTMLElement>('.unit-card').forEach((card) => {
+    const ids: string[] = JSON.parse(card.dataset.lessons || '[]');
+    const n = ids.filter((id) => done.includes(id)).length;
+    card.querySelector('.unit-progress-text')!.textContent = `${n} / ${ids.length} tamamlandı`;
+    (card.querySelector('.unit-bar span') as HTMLElement).style.width = ids.length ? `${(n / ids.length) * 100}%` : '0';
+  });
+</script>
+
+<style>
+  .unit-card {
+    display: flex;
+    flex-direction: column;
+    color: var(--text);
+    border-top: 4px solid var(--unit);
+    transition: transform 0.15s ease, box-shadow 0.15s ease;
+  }
+  .unit-card[hidden] {
+    display: none !important;
+  }
+  .unit-card:hover {
+    transform: translateY(-3px);
+    text-decoration: none;
+  }
+  .unit-top-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  .track-badge {
+    font-size: 0.72rem;
+    white-space: nowrap;
+  }
+  .unit-icon {
+    font-size: 2rem;
+  }
+  h3 {
+    margin: 0.4em 0 0.3em;
+  }
+  p {
+    color: var(--text-muted);
+    font-size: 0.95rem;
+    flex: 1;
+    margin: 0 0 1em;
+  }
+  .unit-foot {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.82rem;
+    color: var(--text-muted);
+  }
+  .unit-bar {
+    margin-top: 0.6em;
+    height: 6px;
+    border-radius: 99px;
+    background: var(--surface-2);
+    overflow: hidden;
+  }
+  .unit-bar span {
+    display: block;
+    height: 100%;
+    width: 0;
+    background: var(--unit);
+    transition: width 0.4s ease;
+  }
+</style>

@@ -1,0 +1,115 @@
+---
+title: Manyetik Alan ve Lorentz Kuvveti
+description: Kutup ışıkları (aurora) nasıl oluşur, CERN'deki parçacıklar neden çember çizer? Manyetik alan ve Lorentz kuvveti.
+unit: manyetizma
+order: 1
+duration: 16
+level: Orta
+objectives:
+  - Manyetik alan ($\vec{B}$, Tesla) kavramını ve manyetik kuvvetin hıza dik olduğunu açıklamak
+  - Lorentz kuvvetini ($F = |q|vB\sin\theta$) hesaplamak
+  - Düzgün manyetik alandaki yüklü parçacığın yörünge yarıçapını ($r = mv / |q|B$) türetmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LorentzSim from '../../../components/sims/LorentzSim.astro';
+
+## Kutup ışıkları ve CERN'in ortak sırrı
+
+Güneş'ten fırlayan yüksek enerjili yüklü parçacıklar Dünya'ya çarptığında, Dünya'nın manyetik alanı onları yakalayıp kutuplara yönlendirir ve gökyüzünde yeşil **kutup ışıkları (aurora)** dans eder! Aynı fizik ilkesi CERN'deki parçacık hızlandırıcılarında protonları dev bir çemberde döndürmek için kullanılır.
+
+## Manyetik kuvvet (Lorentz Kuvveti)
+
+Elektrik alan duran yüklere bile kuvvet uygulardı. Ama **manyetik alan ($\vec{B}$, birimi Tesla — $\text{T}$)** yalnızca **hareket hâlindeki** yüklere kuvvet uygular!
+
+$q$ yüklü bir parçacık, $\vec{B}$ manyetik alanına $\theta$ açısıyla $\vec{v}$ hızıyla girdiğinde üzerine etki eden manyetik kuvvetin büyüklüğü:
+
+<Callout type="formul" title="Manyetik Lorentz Kuvveti">
+$$
+F_B = |q| \, v \, B \, \sin\theta
+$$
+- Parçacık **duruyorsa** ($v = 0$) → $F_B = 0$!
+- Parçacık manyetik alana **paralel** gidiyorsa ($\theta = 0^\circ$) → $F_B = 0$!
+- Kuvvet her zaman hem $\vec{v}$'ye hem $\vec{B}$'ye **diktir** ($\vec{F}_B \perp \vec{v}$).
+</Callout>
+
+<Callout type="dikkat" title="Manyetik kuvvet ASLA iş yapmaz!">
+$\vec{F}_B$ her an hız vektörüne **dik** olduğu için ($W = F d \cos 90^\circ = 0$) manyetik kuvvet bir parçacığın **süratini (ve kinetik enerjisini) değiştiremez**! Yalnızca parçacığın **yönünü büker** — yani mükemmel bir merkezcil kuvvet görevi görür!
+</Callout>
+
+## Düzgün manyetik alanda çember yörünge
+
+Parçacık manyetik alana **dik** ($\theta = 90^\circ$) girerse $F_B = |q|vB$ merkezcil kuvveti sağlar:
+
+$$
+|q| v B = \frac{m v^2}{r} \qquad \Rightarrow \qquad r = \frac{m v}{|q| B}
+$$
+
+Ağır veya hızlı parçacıklar **geniş**, güçlü manyetik alandaki parçacıklar ise **dar** çemberler çizer!
+
+## Simülasyonla keşfet: Parçacık hızlandırıcısı!
+
+Aşağıdaki bölgede sayfa düzleminden içeri doğru ($\otimes$) düzgün bir manyetik alan var. Parçacıkları fırlatıp izlerini gözlemle! Şunları sırayla dene:
+
+1. **🔴 Pozitif (+q)** seç ve **🚀 Fırlat!** düğmesine bas. Turuncu $\vec{F}_B$ okunun her an yeşil $\vec{v}$ okuna **dik** olduğuna ve parçacığın çember çizdiğine bak!
+2. Şimdi **🔵 Negatif (−q)** ve **⚪ Nötr (q = 0)** ile dene: negatif yük nereye kıvrılıyor, nötr parçacık neden dümdüz gidiyor?
+3. Pozitif yükte **Manyetik alan $B$** değerini büyüt, sonra **Hız $v$** değerini büyüt: yörünge yarıçapı ($r = mv/|q|B$) nasıl değişiyor? 🤔
+
+<LorentzSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Pozitif ve negatif yükler tam **zıt yönlere** kıvrılır, yüksüz nötr parçacık ise manyetik alandan hiç etkilenmez. Kütle spektrometreleri atomların kütlelerini işte bu yörünge yarıçapı ($r \propto m$) farkından ölçer!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Tam Lorentz Kuvveti">
+Hem elektrik ($\vec{E}$) hem manyetik ($\vec{B}$) alan aynı anda varsa toplam Lorentz kuvveti:
+$$
+\vec{F} = q(\vec{E} + \vec{v} \times \vec{B})
+$$
+$\vec{v} \times \vec{B}$'nin yönü sağ el kuralıyla bulunur (negatif yükte yön ters döner).
+</Callout>
+
+<Example title="Çözümlü Örnek: Manyetik alandaki proton">
+$q = 2 \times 10^{-6}\ \text{C}$ yüklü bir parçacık, $B = 0{,}5\ \text{T}$ düzgün manyetik alana dik olarak $v = 10^4\ \text{m/s}$ hızla giriyor. Parçacığa etki eden manyetik kuvvet kaç Newton'dur?
+
+<Fragment slot="cozum">
+Alan hıza dik olduğundan $\sin 90^\circ = 1$:
+$$
+F_B = |q| v B = (2 \times 10^{-6})(10^4)(0{,}5) = 1 \times 10^{-2} = 0{,}01\ \text{N}
+$$
+
+**Kontrol:** $2 \cdot 0{,}5 = 1$ ve $10^{-6} \cdot 10^4 = 10^{-2} \Rightarrow 0{,}01\ \text{N}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Düzgün bir manyetik alana dik giren yüklü bir parçacığın hareketi boyunca hangisi **değişmez**?"
+  options={["Hız vektörü", "Sürati ve kinetik enerjisi", "Kuvvetin yönü", "Konumu"]}
+  answer={1}
+  explanation="Manyetik kuvvet her an hıza diktir ($W = 0$), bu yüzden parçacığın yönü sürekli değişse de **sürati ve kinetik enerjisi sabit kalır**."
+/>
+
+<NumericQuestion
+  question="$q = 0{,}5\ \text{C}$ yüklü bir cisim, $B = 4\ \text{T}$ manyetik alana dik olarak $v = 10\ \text{m/s}$ hızla giriyor. Cisme etki eden manyetik kuvvet kaç Newton'dur?"
+  answer={20}
+  unit="N"
+  hint="$F_B = |q| v B$"
+  explanation="$F_B = 0{,}5 \cdot 10 \cdot 4 = 20\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="$m = 2\ \text{kg}$ kütleli ve $q = 1\ \text{C}$ yüklü bir cisim, $B = 2\ \text{T}$ düzgün manyetik alana dik olarak $v = 6\ \text{m/s}$ hızla giriyor. Çizdiği çemberin yarıçapı kaç metredir?"
+  answer={6}
+  unit="m"
+  hint="$r = \dfrac{m v}{|q| B}$"
+  explanation="$r = \dfrac{2 \cdot 6}{1 \cdot 2} = 6\ \text{m}$."
+/>
+
+## Özet
+
+- Manyetik kuvvet: $F_B = |q|vB\sin\theta$, birimi $\text{N}$ ($B$'nin birimi Tesla, $\text{T}$).
+- $\vec{F}_B \perp \vec{v}$ olduğundan manyetik kuvvet iş yapmaz; sürati değiştirmez, yönü büker.
+- Dairesel yörünge yarıçapı: $r = \dfrac{mv}{|q|B}$.

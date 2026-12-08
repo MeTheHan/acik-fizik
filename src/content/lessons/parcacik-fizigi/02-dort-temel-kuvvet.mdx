@@ -1,0 +1,101 @@
+---
+title: Doğanın 4 Temel Kuvveti ve Aracı Bozonlar
+description: Parçacıklar birbirine uzaktan nasıl kuvvet uygular? Güçlü, Elektromanyetik, Zayıf ve Kütle Çekimi ile madde–antimadde.
+unit: parcacik-fizigi
+order: 2
+duration: 16
+level: İleri
+objectives:
+  - Doğadaki 4 temel kuvveti menzil, göreli şiddet ve aracı bozonlarıyla eşleştirmek
+  - Parçacık tepkimelerinde elektrik yükü, baryon ve lepton sayısının korunumunu denetlemek
+  - Madde–antimadde yok olma (çift yok oluş) enerjisini hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ForcesCompareSim from '../../../components/sims/ForcesCompareSim.astro';
+
+## Evrendeki her etkileşimin arkasında yalnızca 4 kuvvet var!
+
+Sürtünme, yay kuvveti, kimyasal bağlar, yıldızların parlaması ve gezegen yörüngeleri… Evrendeki tüm kuvvetler aslında yalnızca **4 temel kuvvetin** farklı yüzleridir! Kuantum alan teorisinde her kuvvet, parçacıklar arasında alınıp verilen bir **aracı bozon** (kuvvet taşıyıcı) ile iletilir:
+
+| Temel Kuvvet | Göreli Şiddet | Menzil | Aracı Bozon | Görevi |
+|---|---|---|---|---|
+| **Güçlü Nükleer** | $1$ (en güçlü!) | $\sim 10^{-15}\ \text{m}$ | **Gluon ($g$)** | Kuarkları ve çekirdeği bir arada tutar |
+| **Elektromanyetik** | $\sim 10^{-2}$ | Sonsuz ($\infty$) | **Foton ($\gamma$)** | Atomları, molekülleri ve ışığı yönetir |
+| **Zayıf Nükleer** | $\sim 10^{-6}$ | $\sim 10^{-18}\ \text{m}$ | **$W^\pm, Z^0$** | Beta bozunması ve Güneş füzyonu |
+| **Kütle Çekimi** | $\sim 10^{-39}$ | Sonsuz ($\infty$) | **Graviton** *(kuramsal)* | Gezegenleri ve galaksileri bir arada tutar |
+
+<Callout type="formul" title="Korunum Yasaları ve Çift Yok Oluş">
+Her parçacık tepkimesinde **enerji**, **momentum**, **elektrik yükü ($Q$)**, **baryon sayısı ($B$)** ve **lepton sayısı ($L$)** daima korunur!
+
+Bir parçacık kendi **antiparçacığı** ile buluştuğunda (örneğin $e^- + e^+ \to \gamma + \gamma$) kütleleri tamamen saf gama fotonlarına dönüşür ($E_{\text{toplam}} = 2m_e c^2$).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Kütle çekimi en zayıf kuvvetse gezegenleri nasıl yönetiyor?">
+Elektromanyetik kuvvet kütle çekiminden $10^{37}$ kat güçlüdür, ama $+$ ve $-$ yükler büyük cisimlerde birbirini nötrler! Kütle çekimi ise **daima çekicidir** ve menzili sonsuzdur; bu yüzden yıldızlar ve galaksiler ölçeğinde tek söz sahibi olur.
+</Callout>
+
+## Simülasyonla keşfet: Ölçeği değiştir, baskın kuvvet değişsin!
+
+Aşağıdaki laboratuvarda iki parçacık arasındaki mesafeyi atom çekirdeğinden ($10^{-16}\ \text{m}$) günlük ölçeğe ($1\ \text{m}$) kadar kaydırabilirsin. Şunları dene:
+
+1. **☢️ Çekirdek ($10^{-15}\ \text{m}$)** seç: kırmızı **Güçlü Nükleer** çubuğu zirvede — protonların elektriksel itmesini kolayca yeniyor!
+2. **⚛️ Atom ($10^{-10}\ \text{m}$)** seç: Güçlü ve Zayıf kuvvetler menzil dışına çıkıp **sıfırlandı**; sahne tamamen **Elektromanyetik (Foton)** kuvvetin!
+3. **🌍 Makro Ölçek ($1\ \text{m}$)** seç: nötr büyük kütlelerde artık **Kütle Çekimi** devreye girer!
+
+<ForcesCompareSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Güçlü ve Zayıf nükleer kuvvetler yalnızca atom çekirdeği içinde etkilidir; çekirdek dışına çıktığın anda etkileri sıfırlanır. Elektromanyetik ve Kütle Çekimi kuvvetlerinin ise menzili **sonsuzdur**!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Elektrozayıf Birleşme">
+Glashow, Salam ve Weinberg (1979 Nobel Ödülü), yüksek enerjilerde ($\gtrsim 100\ \text{GeV}$) Elektromanyetik ve Zayıf nükleer kuvvetlerin tek bir **Elektrozayıf Kuvvet** ($SU(2)_L \times U(1)_Y$) olduğunu kanıtladı. $W^\pm$ ve $Z^0$ bozonları ağır ($\sim 80\text{–}91\ \text{GeV}$) oldukları için zayıf kuvvetin menzili çok kısadır!
+</Callout>
+
+<Example title="Çözümlü Örnek: Beta bozunmasında korunum denetimi">
+Serbest bir nötronun beta bozunması $n \to p + e^- + \bar{\nu}_e$ biçimindedir. Bu tepkimede (a) elektrik yükünün ($Q$) ve (b) lepton sayısının ($L$) korunduğunu gösteriniz.
+
+<Fragment slot="cozum">
+**(a) Elektrik yükü ($Q$):**
+- Sol taraf ($n$): $0$
+- Sağ taraf ($p + e^- + \bar{\nu}_e$): $(+1) + (-1) + 0 = 0$ (Korundu!)
+
+**(b) Lepton sayısı ($L$):** Elektron için $L = +1$, antinötrino için $L = -1$, proton ve nötron için $L = 0$:
+- Sol taraf: $0$
+- Sağ taraf: $0 + (+1) + (-1) = 0$ (Korundu!)
+
+**Kontrol:** Baryon sayısı da $1 \to 1 + 0 + 0 = 1$ olarak korunur ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Atom çekirdeğindeki kuarkları bir arada tutan **Güçlü Nükleer Kuvvetin** aracı parçacığı (bozonu) hangisidir?"
+  options={["Foton", "Gluon", "W bozonu", "Elektron"]}
+  answer={1}
+  explanation="Güçlü nükleer kuvvetin taşıyıcı bozonu, adını İngilizce yapıştırıcıdan (*glue*) alan **gluon ($g$)**'dur."
+/>
+
+<NumericQuestion
+  question="Beta bozunmasında nötrondaki bir aşağı kuark ($d = -1/3e$), bir yukarı kuarka ($u = +2/3e$) dönüşür. Bu dönüşümde kuarkın elektrik yükündeki artış ($\Delta Q = q_u - q_d$) kaç $e$'dir?"
+  answer={1}
+  unit="e"
+  hint="$(+2/3) - (-1/3)$"
+  explanation="$\Delta Q = (+2/3) - (-1/3) = +3/3 = +1e$ (bu yüzden çıkan $W^-$ bozonu $-1e$ yük taşır)."
+/>
+
+<NumericQuestion
+  question="Durgun enerjisi $0{,}511\ \text{MeV}$ olan bir elektron ile kendi antiparçacığı pozitron ($0{,}511\ \text{MeV}$) çarpışıp iki eşit enerjili gama fotonuna dönüşüyor. Her bir fotonun enerjisi kaç MeV olur?"
+  answer={0.511}
+  unit="MeV"
+  hint="Toplam enerji $2 \cdot 0{,}511\ \text{MeV}$, iki eşit fotona bölünür."
+  explanation="Her foton $E = (2 \cdot 0{,}511) / 2 = 0{,}511\ \text{MeV}$ enerji taşır (PET tıbbi görüntüleme cihazları tam bu sinyali yakalar!)."
+/>
+
+## Özet
+
+- 4 temel kuvvet ve taşıyıcıları: Güçlü (**Gluon**), EM (**Foton**), Zayıf (**$W^\pm, Z^0$**), Kütle Çekimi (**Graviton**).
+- Tüm parçacık etkileşimlerinde enerji, momentum, yük, baryon ve lepton sayısı korunur.

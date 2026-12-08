@@ -1,0 +1,105 @@
+---
+title: İnsan Gözü, Kusurlar ve Optik Aletler
+description: Miyop ve hipermetrop gözde ışınlar neden bulanık düşer? Gözlük numarası (Diyoptri), mikroskop ve teleskop fiziği.
+unit: geometrik-optik
+order: 3
+duration: 16
+level: Temel
+objectives:
+  - İnsan gözünün ince kenarlı esnek bir mercek sistemi olarak nasıl odaklandığını açıklamak
+  - Miyop ve hipermetrop kusurlarının fiziksel nedenini ve uygun düzeltici merceği belirlemek
+  - Mercek gücünü (Diyoptri, $P = 1/f$) metre cinsinden odak uzaklığıyla hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EyeCorrectionSim from '../../../components/sims/EyeCorrectionSim.astro';
+
+## Dünyanın en gelişmiş otomatik odaklı kamerası: Gözün!
+
+Gözünün önündeki kornea ve esnek **göz merceği**, dış dünyadan gelen ışığı göz küresinin arka duvarındaki **retina** üzerine odaklar — burada görüntü aslında **gerçek ve ters** oluşur, ama beynin bunu anında düz çevirir!
+
+Peki neden bazı insanlar uzağı, bazıları ise yakını bulanık görür? Çünkü göz küresi ideal boydan biraz uzun veya kısa olabilir:
+- **Miyop (Uzağı Bulanık):** Göz küresi normalden uzun (veya mercek fazla kırıcı) olduğu için uzaktan gelen ışınlar retinanın **önüne** odaklanır. Düzeltmek için ışınları biraz açan **kalın kenarlı ($-$) mercek** takılır!
+- **Hipermetrop (Yakını Bulanık):** Göz küresi normalden kısa olduğu için ışınlar retinanın **arkasına** düşer. Düzeltmek için ışınları ekstra toplayan **ince kenarlı ($+$) mercek** takılır!
+
+<Callout type="formul" title="Gözlük Numarası: Diyoptri (Yakınsama)">
+Bir merceğin kırma gücüne **yakınsama ($P$)** denir ve birimi **Diyoptri ($\text{D} = \text{m}^{-1}$)**'dir:
+$$
+P = \frac{1}{f\text{ (metre)}}
+$$
+- **Eksi numara ($P < 0$):** Kalın kenarlı mercek (**Miyop** gözlüğü).
+- **Artı numara ($P > 0$):** İnce kenarlı mercek (**Hipermetrop** / okuma gözlüğü).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Diyoptri formülünde odak uzaklığı SANTİMETRE DEĞİL METRE yazılır!">
+Odak uzaklığı $f = 50\ \text{cm}$ olan bir merceğin gücü $1/50 = 0{,}02\ \text{D}$ **değildir**! Önce metreye çevirmelisin: $f = 0{,}5\ \text{m} \implies P = 1 / 0{,}5 = +2{,}0\ \text{D}$!
+</Callout>
+
+## Simülasyonla keşfet: Göz doktoru ol!
+
+Aşağıda insan gözünün kesiti ve ışınların odak noktası görünüyor. Şunları sırayla dene:
+
+1. **👓 Miyop** düğmesine bas: sarı ışınların kırmızı **Retina** duvarının **önünde** kesiştiğini gör! Şimdi gözlük sürgüsünü **eksiye ($-2{,}5\ \text{D}$)** çek: kalın kenarlı cam ışınları açıp odağı tam retinaya oturtacak!
+2. **📖 Hipermetrop** düğmesine bas: odak retinanın **arkasına** taştı! Şimdi sürgüyü **artıya ($+2{,}5\ \text{D}$)** çek: ince kenarlı cam ışınları toplayıp görüntüyü netleştirir!
+
+<EyeCorrectionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Miyop göz fazla kırıcı olduğu için **negatif ($-$) kalın kenarlı**, hipermetrop göz az kırıcı olduğu için **pozitif ($+$) ince kenarlı** camla dengelenir. Göz numarası büyüdükçe $|P|$ artar, yani merceğin odak uzaklığı $|f|$ küçülür (daha güçlü büker)!
+</Callout>
+
+## Mikroskop ve Teleskop nasıl çalışır?
+
+İki ince kenarlı merceği art arda dizdiğinde insan gözünün sınırlarını aşarsın:
+- **Bileşik Mikroskop:** Küçük odak uzaklıklı objektif mercek hücrenin büyük gerçek görüntüsünü oluşturur; göz merceği (oküler) ise bu görüntüyü bir büyüteç gibi tekrar büyüterek toplamda $100\times\text{–}1000\times$ büyütme sağlar.
+- **Kırılmalı Teleskop:** Büyük odak uzaklıklı ($f_{\text{obj}}$) objektif uzaktaki gezegenlerden bol ışık toplar, küçük odak uzaklıklı ($f_{\text{ok}}$) oküler görüntüyü büyütür: açısal büyütme **$M = -f_{\text{obj}} / f_{\text{ok}}$**!
+
+<Callout type="not" title="Üniversite öğrencileri için: İnce merceklerin birleşik gücü">
+Birbirine temas hâlindeki iki ince merceğin eşdeğer odak uzaklığı $\dfrac{1}{f_{\text{eş}}} = \dfrac{1}{f_1} + \dfrac{1}{f_2}$, yani diyoptri güçleri doğrudan **toplanır**: $P_{\text{eş}} = P_1 + P_2$! Simülasyondaki gözlük + göz merceği düzeltmesinin arkasındaki matematik tam olarak budur.
+</Callout>
+
+<Example title="Çözümlü Örnek: Gözlük reçetesi okuma">
+Bir göz doktoru hastaya **$P = -2{,}5\ \text{D}$** numaralı gözlük yazıyor. (a) Hastanın göz kusuru nedir? (b) Gözlük camının odak uzaklığı kaç santimetredir?
+
+<Fragment slot="cozum">
+**(a)** Güç negatif ($P < 0$) olduğu için **kalın kenarlı (ıraksak)** mercek verilmiştir; yani hasta **miyop**tur (uzağı bulanık görür).
+
+**(b)** $P = 1/f$ formülünden (metre cinsinden):
+$$
+f = \frac{1}{P} = \frac{1}{-2{,}5} = -0{,}40\ \text{m} = -40\ \text{cm}
+$$
+**Kontrol:** $P = \dfrac{1}{-0{,}40\ \text{m}} = -2{,}5\ \text{D}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Uzağı bulanık gören **miyop** bir gözde ışınlar nereye odaklanır ve hangi mercek türüyle düzeltilir?"
+  options={["Retinanın arkasına; ince kenarlı (+) mercek", "Retinanın önüne; kalın kenarlı (−) mercek", "Retinanın önüne; ince kenarlı (+) mercek", "Retinanın arkasına; kalın kenarlı (−) mercek"]}
+  answer={1}
+  explanation="Miyop gözde ışınlar retinanın **önüne** odaklanır; ışınları hafifçe dağıtarak odağı geriye (retinaya) taşıyan **kalın kenarlı (−) mercek** ile düzeltilir."
+/>
+
+<NumericQuestion
+  question="Odak uzaklığı $f = +50\ \text{cm}$ ($0{,}5\ \text{m}$) olan ince kenarlı bir okuma gözlüğünün gücü kaç diyoptridir (D)?"
+  answer={2}
+  unit="D"
+  hint="$P = 1 / f\text{ (metre)}$"
+  explanation="$P = 1 / 0{,}5 = +2\ \text{D}$."
+/>
+
+<NumericQuestion
+  question="Gözlük numarası (gücü) $P = +4\ \text{D}$ olan bir merceğin odak uzaklığı kaç santimetredir (cm)?"
+  answer={25}
+  unit="cm"
+  hint="Önce $f = 1/P$ ile metre cinsinden bul, sonra $100$ ile çarp."
+  explanation="$f = 1 / 4 = 0{,}25\ \text{m} = 25\ \text{cm}$."
+/>
+
+## Özet
+
+- Diyoptri (yakınsama): $P = 1 / f\text{ (metre)}$.
+- **Miyop:** Odak retinanın önünde $\to$ kalın kenarlı ($-$) mercek.
+- **Hipermetrop:** Odak retinanın arkasında $\to$ ince kenarlı ($+$) mercek.

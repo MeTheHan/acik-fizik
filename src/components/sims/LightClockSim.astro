@@ -1,0 +1,126 @@
+---
+// Einstein'ın Işık Saati: Hareketli saatteki foton çapraz yol çizer -> zaman yavaşlar (Δt = γ Δt0)
+---
+
+<af-lightclock class="widget">
+  <div class="widget-header">⏱️ Simülasyon: Einstein'ın Işık Saati (Zaman Genişlemesi)</div>
+  <div class="widget-body">
+    <canvas aria-label="Durgun ve hareketli iki ayna ışık saati karşılaştırması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Uzay gemisi hızı v / c <output data-for="beta" data-unit="c"></output></label>
+        <input type="range" name="beta" min="0" max="0.95" step="0.05" value="0.6" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="reset">↺ Saatleri sıfırla</button>
+      <button class="btn btn-ghost" data-b="0">🧍 v = 0 (Eşit zaman)</button>
+      <button class="btn btn-ghost" data-b="0.6">🚀 v = 0,6c (γ = 1,25)</button>
+      <button class="btn btn-ghost" data-b="0.866">⚡ v = 0,87c (γ ≈ 2,0!)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Lorentz γ = <b data-r="gam">1,00</b></span>
+      <span class="readout">🌍 Dünya saati = <b data-r="te">0</b> tik</span>
+      <span class="readout">🚀 Gemi saati = <b data-r="ts">0</b> tik</span>
+    </div>
+    <p class="sim-note">İki foton da <b>tam aynı c hızıyla</b> hareket eder! Ama gemideki foton çapraz (daha uzun) yol aldığı için aynalara daha seyrek vurur — gemide zaman yavaşlar!</p>
+  </div>
+</af-lightclock>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfLightClock extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0, last = performance.now();
+      const reset = () => { t = 0; };
+      const betaIn = bindRange(this, 'beta', reset, 2);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = '#0d1326';
+        ctx.fillRect(0, 0, W, H);
+
+        const b = betaIn();
+        const gam = 1 / Math.sqrt(1 - b * b);
+
+        // Üst şerit: Dünya saati (durgun)
+        const hBox = H * 0.32;
+        const top1 = 22, bot1 = top1 + hBox;
+        const cx1 = W * 0.2;
+        const period = 1.4; // 1 gidiş-dönüş (2 tik) süresi
+        const ph1 = (t / (period / 2)) % 2; // 0..1 yukarı, 1..2 aşağı
+        const y1 = ph1 < 1 ? bot1 - ph1 * hBox : top1 + (ph1 - 1) * hBox;
+
+        ctx.fillStyle = '#748ffc'; ctx.fillRect(cx1 - 24, top1 - 4, 48, 4); ctx.fillRect(cx1 - 24, bot1, 48, 4);
+        ctx.strokeStyle = 'rgba(255,212,59,0.4)'; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx1, top1); ctx.lineTo(cx1, bot1); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = '#ffd43b'; ctx.beginPath(); ctx.arc(cx1, y1, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e7e9f3'; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('🌍 Dünya Saati (durgun)', 12, 15);
+
+        // Alt şerit: Uzay gemisi saati (v = b*c ile sağa kayar, dikey hız c*sqrt(1-b²) = c/γ)
+        const top2 = H * 0.56, bot2 = top2 + hBox;
+        const halfT2 = (period / 2) * gam;
+        const ph2 = (t / halfT2) % 2;
+        const y2 = ph2 < 1 ? bot2 - ph2 * hBox : top2 + (ph2 - 1) * hBox;
+
+        const cPx = hBox / (period / 2);
+        const shipX = b === 0 ? cx1 : (40 + (t * b * cPx) % (W - 80));
+
+        // Fotonun zikzak izini çiz
+        if (b > 0.01) {
+          ctx.strokeStyle = 'rgba(255,212,59,0.45)'; ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          const stepX = b * cPx * halfT2;
+          for (let k = -1; k * stepX < W + stepX; k++) {
+            const xk = 40 + k * stepX;
+            const yk = k % 2 === 0 ? bot2 : top2;
+            k === -1 ? ctx.moveTo(xk, yk) : ctx.lineTo(xk, yk);
+          }
+          ctx.stroke();
+        }
+        ctx.fillStyle = '#ff6b6b'; ctx.fillRect(shipX - 24, top2 - 4, 48, 4); ctx.fillRect(shipX - 24, bot2, 48, 4);
+        ctx.fillStyle = '#ffd43b'; ctx.beginPath(); ctx.arc(shipX, y2, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#e7e9f3'; ctx.textAlign = 'left';
+        ctx.fillText(`🚀 Uzay Gemisi Saati (v = ${fmt(b, 2)}c · γ = ${fmt(gam, 2)})`, 12, top2 - 12);
+
+        const ticksE = Math.floor(t / (period / 2));
+        const ticksS = Math.floor(t / halfT2);
+        out('gam').textContent = fmt(gam, 2);
+        out('te').textContent = String(ticksE);
+        out('ts').textContent = String(ticksS);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        t += dt;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      this.querySelectorAll<HTMLButtonElement>('[data-b]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="beta"]')!;
+          inp.value = b.dataset.b!; inp.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-lightclock')) customElements.define('af-lightclock', AfLightClock);
+</script>
+
+<style>
+  af-lightclock { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

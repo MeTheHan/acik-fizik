@@ -1,0 +1,148 @@
+---
+// Dönen Buz Patencisi: Açısal Momentumun Korunumu (L = Iω = sabit)
+---
+
+<af-skater class="widget">
+  <div class="widget-header">🩰 Simülasyon: Dönen Buz Patencisi (Açısal Momentum)</div>
+  <div class="widget-body">
+    <canvas aria-label="Kuşbakışı dönen buz patencisi, açısal hız ve açısal momentum çubukları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kol açıklığı r <output data-for="arm" data-unit="m"></output></label>
+        <input type="range" name="arm" min="0.2" max="1" step="0.02" value="0.8" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-arm="0.22">🌀 Kolları kapat! (Hızlan)</button>
+      <button class="btn btn-outline" data-arm="0.95">🙌 Kolları aç! (Yavaşla)</button>
+      <button class="btn btn-ghost" data-act="play">⏸ Duraklat</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Eylemsizlik I = <b data-r="I">0</b> kg·m²</span>
+      <span class="readout">Açısal hız ω = <b data-r="w">0</b> rad/s</span>
+      <span class="readout">Açısal momentum L = Iω = <b data-r="L">0</b> kg·m²/s</span>
+      <span class="readout">Dönme E<sub>k</sub> = ½Iω² = <b data-r="ke">0</b> J</span>
+    </div>
+    <p class="sim-note">Dış tork sıfır olduğundan <b>L = Iω her an sabit kalır</b>! Kollar kapanınca I küçülür, ω fırlar ve dönme kinetik enerjisi artar (patencinin kasları iş yapar).</p>
+  </div>
+</af-skater>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  const L_CONST = 12; // kg·m²/s (sabit açısal momentum)
+  const I_BODY = 0.8; // gövde eylemsizlik momenti
+  const M_ARMS = 4.5; // iki kol+ağırlık etkin kütlesi
+
+  class AfSkater extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let ang = 0, running = true, last = performance.now();
+      const armIn = bindRange(this, 'arm', () => {}, 2);
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const r = armIn();
+        const I = I_BODY + M_ARMS * r * r;
+        const w = L_CONST / I;
+        const ke = 0.5 * I * w * w;
+
+        // Sol panel: Kuşbakışı buz patencisi
+        const cx = W * 0.3, cy = H * 0.5;
+        const maxPx = Math.min(W * 0.25, H * 0.42);
+        const armPx = r * maxPx;
+
+        // Buz izi çemberi
+        ctx.strokeStyle = c.border; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, armPx, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.save();
+        ctx.translate(cx, cy);
+        ctx.rotate(ang);
+        // Kollar
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 8; ctx.lineCap = 'round';
+        ctx.beginPath(); ctx.moveTo(-armPx, 0); ctx.lineTo(armPx, 0); ctx.stroke();
+        ctx.lineCap = 'butt';
+        // Eller / ağırlıklar
+        ctx.fillStyle = c.accent;
+        ctx.beginPath(); ctx.arc(-armPx, 0, 9, 0, Math.PI * 2); ctx.arc(armPx, 0, 9, 0, Math.PI * 2); ctx.fill();
+        // Gövde + baş (kuşbakışı)
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.ellipse(0, 0, 14, 22, 0, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = c.text;
+        ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2); ctx.fill();
+        // Yüz yönü işareti
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(0, -6, 3, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Kuşbakışı görünüm', cx, H - 10);
+
+        // Sağ panel: Canlı çubuk grafikler (I, ω, L, E_k)
+        const bars = [
+          { label: 'I (kg·m²)', val: I, max: 5.5, col: c.primary },
+          { label: 'ω (rad/s)', val: w, max: 14, col: c.success },
+          { label: 'L = Iω (SABİT!)', val: L_CONST, max: 16, col: c.accent },
+          { label: 'Dönme Eₖ (J)', val: ke, max: 85, col: c.danger },
+        ];
+        const bx = W * 0.56, bw = W - bx - 18, rowH = (H - 36) / 4;
+        bars.forEach((b, i) => {
+          const y = 20 + i * rowH;
+          ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+          ctx.fillText(`${b.label}: ${fmt(b.val, 2)}`, bx, y + 10);
+          ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+          ctx.fillRect(bx, y + 15, bw, 14); ctx.strokeRect(bx, y + 15, bw, 14);
+          ctx.fillStyle = b.col;
+          ctx.fillRect(bx, y + 15, Math.min(1, b.val / b.max) * bw, 14);
+        });
+
+        out('I').textContent = fmt(I, 2);
+        out('w').textContent = fmt(w, 2);
+        out('L').textContent = fmt(L_CONST, 1);
+        out('ke').textContent = fmt(ke, 1);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (running) {
+          const r = armIn();
+          const I = I_BODY + M_ARMS * r * r;
+          ang += (L_CONST / I) * dt;
+        }
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      playBtn.addEventListener('click', () => {
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-arm]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="arm"]')!;
+          inp.value = b.dataset.arm!;
+          inp.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-skater')) customElements.define('af-skater', AfSkater);
+</script>
+
+<style>
+  af-skater { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

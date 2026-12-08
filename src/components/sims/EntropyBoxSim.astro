@@ -1,0 +1,178 @@
+---
+// İstatistiksel Mekanik: İki Odalı Gaz Kutusu ve Boltzmann Entropisi (S = k_B ln Ω)
+---
+
+<af-entropy class="widget">
+  <div class="widget-header">🎲 Simülasyon: Boltzmann Entropisi ve Zamanın Oku</div>
+  <div class="widget-body">
+    <canvas aria-label="İki bölmeli kutuda gaz moleküllerinin dağılımı ve entropi artışı"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Molekül sayısı N <output data-for="N" data-unit=""></output></label>
+        <input type="range" name="N" min="20" max="100" step="10" value="60" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-secondary" data-act="left">🔒 Hepsini Sola Topla</button>
+        <button type="button" class="btn-primary" data-act="open">🔓 Bölmeyi Aç</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sol N_L = <b data-r="nl">60</b></span>
+      <span class="readout">Sağ N_R = <b data-r="nr">0</b></span>
+      <span class="readout">S / k_B = ln Ω = <b data-r="s">0,0</b></span>
+      <span class="readout">Durum: <b data-r="state">Düşük Entropi</b></span>
+    </div>
+    <p class="sim-note">Moleküllerin yönünü zorlayan hiçbir gizli kuvvet yoktur! Bölmeyi açınca gazın iki yana eşit dağılmasının tek sebebi, <b>yarı yarıya dağılmış mikro-durumların (Ω) sayısının</b> hepsinin solda olduğu tek duruma göre astronomik derecede büyük olmasıdır.</p>
+  </div>
+</af-entropy>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  interface Particle { x: number; y: number; vx: number; vy: number; }
+
+  const logFact = (n: number) => {
+    let s = 0;
+    for (let i = 2; i <= n; i++) s += Math.log(i);
+    return s;
+  };
+
+  class AfEntropy extends HTMLElement {
+    private raf = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      let parts: Particle[] = [];
+      let wallOpen = false;
+      let N = 60;
+
+      const pad = 18;
+      const spawnAllLeft = () => {
+        wallOpen = false;
+        const { width: W, height: H } = cv;
+        const midX = W / 2;
+        parts = [];
+        for (let i = 0; i < N; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = 1.6 + Math.random() * 1.4;
+          parts.push({
+            x: pad + 8 + Math.random() * Math.max(20, midX - pad - 18),
+            y: pad + 8 + Math.random() * Math.max(20, H - 2 * pad - 16),
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+          });
+        }
+      };
+
+      const NIn = bindRange(this, 'N', () => {
+        N = Math.round(NIn());
+        spawnAllLeft();
+      }, 0);
+
+      this.querySelector('[data-act="left"]')?.addEventListener('click', () => spawnAllLeft());
+      this.querySelector('[data-act="open"]')?.addEventListener('click', () => { wallOpen = true; });
+
+      spawnAllLeft();
+
+      const step = () => {
+        const { ctx, width: W, height: H } = cv;
+        const midX = W / 2;
+        const top = pad, bot = H - pad, left = pad, right = W - pad;
+        const gapTop = H * 0.34, gapBot = H * 0.66;
+
+        let nL = 0;
+        for (const p of parts) {
+          const prevX = p.x;
+          p.x += p.vx;
+          p.y += p.vy;
+
+          if (p.x < left + 4) { p.x = left + 4; p.vx = Math.abs(p.vx); }
+          if (p.x > right - 4) { p.x = right - 4; p.vx = -Math.abs(p.vx); }
+          if (p.y < top + 4) { p.y = top + 4; p.vy = Math.abs(p.vy); }
+          if (p.y > bot - 4) { p.y = bot - 4; p.vy = -Math.abs(p.vy); }
+
+          // Orta bölme duvarı
+          const hitMid = (prevX <= midX && p.x >= midX) || (prevX >= midX && p.x <= midX);
+          if (hitMid) {
+            const inGap = wallOpen && p.y > gapTop && p.y < gapBot;
+            if (!inGap) {
+              p.vx = -p.vx;
+              p.x = prevX < midX ? midX - 4 : midX + 4;
+            }
+          }
+          if (p.x < midX) nL++;
+        }
+
+        const nR = parts.length - nL;
+        const lnOmega = logFact(parts.length) - logFact(nL) - logFact(nR);
+        const maxLn = logFact(parts.length) - 2 * logFact(Math.floor(parts.length / 2));
+
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.bg || '#f8fafc';
+        ctx.fillRect(left, top, right - left, bot - top);
+
+        // Kutu çerçevesi
+        ctx.strokeStyle = c.text || '#1e293b';
+        ctx.lineWidth = 2.2;
+        ctx.strokeRect(left, top, right - left, bot - top);
+
+        // Orta bölme
+        ctx.strokeStyle = wallOpen ? '#228be6' : '#e03131';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        if (wallOpen) {
+          ctx.moveTo(midX, top); ctx.lineTo(midX, gapTop);
+          ctx.moveTo(midX, gapBot); ctx.lineTo(midX, bot);
+        } else {
+          ctx.moveTo(midX, top); ctx.lineTo(midX, bot);
+        }
+        ctx.stroke();
+
+        // Moleküller
+        for (const p of parts) {
+          ctx.fillStyle = p.x < midX ? '#1971c2' : '#e8590c';
+          ctx.beginPath();
+          ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // Üst etiketler
+        ctx.fillStyle = c.muted || '#64748b';
+        ctx.font = 'bold 11px system-ui';
+        ctx.textAlign = 'center';
+        ctx.fillText(`SOL ODA: ${nL}`, (left + midX) / 2, top + 16);
+        ctx.fillText(`SAĞ ODA: ${nR}`, (midX + right) / 2, top + 16);
+
+        out('nl').textContent = String(nL);
+        out('nr').textContent = String(nR);
+        out('s').textContent = fmt(lnOmega, 1);
+        out('state').textContent =
+          lnOmega < maxLn * 0.25
+            ? 'Düşük Entropi (Düzenli)'
+            : lnOmega > maxLn * 0.9
+              ? 'Isıl Denge (Maks. Entropi)'
+              : 'Entropi Artıyor ↑';
+
+        this.raf = requestAnimationFrame(step);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); }).observe(canvas);
+      this.raf = requestAnimationFrame(step);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.raf);
+    }
+  }
+  if (!customElements.get('af-entropy')) customElements.define('af-entropy', AfEntropy);
+</script>
+
+<style>
+  af-entropy { display: block; }
+  .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

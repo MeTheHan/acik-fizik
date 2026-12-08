@@ -1,0 +1,95 @@
+---
+title: Eşdeğerlik İlkesi ve Bükülen Uzay-Zaman
+description: Kütle çekimi bir kuvvet değil, uzay-zamanın geometrisi midir? Einstein’ın en mutlu düşüncesi, ışık bükülmesi ve Schwarzschild yarıçapı.
+unit: genel-gorelilik
+order: 1
+duration: 18
+level: İleri
+objectives:
+  - Einstein’ın Eşdeğerlik İlkesini (ivmelenen asansör = kütle çekimi) açıklamak
+  - Kütle ve enerjinin uzay-zaman dokusunu nasıl büktüğünü ve kütle çekimsel merceklemeyi yorumlamak
+  - Schwarzschild yarıçapı ($R_s = 2GM/c^2 \approx 3\ \text{km} \cdot M/M_\odot$) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SpacetimeWellSim from '../../../components/sims/SpacetimeWellSim.astro';
+
+## Einstein'ın "hayatımın en mutlu düşüncesi"
+
+Penceresiz bir uzay gemisinin içinde uyanıyorsun ve elindeki kalemi bıraktığında $9{,}8\ \text{m/s}^2$ ivmeyle yere düşüyor. Dünya'da duran bir odada mısın, yoksa uzay boşluğunda $9{,}8\ \text{m/s}^2$ ivmeyle yukarı hızlanan bir roketin içinde misin?
+
+Einstein 1907'de hiçbir deneyin bu ikisini ayırt edemeyeceğini fark etti (**Eşdeğerlik İlkesi**)! Ve bu basit düşünceden dev bir sonuç çıktı: hızlanan roketin yan duvarından giren bir ışık ışını tabana doğru **eğri** görünüyorsa, kütle çekimi de **ışığı bükmek zorundadır**!
+
+1915'te Einstein Genel Görelilik kuramını tamamladı: **“Madde uzay-zamana nasıl büküleceğini söyler; uzay-zaman da maddeye nasıl hareket edeceğini söyler.”**
+
+<Callout type="formul" title="Schwarzschild Yarıçapı ve Işığın Sapması">
+$M$ kütleli bir cismin kara deliğe dönüşmesi için sıkışması gereken olay ufku yarıçapı:
+$$
+R_s = \frac{2 G M}{c^2} \approx 3{,}0\ \text{km} \cdot \left(\frac{M}{M_\odot}\right)
+$$
+1919 güneş tutulmasında Arthur Eddington, Güneş'in kenarından geçen yıldız ışığının Einstein'ın öngördüğü tam **$1{,}75$ yay saniyesi** kadar saptığını ölçerek Genel Göreliliği doğruladı!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Işığın kütlesi sıfır olduğu hâlde neden bükülür?">
+Newton fiziğinde kütle çekimi yalnızca kütlesi olanlara etki eder. Genel Görelilikte ise ışık kütle çekimiyle "çekilmez"; bükülmüş uzay-zaman dokusunda mümkün olan en düz yolu (**jeodezik**) takip ederken yolu eğilir!
+</Callout>
+
+## Simülasyonla keşfet: Uzay-zaman dokusunu bük!
+
+Aşağıda bir yıldız/kara deliğin çevresindeki uzay-zaman ızgarası ve yanından geçen yıldız ışığı görünüyor. Şunları dene:
+
+1. Kütleyi **$M = 0\,M_\odot$** yap: ızgara tamamen düz ve sarı ışık ışınları dümdüz gidiyor.
+2. Kütleyi **$M = 10\,M_\odot$**'ye çıkar: merkezdeki cisim bir kara deliğe dönüşürken ızgaranın içeri çöktüğünü ve ışık ışınlarının şiddetle büküldüğünü (**kütle çekimsel mercekleme**) izle!
+
+<SpacetimeWellSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kütle arttıkça uzay-zamanın eğriliği derinleşir, Schwarzschild yarıçapı ($R_s \propto M$) büyür ve ışığın sapma açısı artar! James Webb Uzay Teleskobu bu etkiyi doğal bir "kozmik büyüteç" olarak kullanıp milyarlarca ışık yılı ötedeki galaksileri görüntüler.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Einstein Alan Denklemleri">
+Genel Göreliliğin kalbi tensör formundaki Einstein Alan Denklemleridir: $G_{\mu\nu} + \Lambda g_{\mu\nu} = \dfrac{8\pi G}{c^4} T_{\mu\nu}$. Sol taraf uzay-zamanın eğriliğini (metrik $g_{\mu\nu}$), sağ taraf ise enerji–momentum yoğunluğunu ($T_{\mu\nu}$) temsil eder.
+</Callout>
+
+<Example title="Çözümlü Örnek: Yıldızsal kara deliğin olay ufku">
+Güneş'in Schwarzschild yarıçapı $R_{s,\odot} \approx 3\ \text{km}$'dir. Kütlesi Güneş'in $10$ katı ($M = 10\,M_\odot$) olan bir kara deliğin olay ufku yarıçapı kaç km'dir?
+
+<Fragment slot="cozum">
+$R_s = 2GM/c^2$ kütle ile doğrudan orantılıdır:
+$$
+R_s = 10 \cdot 3\ \text{km} = 30\ \text{km}
+$$
+**Kontrol:** $30 / 10 = 3\ \text{km}/M_\odot$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Genel Görelilik kuramına göre kütlesiz olan **fotonların (ışığın)** büyük yıldızların yanından geçerken yön değiştirmesinin nedeni nedir?"
+  options={["Fotonun kütlesi vardır", "Kütle, uzay-zaman dokusunu büker ve ışık bükülmüş uzayda jeodezik yolu izler", "Yıldızların manyetik alanı ışığı çeker", "Uzaydaki hava ışığı kırar"]}
+  answer={1}
+  explanation="Genel Görelilikte kütle çekimi uzay-zamanın eğriliğidir; kütlesiz fotonlar bile bu bükülmüş geometride yol alırken sapar."
+/>
+
+<NumericQuestion
+  question="Kütlesi Güneş'in $4$ katı ($4\,M_\odot$) olan bir kara deliğin Schwarzschild yarıçapı yaklaşık kaç km'dir? ($1\,M_\odot \to 3\ \text{km}$)"
+  answer={12}
+  unit="km"
+  hint="$R_s \approx 3 \cdot (M / M_\odot)\ \text{km}$"
+  explanation="$R_s = 3 \cdot 4 = 12\ \text{km}$."
+/>
+
+<NumericQuestion
+  question="Kütlesi $20\,M_\odot$ olan bir kara deliğin olay ufku yarıçapı kaç km'dir? ($1\,M_\odot \to 3\ \text{km}$)"
+  answer={60}
+  unit="km"
+  hint="$3 \times 20$"
+  explanation="$R_s = 3 \cdot 20 = 60\ \text{km}$."
+/>
+
+## Özet
+
+- Eşdeğerlik İlkesi: İvmelenme ile düzgün kütle çekimi alanı yerel olarak ayırt edilemez.
+- Kütle uzay-zamanı büker; kara delik olay ufku $R_s = 2GM/c^2 \approx 3\ \text{km}\,(M/M_\odot)$.

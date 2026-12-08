@@ -1,0 +1,145 @@
+---
+// Nükleon Başına Bağlanma Enerjisi (B/A) Eğrisi: Füzyon Bölgesi · ⁵⁶Fe Zirvesi · Fisyon Bölgesi
+---
+
+<af-binding class="widget">
+  <div class="widget-header">⚛️ Simülasyon: Bağlanma Enerjisi Eğrisi (Neden Füzyon ve Fisyon Enerji Verir?)</div>
+  <div class="widget-body">
+    <canvas aria-label="Kütle numarasına göre nükleon başına bağlanma enerjisi grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kütle numarası A <output data-for="A" data-unit=""></output></label>
+        <input type="range" name="A" min="2" max="238" step="1" value="56" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-a="2">²H (Döteryum)</button>
+      <button type="button" class="btn-sm" data-a="4">⁴He (Helyum)</button>
+      <button type="button" class="btn-sm" data-a="56">⁵⁶Fe (Demir — Zirve)</button>
+      <button type="button" class="btn-sm" data-a="235">²³⁵U (Uranyum)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Seçili çekirdek: <b data-r="name">⁵⁶Fe</b></span>
+      <span class="readout">Bağlanma B/A ≈ <b data-r="ba">8,79</b> MeV</span>
+      <span class="readout">Bölge: <b data-r="zone">En Kararlı Zirve</b></span>
+    </div>
+    <p class="sim-note">Doğadaki tüm çekirdekler <b>Demir-56 zirvesine (8,8 MeV)</b> doğru tırmanmak ister: hafif çekirdekler <b>birleşerek (füzyon)</b>, ağır çekirdekler ise <b>bölünerek (fisyon)</b> devasa enerji açığa çıkarır!</p>
+  </div>
+</af-binding>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  // Gerçekçi yarı-deneysel bağlanma enerjisi eğrisi (MeV/nükleon)
+  const pts: [number, number][] = [
+    [2, 1.11], [3, 2.83], [4, 7.07], [7, 5.6], [12, 7.68], [16, 7.98],
+    [24, 8.26], [40, 8.55], [56, 8.79], [62, 8.79], [90, 8.71],
+    [120, 8.52], [160, 8.21], [200, 7.90], [235, 7.59], [238, 7.57],
+  ];
+  function evalBA(A: number): number {
+    if (A <= pts[0][0]) return pts[0][1];
+    for (let i = 1; i < pts.length; i++) {
+      if (A <= pts[i][0]) {
+        const [a0, b0] = pts[i - 1], [a1, b1] = pts[i];
+        return b0 + ((A - a0) / (a1 - a0)) * (b1 - b0);
+      }
+    }
+    return pts[pts.length - 1][1];
+  }
+  const labels: Record<number, string> = { 2: '²H', 4: '⁴He', 12: '¹²C', 16: '¹⁶O', 56: '⁵⁶Fe', 235: '²³⁵U', 238: '²³⁸U' };
+
+  class AfBinding extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const AIn = bindRange(this, 'A', () => draw(), 0);
+      const slider = this.querySelector<HTMLInputElement>('input[name="A"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-a]').forEach((b) =>
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.a!;
+          slider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const padL = 48, padR = 20, padT = 24, padB = 34;
+        const gw = W - padL - padR, gh = H - padT - padB;
+        const X = (A: number) => padL + (A / 240) * gw;
+        const Y = (ba: number) => padT + gh - (ba / 10) * gh;
+
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(padL, padT, gw, gh); ctx.strokeRect(padL, padT, gw, gh);
+
+        // Bölgeler: Füzyon (A < 56) ve Fisyon (A > 56)
+        ctx.fillStyle = c.success; ctx.globalAlpha = 0.08;
+        ctx.fillRect(padL, padT, X(56) - padL, gh);
+        ctx.fillStyle = c.accent; ctx.globalAlpha = 0.08;
+        ctx.fillRect(X(56), padT, padL + gw - X(56), gh);
+        ctx.globalAlpha = 1;
+
+        // 56Fe dikey zirve çizgisi
+        ctx.strokeStyle = c.muted; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(X(56), padT); ctx.lineTo(X(56), padT + gh); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Eğri
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        pts.forEach(([a, b], i) => { i ? ctx.lineTo(X(a), Y(b)) : ctx.moveTo(X(a), Y(b)); });
+        ctx.stroke();
+
+        // Seçili A noktası
+        const A = Math.round(AIn());
+        const ba = evalBA(A);
+        ctx.fillStyle = A < 52 ? c.success : A > 62 ? c.danger : c.primary;
+        ctx.beginPath(); ctx.arc(X(A), Y(ba), 6.5, 0, Math.PI * 2); ctx.fill();
+
+        // Etiketler
+        ctx.fillStyle = c.success; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('← Füzyon (Birleşme)', padL + 6, padT + 15);
+        ctx.fillStyle = c.accent; ctx.textAlign = 'right';
+        ctx.fillText('Fisyon (Bölünme) →', padL + gw - 6, padT + 15);
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText('10 MeV', padL - 6, padT + 8);
+        ctx.fillText('5', padL - 6, Y(5) + 4);
+        ctx.fillText('0', padL - 6, padT + gh);
+        ctx.textAlign = 'center';
+        [0, 56, 120, 180, 235].forEach((v) => ctx.fillText(String(v), X(v), padT + gh + 16));
+
+        out('name').textContent = labels[A] ? `${labels[A]} (A=${A})` : `A = ${A}`;
+        out('ba').textContent = fmt(ba, 2);
+        out('zone').textContent = A < 52 ? 'Füzyon Bölgesi' : A > 62 ? 'Fisyon Bölgesi' : 'Demir Zirvesi (En Kararlı)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-binding')) customElements.define('af-binding', AfBinding);
+</script>
+
+<style>
+  af-binding { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

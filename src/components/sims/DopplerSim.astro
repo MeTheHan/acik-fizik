@@ -1,0 +1,152 @@
+---
+// Doppler Olayı ve Sonik Patlama (Mach konisi) simülasyonu
+---
+
+<af-doppler class="widget">
+  <div class="widget-header">🚑 Simülasyon: Doppler Olayı ve Sonik Patlama</div>
+  <div class="widget-body">
+    <canvas aria-label="Hareketli ses kaynağından yayılan dairesel ses dalgaları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Kaynak hızı v<sub>s</sub> / v<sub>ses</sub> (Mach) <output data-for="M" data-unit="Mach"></output></label>
+        <input type="range" name="M" min="0" max="1.4" step="0.05" value="0.5" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">⏸ Duraklat</button>
+      <button class="btn btn-ghost" data-m="0">🧍 Durgun (0)</button>
+      <button class="btn btn-ghost" data-m="0.5">🚑 Ambulans (0,5)</button>
+      <button class="btn btn-ghost" data-m="1">💥 Ses hızı (Mach 1)</button>
+      <button class="btn btn-ghost" data-m="1.3">✈️ Süpersonik (1,3)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kaynak f₀ = <b>500</b> Hz</span>
+      <span class="readout">Öndeki gözlemci f<sub>ön</sub> = <b data-r="ff">0</b> Hz</span>
+      <span class="readout">Arkadaki gözlemci f<sub>arka</sub> = <b data-r="fb">0</b> Hz</span>
+      <span class="readout" data-r="mode">Doppler kayması</span>
+    </div>
+  </div>
+</af-doppler>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  const C_PX = 95; // ses dalgasının büyüme hızı (px/s)
+  const F0 = 500;
+
+  class AfDoppler extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let sx = 0, emitAcc = 0, running = true, last = performance.now();
+      let waves: { x: number; r: number }[] = [];
+
+      const reset = () => {
+        sx = cv.width * (MIn() === 0 ? 0.5 : 0.15);
+        waves = []; emitAcc = 0;
+        draw();
+      };
+      const MIn = bindRange(this, 'M', reset, 2);
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+      sx = cv.width * 0.15;
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const cy = H / 2;
+        const M = MIn();
+
+        // Dalga çemberleri
+        waves.forEach((w) => {
+          const alpha = Math.max(0, 1 - w.r / (W * 0.65));
+          ctx.strokeStyle = c.primary;
+          ctx.globalAlpha = alpha * 0.85;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.arc(w.x, cy, w.r, 0, Math.PI * 2);
+          ctx.stroke();
+        });
+        ctx.globalAlpha = 1;
+
+        // Süpersonik ise Mach konisini hafifçe vurgula
+        if (M > 1.02) {
+          const sinA = 1 / M;
+          const ang = Math.asin(sinA);
+          const len = Math.min(W * 0.5, Math.max(40, sx));
+          ctx.strokeStyle = c.danger; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(sx, cy); ctx.lineTo(sx - len * Math.cos(ang), cy - len * Math.sin(ang));
+          ctx.moveTo(sx, cy); ctx.lineTo(sx - len * Math.cos(ang), cy + len * Math.sin(ang));
+          ctx.stroke(); ctx.setLineDash([]);
+        }
+
+        // Gözlemci etiketleri
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui';
+        ctx.textAlign = 'left'; ctx.fillText('👂 Arkadaki (kalın ses)', 10, 18);
+        ctx.textAlign = 'right'; ctx.fillText('Öndeki (ince ses) 👂', W - 10, 18);
+
+        // Ses kaynağı (ambulans/jet)
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.roundRect(sx - 14, cy - 8, 28, 16, 4); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(M >= 1 ? 'JET' : 'S', sx, cy + 3);
+
+        // Frekans hesapları
+        const fBack = F0 / (1 + M);
+        out('fb').textContent = fmt(fBack, 0);
+        if (M < 0.99) {
+          out('ff').textContent = fmt(F0 / (1 - M), 0);
+          out('mode').textContent = M === 0 ? '⚪ Simetrik dalgalar' : '🔊 Önde sıkışıyor, arkada seyreliyor';
+        } else {
+          out('ff').textContent = '∞ (şok!)';
+          out('mode').textContent = M < 1.03 ? '💥 Ses duvarı! (Mach 1)' : '✈️ Süpersonik — Mach konisi!';
+        }
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (running) {
+          const M = MIn();
+          const vs = M * C_PX;
+          sx += vs * dt;
+          if (M > 0 && sx > cv.width + 20) { sx = 20; waves = []; }
+          emitAcc += dt;
+          if (emitAcc >= 0.28) {
+            emitAcc -= 0.28;
+            waves.push({ x: sx, r: 2 });
+          }
+          waves.forEach((w) => (w.r += C_PX * dt));
+          waves = waves.filter((w) => w.r < cv.width * 0.7);
+        }
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      playBtn.addEventListener('click', () => {
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-m]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="M"]')!;
+          inp.value = b.dataset.m!;
+          inp.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-doppler')) customElements.define('af-doppler', AfDoppler);
+</script>
+
+<style>
+  af-doppler { display: block; }
+</style>

@@ -1,0 +1,175 @@
+---
+// İş simülasyonu: açılı kuvvetle çekilen kutu + Fx–x grafiğinin altındaki alan
+---
+
+<af-work class="widget">
+  <div class="widget-header">🧳 Simülasyon: Kuvvetin Yaptığı İş</div>
+  <div class="widget-body">
+    <canvas aria-label="İple açılı çekilen kutu ve kuvvet-konum grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Çekme kuvveti F <output data-for="F" data-unit="N"></output></label>
+        <input type="range" name="F" min="0" max="100" step="1" value="50" />
+      </div>
+      <div class="control">
+        <label>İpin açısı θ <output data-for="th" data-unit="°"></output></label>
+        <input type="range" name="th" min="0" max="90" step="1" value="37" />
+      </div>
+      <div class="control">
+        <label>Sürtünme katsayısı μ <output data-for="mu"></output></label>
+        <input type="range" name="mu" min="0" max="0.6" step="0.01" value="0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">▶ Çek (10 m)</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Başa al</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yol x = <b data-r="x">0</b> m</span>
+      <span class="readout" style="--c:var(--primary)">W<sub>F</sub> = <b data-r="WF">0</b> J</span>
+      <span class="readout">W<sub>sürtünme</sub> = <b data-r="Wf">0</b> J</span>
+      <span class="readout">W<sub>yerçekimi</sub> = W<sub>N</sub> = <b>0</b> J</span>
+      <span class="readout">W<sub>net</sub> = <b data-r="Wn">0</b> J</span>
+      <span class="readout">E<sub>k</sub> = ½mv² = <b data-r="Ek">0</b> J</span>
+    </div>
+    <p class="sim-note">Kutunun kütlesi 10 kg, g = 9,8 m/s². W<sub>net</sub> ile kazanılan kinetik enerjinin her an eşit olduğuna dikkat et — bu, bir sonraki dersin konusu: <b>iş–enerji teoremi</b>!</p>
+  </div>
+</af-work>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8, M = 10, D = 10;
+
+  class AfWork extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let x = 0, v = 0, running = false, last = 0, WF = 0, Wf = 0;
+      let hist: { x: number; fx: number }[] = [];
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const reset = () => { x = 0; v = 0; WF = 0; Wf = 0; hist = []; running = false; playBtn.textContent = '▶ Çek (10 m)'; draw(); };
+      const F = bindRange(this, 'F', () => draw(), 0);
+      const th = bindRange(this, 'th', () => draw(), 0);
+      const mu = bindRange(this, 'mu', () => draw(), 2);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.62);
+
+      const phys = () => {
+        const rad = (th() * Math.PI) / 180;
+        const fx = F() * Math.cos(rad), fy = F() * Math.sin(rad);
+        const N = Math.max(0, M * G - fy);
+        const fmax = mu() * N;
+        const moving = v > 1e-6 || fx > fmax + 1e-9;
+        const f = moving ? fmax : fx;
+        return { rad, fx, fy, N, f, moving, a: moving ? (fx - fmax) / M : 0 };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const p = phys();
+        ctx.clearRect(0, 0, W, H);
+        const topH = H * 0.5, floorY = topH - 24, pad = 30;
+        const sx = (xx: number) => pad + 20 + (xx / D) * (W - 2 * pad - 80);
+        // Zemin
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, floorY); ctx.lineTo(W, floorY); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        for (let m = 0; m <= D; m += 2) {
+          ctx.beginPath(); ctx.moveTo(sx(m), floorY); ctx.lineTo(sx(m), floorY + 5); ctx.stroke();
+          ctx.fillText(m + ' m', sx(m), floorY + 17);
+        }
+        // Kutu
+        const bw = 46, bx = sx(x) - bw / 2, by = floorY - bw;
+        ctx.fillStyle = c.accent; ctx.beginPath(); ctx.roundRect(bx, by, bw, bw, 6); ctx.fill();
+        const cx = sx(x), cy = by + bw / 2;
+        // Kuvvet ve bileşenleri
+        const k = 1.1;
+        const tipX = cx + Math.cos(p.rad) * F() * k, tipY = cy - Math.sin(p.rad) * F() * k;
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tipX, tipY); ctx.stroke();
+        arrow(ctx, cx, cy, tipX, tipY, c.primary, 'F');
+        if (th() > 0 && th() < 90) {
+          ctx.setLineDash([4, 3]);
+          arrow(ctx, cx, cy, cx + p.fx * k, cy, c.success, 'F cosθ', 2);
+          arrow(ctx, cx, cy, cx, cy - p.fy * k, c.muted, 'F sinθ', 1.5);
+          ctx.setLineDash([]);
+          ctx.strokeStyle = c.accent; ctx.beginPath(); ctx.arc(cx, cy, 22, -p.rad, 0); ctx.stroke();
+        }
+        if (p.f > 0.5) arrow(ctx, cx, floorY - 3, cx - p.f * k, floorY - 3, c.danger, 'f');
+        // Yer değiştirme oku
+        if (x > 0.05) arrow(ctx, sx(0), floorY + 30, sx(x), floorY + 30, c.text, 'd', 1.5);
+
+        // Alt panel: Fx–x grafiği (alan = iş)
+        const gx = 50, gy = topH + 22, gw = W - gx - 16, gh = H - gy - 26;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+        const fMax = 100;
+        const X = (xx: number) => gx + (xx / D) * gw, Y = (ff: number) => gy + gh - (ff / fMax) * gh;
+        ctx.fillStyle = c.primary; ctx.globalAlpha = 0.28;
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+        hist.forEach((h) => ctx.lineTo(X(h.x), Y(h.fx)));
+        ctx.lineTo(X(x), Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2; ctx.beginPath();
+        hist.forEach((h, i) => (i ? ctx.lineTo(X(h.x), Y(h.fx)) : ctx.moveTo(X(h.x), Y(h.fx))));
+        ctx.stroke();
+        // Mevcut Fx seviyesi
+        ctx.setLineDash([4, 4]); ctx.strokeStyle = c.success;
+        ctx.beginPath(); ctx.moveTo(gx, Y(p.fx)); ctx.lineTo(gx + gw, Y(p.fx)); ctx.stroke(); ctx.setLineDash([]);
+        ctx.fillStyle = c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('F cosθ (N) – x (m) grafiği · taralı alan = W_F', gx + 6, gy + 14);
+        ctx.textAlign = 'right';
+        ctx.fillText('100', gx - 4, gy + 10); ctx.fillText('0', gx - 4, gy + gh);
+        ctx.textAlign = 'center';
+        for (let m = 0; m <= D; m += 2) ctx.fillText(String(m), X(m), gy + gh + 14);
+        if (WF > 1) {
+          ctx.fillStyle = c.primary; ctx.font = 'bold 14px system-ui';
+          ctx.fillText(`Alan = ${fmt(WF, 0)} J`, X(Math.max(x / 2, 0.8)), Y(Math.max(p.fx / 2, 8)));
+        }
+
+        r('x').textContent = fmt(x, 2);
+        r('WF').textContent = fmt(WF, 1);
+        r('Wf').textContent = fmt(-Wf, 1);
+        r('Wn').textContent = fmt(WF - Wf, 1);
+        r('Ek').textContent = fmt(0.5 * M * v * v, 1);
+        if (!running && x === 0 && !p.moving && F() > 0)
+          r('x').textContent = '0 (kutu kımıldamıyor → iş = 0)';
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const steps = 10;
+        for (let i = 0; i < steps; i++) {
+          const h = dt / steps, p = phys();
+          if (!p.moving) { running = false; break; }
+          const v2 = v + p.a * h;
+          const dx = Math.max(0, (v + v2) / 2 * h);
+          v = Math.max(0, v2);
+          const dxc = Math.min(dx, D - x);
+          WF += p.fx * dxc; Wf += p.f * dxc; x += dxc;
+          hist.push({ x, fx: p.fx });
+          if (x >= D) { running = false; break; }
+        }
+        draw();
+        if (running) requestAnimationFrame(loop);
+        else playBtn.textContent = '▶ Çek (10 m)';
+      };
+      playBtn.addEventListener('click', () => {
+        if (x >= D) reset();
+        if (!phys().moving) { draw(); return; }
+        if (!hist.length) hist.push({ x: 0, fx: phys().fx });
+        running = true; playBtn.textContent = '…çekiliyor'; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.62); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-work')) customElements.define('af-work', AfWork);
+</script>
+
+<style>
+  af-work { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

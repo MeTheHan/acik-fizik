@@ -1,0 +1,133 @@
+---
+// Pascal Prensibi ve Hidrolik Kriko: F1/A1 = F2/A2 (küçük kuvvetle araba kaldırma!)
+---
+
+<af-hydraulic class="widget">
+  <div class="widget-header">🚗 Simülasyon: Hidrolik Kriko (Pascal Prensibi)</div>
+  <div class="widget-body">
+    <canvas aria-label="Küçük ve büyük pistonlu hidrolik kriko sistemi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Uygulanan kuvvet F₁ <output data-for="F1" data-unit="N"></output></label>
+        <input type="range" name="F1" min="50" max="500" step="10" value="200" />
+      </div>
+      <div class="control">
+        <label>Büyük / Küçük alan oranı (A₂/A₁) <output data-for="ratio" data-unit="×"></output></label>
+        <input type="range" name="ratio" min="2" max="20" step="1" value="10" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="press">⬇️ Küçük pistonu it!</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Başa al</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sıvı basıncı P = F₁/A₁ = <b data-r="P">0</b> kPa</span>
+      <span class="readout">Kaldırma kuvveti F₂ = <b data-r="F2">0</b> N</span>
+      <span class="readout">Kaldırılabilecek kütle = <b data-r="m">0</b> kg</span>
+      <span class="readout">Yol: d₁ = 10 cm → d₂ = <b data-r="d2">0</b> cm</span>
+    </div>
+    <p class="sim-note">Enerjiden kazanç yoktur: F₂, <b>10 kat</b> büyüyorsa büyük piston <b>10 kat daha az</b> yükselir (F₁d₁ = F₂d₂)!</p>
+  </div>
+</af-hydraulic>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfHydraulic extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let push = 0, targetPush = 0, last = performance.now();
+      const F1In = bindRange(this, 'F1', () => draw(), 0);
+      const ratIn = bindRange(this, 'ratio', () => draw(), 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.52);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const F1 = F1In(), R = ratIn();
+        const F2 = F1 * R;
+        const A1 = 0.01; // 100 cm²
+        const P_kpa = F1 / A1 / 1000;
+
+        const botY = H - 24, pipeH = 26;
+        const w1 = 42;
+        const w2 = Math.min(W * 0.34, 48 + R * 4.5);
+        const x1 = W * 0.24 - w1 / 2;
+        const x2 = W * 0.68 - w2 / 2;
+
+        const dy1 = push * 48; // sol piston aşağı iner
+        const dy2 = (dy1 / R) * 2.2; // sağ piston daha az yükselir (görsel ölçekli)
+        const y1 = H * 0.4 + dy1;
+        const y2 = H * 0.52 - dy2;
+
+        // Hidrolik sıvı (mavi)
+        ctx.fillStyle = 'rgba(25, 113, 194, 0.35)';
+        ctx.fillRect(x1, y1, w1, botY - y1);
+        ctx.fillRect(x2, y2, w2, botY - y2);
+        ctx.fillRect(x1, botY - pipeH, x2 + w2 - x1, pipeH);
+
+        // Kap duvarları
+        ctx.strokeStyle = c.text; ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x1, H * 0.22); ctx.lineTo(x1, botY); ctx.lineTo(x2 + w2, botY); ctx.lineTo(x2 + w2, H * 0.22);
+        ctx.moveTo(x1 + w1, H * 0.22); ctx.lineTo(x1 + w1, botY - pipeH); ctx.lineTo(x2, botY - pipeH); ctx.lineTo(x2, H * 0.22);
+        ctx.stroke();
+
+        // Pistonlar
+        ctx.fillStyle = c.muted;
+        ctx.fillRect(x1 + 2, y1 - 10, w1 - 4, 10);
+        ctx.fillRect(x2 + 2, y2 - 10, w2 - 4, 10);
+
+        // Sağ pistondaki araba
+        const cx2 = x2 + w2 / 2, carY = y2 - 10;
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.roundRect(cx2 - 36, carY - 22, 72, 18, 6); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(cx2 - 20, carY - 34, 40, 14, 5); ctx.fill();
+        ctx.fillStyle = c.text;
+        ctx.beginPath(); ctx.arc(cx2 - 20, carY - 4, 5, 0, Math.PI * 2); ctx.arc(cx2 + 20, carY - 4, 5, 0, Math.PI * 2); ctx.fill();
+
+        // Kuvvet okları
+        arrow(ctx, x1 + w1 / 2, y1 - 54, x1 + w1 / 2, y1 - 12, c.primary, `F₁=${F1}N`, 2.5);
+        arrow(ctx, cx2, y2 + 34, cx2, y2 + 2, c.success, `F₂=${F2}N`, 3);
+
+        ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`A₁`, x1 + w1 / 2, botY - 8);
+        ctx.fillText(`A₂ = ${R}·A₁`, cx2, botY - 8);
+        ctx.fillStyle = c.primary;
+        ctx.fillText(`Basınç her noktada eşit: P = ${fmt(P_kpa, 1)} kPa`, W * 0.45, botY - 8);
+
+        out('P').textContent = fmt(P_kpa, 1);
+        out('F2').textContent = fmt(F2, 0);
+        out('m').textContent = fmt(F2 / 10, 0);
+        out('d2').textContent = fmt(10 / R, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (Math.abs(targetPush - push) > 0.002) {
+          push += (targetPush - push) * Math.min(1, dt * 6);
+          draw();
+        }
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="press"]')!.addEventListener('click', () => { targetPush = 1; });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', () => { targetPush = 0; });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.52); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-hydraulic')) customElements.define('af-hydraulic', AfHydraulic);
+</script>
+
+<style>
+  af-hydraulic { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

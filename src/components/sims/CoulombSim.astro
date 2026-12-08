@@ -1,0 +1,194 @@
+---
+// Coulomb Yasası ve Elektrik Alanı: sürüklenebilir iki yük + canlı elektrik alan vektör haritası
+---
+
+<af-coulomb class="widget">
+  <div class="widget-header">⚡ Simülasyon: Coulomb Kuvveti ve Elektrik Alanı</div>
+  <div class="widget-body">
+    <p class="sim-hint">👆 <b>q₁ ve q₂ yüklerini fareyle/parmağınla sürükle!</b> Arka plandaki oklar o noktadaki <b>elektrik alan yönünü</b> gösterir.</p>
+    <canvas aria-label="Sürüklenebilir iki elektrik yükü, elektrik alan vektörleri ve Coulomb kuvvet okları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>1. yük q₁ <output data-for="q1" data-unit="μC"></output></label>
+        <input type="range" name="q1" min="-6" max="6" step="1" value="4" />
+      </div>
+      <div class="control">
+        <label>2. yük q₂ <output data-for="q2" data-unit="μC"></output></label>
+        <input type="range" name="q2" min="-6" max="6" step="1" value="-4" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-preset="dipole">🧲 Zıt yükler (Dipol)</button>
+      <button class="btn btn-ghost" data-preset="repel">💥 Aynı yükler (+ / +)</button>
+      <button class="btn btn-ghost" data-preset="double">📏 Uzaklığı 2 katına çıkar</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Uzaklık r = <b data-r="r">0</b> cm</span>
+      <span class="readout">Kuvvet |F| = <b data-r="F">0</b> N</span>
+      <span class="readout" data-r="type">Çekme</span>
+    </div>
+  </div>
+</af-coulomb>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  const K_E = 8.99e9; // N·m²/C²
+
+  class AfCoulomb extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      canvas.style.touchAction = 'none';
+      // Konumlar normalize [0..1] x [0..1]
+      let p1 = { x: 0.32, y: 0.5 }, p2 = { x: 0.68, y: 0.5 };
+      let drag = 0; // 0: yok, 1: p1, 2: p2
+
+      const setVal = (name: string, val: number) => {
+        const inp = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+        inp.value = String(val);
+        inp.dispatchEvent(new Event('input'));
+      };
+      const q1In = bindRange(this, 'q1', () => draw(), 0);
+      const q2In = bindRange(this, 'q2', () => draw(), 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      const pxToCm = (dpx: number) => (dpx / cv.width) * 40; // tuval genişliği = 40 cm
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ctx.fillStyle = c.bg;
+        ctx.fillRect(0, 0, W, H);
+
+        const x1 = p1.x * W, y1 = p1.y * H;
+        const x2 = p2.x * W, y2 = p2.y * H;
+        const q1 = q1In(), q2 = q2In();
+
+        // Elektrik alan vektör ızgarası
+        const cols = 15, rows = 8;
+        for (let i = 1; i < cols; i++) {
+          for (let j = 1; j < rows; j++) {
+            const gx = (i / cols) * W, gy = (j / rows) * H;
+            let ex = 0, ey = 0;
+            const addE = (qx: number, qy: number, q: number) => {
+              const dx = gx - qx, dy = gy - qy;
+              const r2 = dx * dx + dy * dy;
+              if (r2 < 520) return;
+              const r = Math.sqrt(r2);
+              ex += (q * dx) / (r2 * r);
+              ey += (q * dy) / (r2 * r);
+            };
+            addE(x1, y1, q1);
+            addE(x2, y2, q2);
+            const emag = Math.hypot(ex, ey);
+            if (emag > 1e-6) {
+              const len = Math.min(18, Math.max(7, Math.log1p(emag * 8e4) * 4.5));
+              const ux = ex / emag, uy = ey / emag;
+              ctx.globalAlpha = Math.min(0.75, 0.25 + emag * 1.4e4);
+              arrow(ctx, gx - ux * len * 0.4, gy - uy * len * 0.4, gx + ux * len * 0.6, gy + uy * len * 0.6, c.muted, undefined, 1.4);
+              ctx.globalAlpha = 1;
+            }
+          }
+        }
+
+        // Mesafe çizgisi
+        const dx = x2 - x1, dy = y2 - y1;
+        const dpx = Math.max(24, Math.hypot(dx, dy));
+        const rCm = pxToCm(dpx);
+        const rM = rCm / 100;
+        const F = (K_E * Math.abs(q1 * 1e-6 * q2 * 1e-6)) / (rM * rM);
+        const ux = dx / dpx, uy = dy / dpx;
+
+        ctx.strokeStyle = c.border; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.muted; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`r = ${fmt(rCm, 1)} cm`, (x1 + x2) / 2, (y1 + y2) / 2 - 10);
+
+        // Kuvvet okları (itme veya çekme)
+        if (q1 !== 0 && q2 !== 0) {
+          const sign = q1 * q2 > 0 ? -1 : 1; // +1: çekme (birbirine doğru), -1: itme (dışa)
+          const flen = Math.min(80, Math.max(18, Math.sqrt(F) * 14));
+          arrow(ctx, x1, y1, x1 + sign * ux * flen, y1 + sign * uy * flen, c.accent, 'F₁₂', 2.8);
+          arrow(ctx, x2, y2, x2 - sign * ux * flen, y2 - sign * uy * flen, c.accent, 'F₂₁', 2.8);
+        }
+
+        // Yük topları
+        const drawQ = (x: number, y: number, q: number, label: string) => {
+          const rad = 16 + Math.abs(q) * 1.4;
+          ctx.fillStyle = q > 0 ? c.danger : q < 0 ? c.primary : c.muted;
+          ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(q > 0 ? `+${q}` : String(q), x, y);
+          ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui';
+          ctx.fillText(label, x, y + rad + 13);
+        };
+        drawQ(x1, y1, q1, 'q₁');
+        drawQ(x2, y2, q2, 'q₂');
+
+        out('r').textContent = fmt(rCm, 1);
+        out('F').textContent = fmt(F, 2);
+        out('type').textContent =
+          q1 === 0 || q2 === 0 ? '⚪ Yüksüz (F = 0)' : q1 * q2 < 0 ? '🧲 Zıt işaret → Birbirini ÇEKER' : '💥 Aynı işaret → Birbirini İTER';
+      };
+
+      const toNorm = (e: PointerEvent) => {
+        const b = canvas.getBoundingClientRect();
+        return { x: Math.max(0.08, Math.min(0.92, (e.clientX - b.left) / b.width)), y: Math.max(0.12, Math.min(0.88, (e.clientY - b.top) / b.height)) };
+      };
+      canvas.addEventListener('pointerdown', (e) => {
+        const b = canvas.getBoundingClientRect();
+        const lx = e.clientX - b.left, ly = e.clientY - b.top;
+        if (Math.hypot(lx - p1.x * b.width, ly - p1.y * b.height) < 28) drag = 1;
+        else if (Math.hypot(lx - p2.x * b.width, ly - p2.y * b.height) < 28) drag = 2;
+        if (drag) canvas.setPointerCapture(e.pointerId);
+      });
+      canvas.addEventListener('pointermove', (e) => {
+        if (!drag) {
+          const b = canvas.getBoundingClientRect();
+          const lx = e.clientX - b.left, ly = e.clientY - b.top;
+          const near = Math.hypot(lx - p1.x * b.width, ly - p1.y * b.height) < 28 || Math.hypot(lx - p2.x * b.width, ly - p2.y * b.height) < 28;
+          canvas.style.cursor = near ? 'grab' : 'default';
+          return;
+        }
+        const n = toNorm(e);
+        if (drag === 1) p1 = n; else p2 = n;
+        draw();
+      });
+      const end = () => { drag = 0; };
+      canvas.addEventListener('pointerup', end);
+      canvas.addEventListener('pointercancel', end);
+
+      this.querySelectorAll<HTMLButtonElement>('[data-preset]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const pr = b.dataset.preset;
+          if (pr === 'dipole') { p1 = { x: 0.35, y: 0.5 }; p2 = { x: 0.65, y: 0.5 }; setVal('q1', 4); setVal('q2', -4); }
+          if (pr === 'repel') { p1 = { x: 0.35, y: 0.5 }; p2 = { x: 0.65, y: 0.5 }; setVal('q1', 4); setVal('q2', 4); }
+          if (pr === 'double') {
+            const mx = (p1.x + p2.x) / 2, my = (p1.y + p2.y) / 2;
+            const dx = p2.x - p1.x, dy = p2.y - p1.y;
+            const len = Math.hypot(dx, dy);
+            const target = len < 0.42 ? len * 2 : 0.25;
+            const ux = dx / (len || 1), uy = dy / (len || 1);
+            p1 = { x: Math.max(0.08, Math.min(0.92, mx - ux * target / 2)), y: Math.max(0.12, Math.min(0.88, my - uy * target / 2)) };
+            p2 = { x: Math.max(0.08, Math.min(0.92, mx + ux * target / 2)), y: Math.max(0.12, Math.min(0.88, my + uy * target / 2)) };
+            draw();
+          }
+        }),
+      );
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-coulomb')) customElements.define('af-coulomb', AfCoulomb);
+</script>
+
+<style>
+  af-coulomb { display: block; }
+  .sim-hint { font-size: 0.9rem; color: var(--text-muted); margin: 0 0 0.7em; }
+</style>

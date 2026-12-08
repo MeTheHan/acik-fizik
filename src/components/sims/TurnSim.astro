@@ -1,0 +1,177 @@
+---
+// Yatay virajda savrulma simülasyonu: v_maks = sqrt(mu * g * r)
+---
+
+<af-turn class="widget">
+  <div class="widget-header">🏎️ Simülasyon: Virajda Savrulma Testi</div>
+  <div class="widget-body">
+    <canvas aria-label="Kuşbakışı viraj pistinde dönen yarış arabası ve sürtünme göstergesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Arabanın hızı v <output data-for="v" data-unit="m/s"></output></label>
+        <input type="range" name="v" min="5" max="35" step="1" value="18" />
+      </div>
+      <div class="control">
+        <label>Viraj yarıçapı r <output data-for="r" data-unit="m"></output></label>
+        <input type="range" name="r" min="20" max="100" step="5" value="50" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="go">🏁 Viraja gir!</button>
+      <button class="btn btn-ghost" data-mu="0.8">☀️ Kuru asfalt (μ=0,8)</button>
+      <button class="btn btn-ghost" data-mu="0.4">🌧️ Islak yol (μ=0,4)</button>
+      <button class="btn btn-ghost" data-mu="0.15">🧊 Buzlu yol (μ=0,15)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Gereken a<sub>m</sub> = v²/r = <b data-r="am">0</b> m/s²</span>
+      <span class="readout">Maks. sürtünme μg = <b data-r="amax">0</b> m/s²</span>
+      <span class="readout">Güvenli sınır v<sub>maks</sub> = <b data-r="vmax">0</b> m/s</span>
+      <span class="readout" data-r="state">Hazır</span>
+    </div>
+  </div>
+</af-turn>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8;
+
+  class AfTurn extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let mu = 0.8, ang = -Math.PI / 2, x = 0, y = 0, vx = 0, vy = 0;
+      let skidding = false, running = false, last = 0;
+      let skids: { x: number; y: number }[] = [];
+
+      const reset = () => {
+        ang = -Math.PI * 0.85;
+        skidding = false; running = false; skids = [];
+        const r = rIn();
+        x = r * Math.cos(ang); y = r * Math.sin(ang);
+        vx = -vIn() * Math.sin(ang); vy = vIn() * Math.cos(ang);
+        draw();
+      };
+
+      const vIn = bindRange(this, 'v', reset, 0);
+      const rIn = bindRange(this, 'r', reset, 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const v = vIn(), r = rIn();
+        const am = (v * v) / r, amax = mu * G, vmax = Math.sqrt(mu * G * r);
+        const safe = v <= vmax + 1e-6;
+
+        const cx = W * 0.42, cy = H * 0.54;
+        const S = (Math.min(W * 0.72, H) * 0.36) / r; // pist ekrana hep güzel otursun
+        const X = (mx: number) => cx + mx * S;
+        const Y = (my: number) => cy + my * S;
+
+        // Çimen / zemin + Asfalt viraj pisti
+        ctx.strokeStyle = mu <= 0.2 ? '#a5d8ff' : mu <= 0.5 ? '#495057' : '#343a40';
+        ctx.lineWidth = 34;
+        ctx.beginPath(); ctx.arc(cx, cy, r * S, 0, Math.PI * 2); ctx.stroke();
+        ctx.strokeStyle = '#fff'; ctx.setLineDash([8, 8]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, r * S, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Merkez
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`r = ${r} m`, cx, cy + 4);
+
+        // Tekerlek izi (savrulurken)
+        if (skids.length > 1) {
+          ctx.strokeStyle = c.danger; ctx.lineWidth = 3; ctx.globalAlpha = 0.75;
+          ctx.beginPath();
+          skids.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
+          ctx.stroke(); ctx.globalAlpha = 1;
+        }
+
+        // Araba
+        const heading = Math.atan2(vy, vx);
+        ctx.save();
+        ctx.translate(X(x), Y(y));
+        ctx.rotate(heading);
+        ctx.fillStyle = skidding ? c.danger : c.primary;
+        ctx.beginPath(); ctx.roundRect(-14, -8, 28, 16, 4); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.fillRect(4, -5, 6, 10); // ön cam
+        ctx.restore();
+
+        // Merkezcil sürtünme vektörü (merkeze doğru)
+        const dirToCenter = Math.atan2(cy - Y(y), cx - X(x));
+        const fLen = Math.min(45, (Math.min(am, amax) / 10) * 45);
+        if (!skidding && running) {
+          arrow(ctx, X(x), Y(y), X(x) + Math.cos(dirToCenter) * fLen, Y(y) + Math.sin(dirToCenter) * fLen, c.success, 'fₛ', 2.2);
+        }
+
+        // Sağ panel: Tutunma (sürtünme) barometresi
+        const bx = W * 0.82, bw = 28, top = 34, bot = H - 34, bh = bot - top;
+        const ratio = Math.min(1.5, am / Math.max(amax, 0.01));
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(bx, top, bw, bh); ctx.strokeRect(bx, top, bw, bh);
+        const limitY = bot - (1 / 1.5) * bh;
+        const fillH = (ratio / 1.5) * bh;
+        ctx.fillStyle = safe ? c.success : c.danger;
+        ctx.fillRect(bx, bot - fillH, bw, fillH);
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 2; ctx.setLineDash([4, 3]);
+        ctx.beginPath(); ctx.moveTo(bx - 10, limitY); ctx.lineTo(bx + bw + 10, limitY); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Tutunma', bx + bw / 2, 20);
+        ctx.fillStyle = c.danger; ctx.fillText('Sınır μg', bx + bw / 2, limitY - 6);
+
+        out('am').textContent = fmt(am, 2);
+        out('amax').textContent = fmt(amax, 2);
+        out('vmax').textContent = fmt(vmax, 1);
+        out('state').textContent = skidding
+          ? '💥 Savruldu! Sürtünme yetmedi (v > v_maks)'
+          : safe ? '✅ Güvenli dönüş (v ≤ v_maks)' : '⚠️ Çok hızlı! Virajda savrulacak';
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const v = vIn(), r = rIn(), vmax = Math.sqrt(mu * G * r);
+        const w = v / r;
+
+        if (!skidding) {
+          ang += w * dt * 2.2; // ekranda canlı görünsün
+          x = r * Math.cos(ang); y = r * Math.sin(ang);
+          vx = -v * Math.sin(ang); vy = v * Math.cos(ang);
+          // Virajın üstüne geldiğinde sınır aşılmışsa savrulmaya başla
+          if (v > vmax + 1e-6 && ang > -Math.PI * 0.45) {
+            skidding = true;
+            skids.push({ x, y });
+          }
+        } else {
+          // Teğet doğrultusunda dışarı savrulur (sürtünme hafifçe yön büker ama yetmez)
+          x += vx * dt * 2.2;
+          y += vy * dt * 2.2;
+          skids.push({ x, y });
+          if (Math.hypot(x, y) > r * 1.85) { running = false; draw(); return; }
+        }
+        draw();
+        if (running) requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="go"]')!.addEventListener('click', () => {
+        reset(); running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-mu]').forEach((b) =>
+        b.addEventListener('click', () => { mu = Number(b.dataset.mu); reset(); }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      reset();
+    }
+  }
+  if (!customElements.get('af-turn')) customElements.define('af-turn', AfTurn);
+</script>
+
+<style>
+  af-turn { display: block; }
+</style>

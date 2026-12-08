@@ -1,0 +1,251 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { units } from '../data/units';
+
+const cards = [
+  { u: 'kinematik', f: 'Alınan yol ile yer değiştirme arasındaki fark nedir?', b: 'Alınan yol skalerdir (izlenen toplam uzunluk). Yer değiştirme vektöreldir: Δx = x_son − x_ilk.' },
+  { u: 'kinematik', f: 'v–t grafiğinin eğimi ve altındaki alan neyi verir?', b: 'Eğim = İvme (a). Altındaki alan = Yer değiştirme (Δx).' },
+  { u: 'kinematik', f: 'Yukarı atılan topun en tepe noktasında hızı ve ivmesi nedir?', b: 'Hız v = 0, ama ivme sıfır DEĞİLDİR: aşağı yönde a = g.' },
+  { u: 'newton-yasalari', f: 'Newton’un 1. Yasası (Eylemsizlik) ne der?', b: 'Net kuvvet sıfırsa cisim duruyorsa durmaya, hareketliyse sabit hızla düz gitmeye devam eder.' },
+  { u: 'newton-yasalari', f: 'Etki–tepki kuvvetleri neden birbirini yok etmez?', b: 'Çünkü her zaman FARKLI iki cisme etki ederler!' },
+  { u: 'newton-yasalari', f: 'Eğik düzlemde bloğun kaymaya başlama koşulu nedir?', b: 'tan θ > μₛ (kütleden bağımsızdır!).' },
+  { u: 'is-ve-enerji', f: 'Hız 2 katına çıkınca fren mesafesi kaç katına çıkar?', b: '4 katına! Çünkü Eₖ = ½mv² → d_fren ∝ v².' },
+  { u: 'is-ve-enerji', f: 'Ağır bir çantayı düz yolda sabit yükseklikte taşırken yerçekimi kaç J iş yapar?', b: '0 J! Kuvvet yer değiştirmeye diktir (cos 90° = 0).' },
+  { u: 'is-ve-enerji', f: 'kWh (kilowatt-saat) güç mü, enerji mi birimidir?', b: 'ENERJİ birimidir! 1 kWh = 3,6 MJ.' },
+  { u: 'momentum', f: 'Hava yastığı çarpışmada itmeyi mi azaltır, kuvveti mi?', b: 'İtme (Δp) aynıdır! Hava yastığı durma süresini (Δt) uzatarak ORTALAMA KUVVETİ azaltır.' },
+  { u: 'momentum', f: 'Esnek olmayan (yapışan) çarpışmada hangisi korunur?', b: 'Dış kuvvet yoksa TOPLAM MOMENTUM her zaman korunur; kinetik enerjinin bir kısmı ısıya dönüşür.' },
+  { u: 'momentum', f: 'Eşit kütleli iki bilardo topu tam esnek çarpışırsa ne olur?', b: 'Hızlarını birbirleriyle takas ederler (v₁\' = v₂, v₂\' = v₁).' },
+  { u: 'dairesel-hareket', f: 'İpe bağlı dönen taşta ip kopunca taş hangi yöne gider?', b: 'Merkezden dışarı değil, kopma anında çembere TEĞET doğrultuda düz gider!' },
+  { u: 'dairesel-hareket', f: 'Yatay virajda maksimum güvenli hız formülü nedir?', b: 'v_maks = √(μₛ · g · r) — kütleden bağımsızdır!' },
+  { u: 'dairesel-hareket', f: 'Kaçış hızı, dairesel yörünge hızının kaç katıdır?', b: '√2 ≈ 1,414 katıdır: v_kaçış = √(2GM/r).' },
+  { u: 'elektrik', f: 'Coulomb kuvvetinde iki yük arası mesafe 3 katına çıkarsa kuvvet nasıl değişir?', b: 'Ters kare yasası (1/r²): 3² = 9 kat azalır!' },
+  { u: 'elektrik', f: 'Paralel bir devreye yeni bir ampul eklenirse R_eş ve ana kol akımı ne olur?', b: 'R_eş AZALIR, ana kol akımı ARTAR!' },
+  { u: 'elektrik', f: 'Evlerdeki prizler neden seri değil paralel bağlanır?', b: 'Her cihaz tam 220 V alır ve biri bozulduğunda diğerleri çalışmaya devam eder.' },
+  { u: 'dalgalar-ve-optik', f: 'Dalga hızını ne, frekansı ne belirler?', b: 'Hızı (v) yalnızca ORTAM, frekansı (f) yalnızca KAYNAK belirler (v = λf).' },
+  { u: 'dalgalar-ve-optik', f: 'Doppler olayında yaklaşan ambulansın sesi neden incelir?', b: 'Kaynak kendi dalgalarını kovaladığı için dalgalar sıkışır (λ küçülür, f artar).' },
+  { u: 'dalgalar-ve-optik', f: 'Tam yansıma hangi iki koşulda gerçekleşir?', b: '1) Çok yoğundan az yoğuna (n₁ > n₂), 2) Gelme açısı sınır açısından büyük (θ₁ > θ_sınır).' },
+  { u: 'donme-ve-tork', f: 'Rampada aynı kütleli dolu küre ile içi boş halka yarışırsa hangisi kazanır?', b: 'Dolu küre! Çünkü eylemsizlik momenti daha küçüktür (⅖mR² < mR²).' },
+  { u: 'donme-ve-tork', f: 'Buz patencisi kollarını kapatınca neden hızlanır?', b: 'Açısal momentum L = Iω sabit kalır; I küçüldüğü için ω büyür!' },
+  { u: 'donme-ve-tork', f: 'Torkun birimi neden Joule değil N·m yazılır?', b: 'İş skaler (enerji), tork ise vektörel (döndürme etkisi) olduğu için.' },
+  { u: 'manyetizma', f: 'Manyetik kuvvet (F_B = qvB) neden asla iş yapmaz?', b: 'Her an hıza diktir (F_B ⊥ v) — sürati değiştirmez, yalnızca yönü büker!' },
+  { u: 'manyetizma', f: 'Paralel iki telden aynı yönde akım geçerse ne olur?', b: 'Birbirini ÇEKERLER! (Zıt yönlü akımlar birbirini iter.)' },
+  { u: 'manyetizma', f: 'Faraday Yasasına göre mıknatıs bobinde dururken neden akım akmaz?', b: 'ε = −N·ΔΦ/Δt: Akım üretmek için manyetik akının mutlaka DEĞİŞMESİ gerekir!' },
+  { u: 'termodinamik-modern', f: 'İdeal gaz ve Carnot formüllerinde sıcaklık hangi birimde olmalıdır?', b: 'Mutlaka KELVİN! T(K) = T(°C) + 273.' },
+  { u: 'termodinamik-modern', f: 'Hiçbir ısı makinesi neden %100 verimli olamaz?', b: 'Termodinamiğin 2. yasası: η_Carnot = 1 − T_C/T_H; T_C = 0 K imkânsızdır.' },
+  { u: 'termodinamik-modern', f: 'Fotoelektrik olayda elektron kopup kopmayacağını ne belirler?', b: 'Işığın şiddeti değil FREKANSI (rengi): E_foton = hf > φ olmalı!' },
+  { u: 'akiskanlar', f: 'Hidrolik krikoda kuvvet 10 kat artarken enerjiden kazanç sağlanır mı?', b: 'Hayır! Kuvvet 10 kat artar ama piston 10 kat az yükselir; yapılan iş (W = F·d) aynı kalır.' },
+  { u: 'akiskanlar', f: 'Su yüzeyinde dengede yüzen 40 N’lık bir gemiye etki eden kaldırma kuvveti kaç N’dır?', b: 'Tam 40 N! Yüzen cisimde denge gereği F_k = G’dir.' },
+  { u: 'akiskanlar', f: 'Yatay bir boru daraldığında akışkanın hızı ve basıncı nasıl değişir?', b: 'Süreklilik gereği HIZ ARTAR, Bernoulli ilkesi gereği BASINÇ AZALIR!' },
+  { u: 'harmonik-hareket', f: 'BHH’de denge konumunda (x = 0) hız ve ivme nasıldır?', b: 'Hız MAKSİMUM (ωA), geri çağırıcı kuvvet sıfır olduğu için ivme SIFIR!' },
+  { u: 'harmonik-hareket', f: 'Basit sarkacın kütlesi 3 katına çıkarsa periyodu nasıl değişir?', b: 'DEĞİŞMEZ! T = 2π√(L/g) formülünde kütle yoktur.' },
+  { u: 'harmonik-hareket', f: 'Rezonans hangi koşulda gerçekleşir?', b: 'Dış itme frekansı sistemin doğal frekansına eşit olduğunda (f = f₀) genlik patlar!' },
+  { u: 'ozel-gorelilik', f: 'Işık hızının 0,8’iyle sana yaklaşan geminin farından çıkan ışığın hızını kaç ölçersin?', b: 'Tam olarak c! Işık hızı tüm eylemsiz gözlemciler için sabittir.' },
+  { u: 'ozel-gorelilik', f: 'Boy kısalmasında hareketli bir uzay gemisinin hangi boyutu kısalır?', b: 'Yalnızca HAREKET DOĞRULTUSUNDAKİ boyu (L = L₀/γ); dik yükseklik ve genişlik değişmez!' },
+  { u: 'ozel-gorelilik', f: 'Kütlesi olan bir cisim neden ışık hızına (c) ulaşamaz?', b: 'v → c iken γ → ∞ ve göreli kinetik enerji E_k = (γ−1)mc² sonsuza gider!' },
+  { u: 'kuantum', f: 'Bir elektronun momentumu 2 katına çıkarsa de Broglie dalga boyu nasıl değişir?', b: 'YARIYA İNER! λ = h/p (momentum ile ters orantılıdır).' },
+  { u: 'kuantum', f: 'Heisenberg belirsizlik ilkesi ölçüm cihazlarının kusuru mudur?', b: 'Hayır! Maddenin dalga doğasının temel yasasıdır: Δx·Δp ≥ ħ/2.' },
+  { u: 'kuantum', f: '1B sonsuz kuantum kuyusunda enerji seviyeleri n ile nasıl büyür?', b: 'Karesiyle: E_n = n²·E₁ (n = 1, 2, 3…; n = 0 olamaz, sıfır-nokta enerjisi vardır!).' },
+  { u: 'nukleer-fizik', f: 'İki yarı ömür geçince radyoaktif maddenin tamamı biter mi?', b: 'Hayır! 1. yarı ömürde %50, 2. yarı ömürde %25 (1/4) hâlâ bozunmadan kalır!' },
+  { u: 'nukleer-fizik', f: 'Nükleon başına bağlanma enerjisi (B/A) eğrisinin zirvesinde hangi element vardır?', b: 'Demir-56 (⁵⁶Fe, ~8,8 MeV)! Hafifler füzyonla, ağırlar fisyonla bu zirveye tırmanır.' },
+  { u: 'nukleer-fizik', f: 'Nükleer reaktörde kontrol çubukları tepkimeyi nasıl yavaşlatır?', b: 'Bor/kadmiyum çubuklar fazla nötronları soğurarak zincir tepkimesini dengeler.' },
+  { u: 'astrofizik', f: 'Eliptik yörüngedeki gezegen Güneş’e yaklaşınca (günberi) neden hızlanır?', b: 'Açısal momentum L = mrv sabit kalır; r küçüldükçe v büyür (Kepler 2. Yasası).' },
+  { u: 'astrofizik', f: 'Kırmızı yıldız mı daha sıcaktır, mavi-beyaz yıldız mı?', b: 'Mavi-beyaz yıldız çok daha sıcaktır! (Wien yasası: kısa dalga boyu = yüksek sıcaklık.)' },
+  { u: 'astrofizik', f: 'Uzak galaksilerin ışığının kırmızıya kayması neyi gösterir?', b: 'Uzay dokusunun kendisinin genişlediğini ve galaksilerin v = H₀d ile uzaklaştığını!' },
+  { u: 'geometrik-optik', f: 'Araba yan aynaları neden her zaman tümsek aynadır?', b: 'Tümsek ayna her konumda düz, sanal ve küçük görüntü vererek çok daha geniş görüş alanı sağlar.' },
+  { u: 'geometrik-optik', f: 'İnce kenarlı mercek ne zaman büyüteç (düz ve büyük görüntü) gibi çalışır?', b: 'Cisim odak ile mercek arasına (dₒ < f) konduğunda sanal, düz ve büyümüş görüntü oluşur.' },
+  { u: 'geometrik-optik', f: 'Miyop ve hipermetrop hangi merceklerle düzeltilir?', b: 'Miyop (odak önde): kalın kenarlı (−) mercek. Hipermetrop (odak arkada): ince kenarlı (+) mercek.' },
+  { u: 'alternatif-akim', f: 'Bir sığacın uçlarındaki gerilim 2 katına çıkarsa sığası (C) ve depolanan enerjisi ne olur?', b: 'Sığa C DEĞİŞMEZ (yalnızca geometriye bağlıdır); enerji E = ½CV² olduğu için 4 katına çıkar!' },
+  { u: 'alternatif-akim', f: 'Transformatör neden pille (DC) çalışmaz?', b: 'Faraday yasası için değişen manyetik akı gerekir; sabit DC akımda ΔΦ = 0 olduğundan çıkış 0 V olur.' },
+  { u: 'alternatif-akim', f: 'Radyo dalgaları ile gama ışınlarının boşluktaki hızları nasıl karşılaştırılır?', b: 'TAM AYNI! Tüm elektromanyetik dalgalar boşlukta c = 3×10⁸ m/s hızla yayılır.' },
+  { u: 'yari-iletkenler', f: 'Saf bir yarı iletken (Silisyum) ısıtıldığında direnci artar mı azalır mı?', b: 'AZALIR (iletkenliği artar)! Isı arttıkça daha fazla elektron E_g yasak aralığını atlayıp iletim bandına geçer.' },
+  { u: 'yari-iletkenler', f: 'Mavi LED neden kırmızı LED’den daha yüksek eşik gerilimi ister?', b: 'Mavi fotonun enerjisi daha büyük olduğundan yarı iletkenin bant aralığı E_g daha geniştir!' },
+  { u: 'yari-iletkenler', f: 'Meissner etkisi nedir?', b: 'Süperiletkenlerin kritik sıcaklığın (T_c) altında manyetik alan çizgilerini içlerinden tamamen dışarı itmesidir.' },
+  { u: 'parcacik-fizigi', f: 'Proton ve nötronun kuark bileşimi nedir?', b: 'Proton = uud (+⅔ + ⅔ − ⅓ = +1e), Nötron = udd (+⅔ − ⅓ − ⅓ = 0).' },
+  { u: 'parcacik-fizigi', f: 'Doğadaki 4 temel kuvvetin aracı bozonları nelerdir?', b: 'Güçlü: Gluon (g), EM: Foton (γ), Zayıf: W± ve Z⁰, Kütle Çekimi: Graviton (kuramsal).' },
+  { u: 'parcacik-fizigi', f: 'Higgs alanının Standart Model’deki görevi nedir?', b: 'Kuarklar, leptonlar ve W/Z bozonları gibi temel parçacıklara kütle kazandırır (Higgs bozonu ≈ 125 GeV).' },
+  { u: 'madde-ve-ozellikleri', f: 'Sabit sıcaklıkta saf bir sıvının miktarı 3 katına çıkarsa özkütlesi nasıl değişir?', b: 'DEĞİŞMEZ! Özkütle ayırt edici özelliktir; m ve V aynı oranda artar.' },
+  { u: 'madde-ve-ozellikleri', f: 'Su cam boruda neden yükselir, cıva neden alçalır?', b: 'Suda Adezyon > Kohezyon (camı ıslatır, yükselir); cıvada Kohezyon > Adezyon (ıslatmaz, alçalır).' },
+  { u: 'madde-ve-ozellikleri', f: 'Ayrıtı 2 katına çıkan bir küpün kendi ağırlığına dayanıklılığı nasıl değişir?', b: 'YARIYA İNER! Kesit alanı 4 kat artarken ağırlık 8 kat artar (A/V ∝ 1/h).' },
+  { u: 'isi-ve-sicaklik', f: 'Saf buz 0 °C’de erirken sıcaklık neden sabit kalır?', b: 'Alınan ısı kinetik enerjiyi artırmaz; moleküller arası bağları koparmaya (potansiyel enerjiye) gider.' },
+  { u: 'isi-ve-sicaklik', f: 'Isıtılan delikli metal levhadaki delik büyür mü, küçülür mü?', b: 'BÜYÜR! Tıpkı fotokopi gibi levha ve içindeki delik aynı oranda genleşir.' },
+  { u: 'isi-ve-sicaklik', f: 'Güneş’in ısısı uzay boşluğundan Dünya’ya hangi yolla ulaşır?', b: 'IŞIMA (Radyasyon)! Maddesel ortam gerektirmeyen tek ısı yayılma yoludur.' },
+  { u: 'dalga-optigi', f: 'Young çift yarık deneyinde kırmızı yerine mor ışık kullanılırsa Δx nasıl değişir?', b: 'AZALIR (saçaklar sıklaşır)! Çünkü Δx = Lλ/d ve mor ışığın λ’sı daha küçüktür.' },
+  { u: 'dalga-optigi', f: 'Tek yarıkta kırınımda merkezi aydınlık saçağın genişliği nedir?', b: 'Yan saçakların tam 2 katıdır (2Δx = 2Lλ/w) ve en parlaktır!' },
+  { u: 'dalga-optigi', f: 'Ses dalgaları neden polarize edilemez?', b: 'Polarizasyon yalnızca ENİNE dalgalarda olur; havadaki ses boyuna dalgadır.' },
+  { u: 'genel-gorelilik', f: 'Einstein’ın Eşdeğerlik İlkesi neyi söyler?', b: 'Yerel olarak düzgün kütle çekim alanı ile ivmelenen bir referans sistemi ayırt edilemez (serbest düşme ağırlıksızlıktır).' },
+  { u: 'genel-gorelilik', f: 'GPS uydularında Genel Görelilik düzeltmesi yapılmasa ne olur?', b: 'Uydulardaki saatler Dünya’dan günde +38 mikrosaniye hızlı işler; düzeltme yapılmazsa konum her gün ~11 km kayar!' },
+  { u: 'genel-gorelilik', f: 'Kütle çekim dalgaları neyin dalgalanmasıdır ve hangi hızla yayılır?', b: 'Uzay-zaman dokusunun bizzat gerilip sıkışmasıdır; boşlukta tam ışık hızıyla (c) yayılır.' },
+  { u: 'kaos-ve-entropi', f: 'Boltzmann entropi yasası S = k_B ln Ω zamanın okunu nasıl açıklar?', b: 'Dengeli dağılmış makro-durumların mikro-durum sayısı (Ω) astronomik derecede fazla olduğundan sistem ezici olasılıkla maksimum entropiye akar.' },
+  { u: 'kaos-ve-entropi', f: 'Kaos rastgelelik demek midir?', b: 'HAYIR! Deterministik kaos %100 belirli yasalara uyar; ancak pozitif Lyapunov üssü (λ > 0) nedeniyle minik başlangıç farkları üstel büyür.' },
+  { u: 'kaos-ve-entropi', f: 'Hava durumu 2 haftadan uzun öngörülemezken iklim neden öngörülebilir?', b: 'Hava durumu tekil (kaotik) bir yörüngedir; iklim ise garip çekici (Lorenz kelebeği) üzerindeki kararlı istatistiksel ortalamadır.' },
+];
+---
+
+<BaseLayout title="Bilgi Kartları (Flashcards)" description="3D çevirmeli fizik kavram ve formül kartlarıyla hızlı sınav tekrarı.">
+  <div class="container fc-wrap" data-cards={JSON.stringify(cards)}>
+    <h1>🃏 3D Fizik Bilgi Kartları</h1>
+    <p class="lead">Sınav öncesi hızlı tekrar! Karta tıkla (veya <kbd>Boşluk</kbd> tuşuna bas) cevabı gör; unuttuklarını <strong>Tekrar sor</strong> ile deste sonuna gönder.</p>
+
+    <div class="filters">
+      <button class="chip active" data-u="all">Tümü ({cards.length})</button>
+      {units.map((u) => <button class="chip" data-u={u.slug}>{u.icon} {u.title}</button>)}
+    </div>
+
+    <div class="fc-status">
+      <span id="fc-pos">Kart 1 / {cards.length}</span>
+      <span id="fc-known">Öğrenilen: 0</span>
+    </div>
+
+    <div class="scene" id="fc-scene" tabindex="0" role="button" aria-label="Kartı çevirmek için tıkla">
+      <div class="fc-card" id="fc-card">
+        <div class="face front card">
+          <span class="badge" id="fc-unit-f">Ünite</span>
+          <p id="fc-front"></p>
+          <small class="hint">👆 Cevabı görmek için tıkla veya Boşluk’a bas</small>
+        </div>
+        <div class="face back card">
+          <span class="badge">Cevap</span>
+          <p id="fc-back"></p>
+          <small class="hint">Biliyorsan sağdaki düğmeye, tekrar etmek istiyorsan soldakine bas</small>
+        </div>
+      </div>
+    </div>
+
+    <div class="fc-actions">
+      <button class="btn btn-outline" id="btn-again">↺ Tekrar sor</button>
+      <button class="btn btn-ghost" id="btn-flip">🔄 Çevir</button>
+      <button class="btn" id="btn-know">✓ Biliyorum!</button>
+    </div>
+
+    <div id="fc-done" class="card done-box" hidden>
+      <h2>🎉 Harika! Bu destedeki tüm kartları tamamladın!</h2>
+      <button class="btn" id="btn-restart">🔄 Desteyi karıştırıp yeniden başla</button>
+    </div>
+  </div>
+</BaseLayout>
+
+<script>
+  type Card = { u: string; f: string; b: string };
+  const wrap = document.querySelector<HTMLElement>('.fc-wrap')!;
+  const allCards: Card[] = JSON.parse(wrap.dataset.cards || '[]');
+  const cardEl = document.getElementById('fc-card')!;
+  const sceneEl = document.getElementById('fc-scene')!;
+  const doneBox = document.getElementById('fc-done')!;
+
+  let queue: Card[] = [];
+  let known = 0;
+  let total = 0;
+  let filter = 'all';
+
+  const shuffle = <T,>(a: T[]) => {
+    const r = [...a];
+    for (let i = r.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [r[i], r[j]] = [r[j], r[i]];
+    }
+    return r;
+  };
+
+  const render = () => {
+    cardEl.classList.remove('flipped');
+    document.getElementById('fc-known')!.textContent = `Öğrenilen: ${known} / ${total}`;
+    if (!queue.length) {
+      sceneEl.hidden = true;
+      (document.querySelector('.fc-actions') as HTMLElement).hidden = true;
+      doneBox.hidden = false;
+      document.getElementById('fc-pos')!.textContent = 'Tamamlandı!';
+      return;
+    }
+    sceneEl.hidden = false;
+    (document.querySelector('.fc-actions') as HTMLElement).hidden = false;
+    doneBox.hidden = true;
+    const cur = queue[0];
+    document.getElementById('fc-pos')!.textContent = `Kalan: ${queue.length} kart`;
+    document.getElementById('fc-unit-f')!.textContent = cur.u;
+    document.getElementById('fc-front')!.textContent = cur.f;
+    document.getElementById('fc-back')!.textContent = cur.b;
+  };
+
+  const loadDeck = (u: string) => {
+    filter = u;
+    const list = u === 'all' ? allCards : allCards.filter((c) => c.u === u);
+    queue = shuffle(list);
+    known = 0;
+    total = queue.length;
+    render();
+  };
+
+  const flip = () => cardEl.classList.toggle('flipped');
+  sceneEl.addEventListener('click', flip);
+  document.getElementById('btn-flip')!.addEventListener('click', flip);
+  document.getElementById('btn-know')!.addEventListener('click', () => {
+    if (!queue.length) return;
+    queue.shift();
+    known++;
+    render();
+  });
+  document.getElementById('btn-again')!.addEventListener('click', () => {
+    if (!queue.length) return;
+    const c = queue.shift()!;
+    queue.push(c); // deste sonuna geri koy!
+    render();
+  });
+  document.getElementById('btn-restart')!.addEventListener('click', () => loadDeck(filter));
+
+  document.querySelectorAll<HTMLButtonElement>('.chip').forEach((ch) =>
+    ch.addEventListener('click', () => {
+      document.querySelectorAll('.chip').forEach((x) => x.classList.remove('active'));
+      ch.classList.add('active');
+      loadDeck(ch.dataset.u!);
+    }),
+  );
+
+  window.addEventListener('keydown', (e) => {
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    if (e.code === 'Space') { e.preventDefault(); flip(); }
+    if (e.key === 'ArrowRight') document.getElementById('btn-know')!.click();
+    if (e.key === 'ArrowLeft') document.getElementById('btn-again')!.click();
+  });
+
+  loadDeck('all');
+</script>
+
+<style>
+  .fc-wrap { max-width: 780px; }
+  h1 { margin-top: 1.2em; }
+  .lead { color: var(--text-muted); }
+  kbd { font-size: 0.78rem; padding: 0.12em 0.45em; border: 1px solid var(--border); border-radius: 6px; background: var(--surface-2); }
+  .filters { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 1.2rem 0; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    padding: 0.4em 0.8em; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .fc-status { display: flex; justify-content: space-between; font-size: 0.9rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.7rem; }
+
+  .scene { perspective: 1000px; cursor: pointer; outline: none; }
+  .fc-card {
+    position: relative;
+    min-height: 250px;
+    transform-style: preserve-3d;
+    transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .fc-card.flipped { transform: rotateY(180deg); }
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 2rem 1.6rem;
+  }
+  .face p { font-size: 1.28rem; font-weight: 700; margin: 0.8em 0; max-width: 580px; }
+  .back { transform: rotateY(180deg); background: linear-gradient(135deg, var(--primary-soft), var(--surface)); border-color: var(--primary); }
+  .hint { color: var(--text-muted); font-size: 0.82rem; }
+  .fc-actions { display: flex; justify-content: center; gap: 0.7rem; margin-top: 1.2rem; flex-wrap: wrap; }
+  .done-box { text-align: center; padding: 2rem; }
+  .done-box h2 { margin-top: 0; }
+</style>

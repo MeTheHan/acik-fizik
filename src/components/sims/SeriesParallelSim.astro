@@ -1,0 +1,178 @@
+---
+// Seri ve Paralel Devre Simülasyonu + "1. Ampulü Patlat!" deneyi
+---
+
+<af-serpar class="widget">
+  <div class="widget-header">🔌 Simülasyon: Seri ve Paralel Devreler</div>
+  <div class="widget-body">
+    <canvas aria-label="Seri veya paralel bağlı iki ampul devresi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Pil gerilimi V <output data-for="V" data-unit="V"></output></label>
+        <input type="range" name="V" min="6" max="24" step="2" value="12" />
+      </div>
+      <div class="control">
+        <label>1. Ampul R₁ <output data-for="R1" data-unit="Ω"></output></label>
+        <input type="range" name="R1" min="2" max="12" step="1" value="6" />
+      </div>
+      <div class="control">
+        <label>2. Ampul R₂ <output data-for="R2" data-unit="Ω"></output></label>
+        <input type="range" name="R2" min="2" max="12" step="1" value="6" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-mode="series">🔗 Seri bağla</button>
+      <button class="btn btn-outline" data-mode="parallel">⚡ Paralel bağla</button>
+      <button class="btn btn-ghost" data-act="blow">💥 1. Ampulü patlat!</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">R<sub>eş</sub> = <b data-r="Req">0</b> Ω</span>
+      <span class="readout">Ana kol I<sub>top</sub> = <b data-r="Itot">0</b> A</span>
+      <span class="readout">1. Ampul: <b data-r="b1">0</b></span>
+      <span class="readout">2. Ampul: <b data-r="b2">0</b></span>
+    </div>
+  </div>
+</af-serpar>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfSerPar extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let mode: 'series' | 'parallel' = 'series';
+      let blown1 = false, phase = 0, last = performance.now();
+
+      const VIn = bindRange(this, 'V', () => {}, 0);
+      const R1In = bindRange(this, 'R1', () => {}, 0);
+      const R2In = bindRange(this, 'R2', () => {}, 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const btnSer = this.querySelector<HTMLButtonElement>('[data-mode="series"]')!;
+      const btnPar = this.querySelector<HTMLButtonElement>('[data-mode="parallel"]')!;
+      const btnBlow = this.querySelector<HTMLButtonElement>('[data-act="blow"]')!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      const calc = () => {
+        const V = VIn(), R1 = R1In(), R2 = R2In();
+        if (mode === 'series') {
+          if (blown1) return { Req: Infinity, Itot: 0, I1: 0, I2: 0, V1: V, V2: 0, P1: 0, P2: 0 };
+          const Req = R1 + R2, Itot = V / Req;
+          return { Req, Itot, I1: Itot, I2: Itot, V1: Itot * R1, V2: Itot * R2, P1: Itot * Itot * R1, P2: Itot * Itot * R2 };
+        } else {
+          const I1 = blown1 ? 0 : V / R1;
+          const I2 = V / R2;
+          const Itot = I1 + I2;
+          const Req = blown1 ? R2 : (R1 * R2) / (R1 + R2);
+          return { Req, Itot, I1, I2, V1: V, V2: V, P1: blown1 ? 0 : V * I1, P2: V * I2 };
+        }
+      };
+
+      const drawBulb = (ctx: CanvasRenderingContext2D, x: number, y: number, P: number, label: string, broken: boolean, c: ReturnType<typeof themeColors>) => {
+        const glow = Math.min(1, P / 36);
+        if (!broken && glow > 0.02) {
+          const g = ctx.createRadialGradient(x, y, 4, x, y, 16 + glow * 30);
+          g.addColorStop(0, `rgba(255, 212, 59, ${0.45 + glow * 0.5})`);
+          g.addColorStop(1, 'rgba(255, 212, 59, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(x, y, 16 + glow * 30, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = broken ? c.danger + '33' : glow > 0.03 ? `rgba(255, 224, 102, ${0.35 + glow * 0.65})` : c.surface;
+        ctx.strokeStyle = broken ? c.danger : c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(x, y, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = broken ? c.danger : c.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(broken ? '✕' : label, x, y + 4);
+      };
+
+      const drawDots = (ctx: CanvasRenderingContext2D, x1: number, y1: number, x2: number, y2: number, speed: number, col: string) => {
+        if (speed <= 0.01) return;
+        const n = 5;
+        ctx.fillStyle = col;
+        for (let i = 0; i < n; i++) {
+          const u = (i / n + phase * speed) % 1;
+          ctx.beginPath(); ctx.arc(x1 + (x2 - x1) * u, y1 + (y2 - y1) * u, 3.5, 0, Math.PI * 2); ctx.fill();
+        }
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const p = calc();
+        ctx.clearRect(0, 0, W, H);
+
+        const xL = W * 0.14, xR = W * 0.84, yT = H * 0.22, yB = H * 0.78;
+        const midY = (yT + yB) / 2;
+
+        ctx.strokeStyle = c.text; ctx.lineWidth = 3;
+        if (mode === 'series') {
+          ctx.strokeRect(xL, yT, xR - xL, yB - yT);
+          const sp = Math.min(p.Itot * 0.4, 3);
+          drawDots(ctx, xL, yT, xR, yT, sp, c.primary);
+          drawDots(ctx, xR, yT, xR, yB, sp, c.primary);
+          drawDots(ctx, xR, yB, xL, yB, sp, c.primary);
+          drawBulb(ctx, xL + (xR - xL) * 0.35, yT, p.P1, 'R₁', blown1, c);
+          drawBulb(ctx, xL + (xR - xL) * 0.7, yT, p.P2, 'R₂', false, c);
+          ctx.fillStyle = c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(blown1 ? '💥 Devre koptu! İki ampul de söndü.' : `Seri devre: Akım tek yoldan akar (I = ${fmt(p.Itot, 2)} A)`, W / 2, H - 10);
+        } else {
+          const xM = xL + (xR - xL) * 0.52;
+          ctx.beginPath();
+          ctx.moveTo(xL, yB); ctx.lineTo(xL, yT); ctx.lineTo(xR, yT); ctx.lineTo(xR, yB); ctx.lineTo(xL, yB);
+          ctx.moveTo(xM, yT); ctx.lineTo(xM, yB);
+          ctx.stroke();
+          drawDots(ctx, xL, yT, xM, yT, Math.min(p.Itot * 0.3, 3), c.primary);
+          drawDots(ctx, xM, yT, xM, yB, Math.min(p.I1 * 0.3, 3), c.success);
+          drawDots(ctx, xR, yT, xR, yB, Math.min(p.I2 * 0.3, 3), c.accent);
+          drawDots(ctx, xR, yB, xL, yB, Math.min(p.Itot * 0.3, 3), c.primary);
+          drawBulb(ctx, xM, midY, p.P1, 'R₁', blown1, c);
+          drawBulb(ctx, xR, midY, p.P2, 'R₂', false, c);
+          ctx.fillStyle = c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(blown1 ? '✅ 1. ampul patladı ama 2. ampul aynen yanmaya devam ediyor!' : `Paralel devre: Her kola tam ${VIn()} V düşer!`, W / 2, H - 10);
+        }
+
+        // Pil (sol kenar)
+        ctx.fillStyle = c.bg; ctx.fillRect(xL - 14, midY - 16, 28, 32);
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(xL - 13, midY - 7); ctx.lineTo(xL + 13, midY - 7); ctx.stroke();
+        ctx.strokeStyle = c.text; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(xL - 7, midY + 7); ctx.lineTo(xL + 7, midY + 7); ctx.stroke();
+        ctx.fillStyle = c.danger; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText(`${VIn()} V`, xL - 16, midY + 4);
+
+        out('Req').textContent = Number.isFinite(p.Req) ? fmt(p.Req, 2) : '∞ (açık)';
+        out('Itot').textContent = fmt(p.Itot, 2);
+        out('b1').textContent = blown1 ? '💥 Patlak' : `${fmt(p.I1, 2)} A · ${fmt(p.V1, 1)} V`;
+        out('b2').textContent = `${fmt(p.I2, 2)} A · ${fmt(p.V2, 1)} V`;
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        phase = (phase + dt * 0.4) % 100;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      const setMode = (m: 'series' | 'parallel') => {
+        mode = m;
+        btnSer.classList.toggle('btn-outline', m !== 'series');
+        btnPar.classList.toggle('btn-outline', m !== 'parallel');
+        draw();
+      };
+      btnSer.addEventListener('click', () => setMode('series'));
+      btnPar.addEventListener('click', () => setMode('parallel'));
+      btnBlow.addEventListener('click', () => {
+        blown1 = !blown1;
+        btnBlow.textContent = blown1 ? '🔧 1. Ampulü tamir et' : '💥 1. Ampulü patlat!';
+        draw();
+      });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-serpar')) customElements.define('af-serpar', AfSerPar);
+</script>
+
+<style>
+  af-serpar { display: block; }
+</style>

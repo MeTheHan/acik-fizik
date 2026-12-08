@@ -1,0 +1,138 @@
+---
+title: Güç ve Verim
+description: Aynı işi daha hızlı yapmak ne demektir? Watt, beygir gücü, kilowatt-saat ve makinelerin verimi.
+unit: is-ve-enerji
+order: 4
+duration: 12
+level: Temel
+objectives:
+  - Gücü birim zamanda yapılan iş olarak tanımlamak ($P = W/t$)
+  - Sabit hızda hareket eden cisimler için $P = Fv$ ilişkisini kullanmak
+  - Verim kavramını hesaplamak ve kWh ile elektrik enerjisini anlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PowerSim from '../../../components/sims/PowerSim.astro';
+
+## Güç nedir?
+
+İki sporcu aynı $100\ \text{kg}$'lık halteri yerden $2\ \text{m}$ yukarı kaldırıyor. İkisi de yerçekimine karşı **aynı işi** yapar ($W = mgh$). Ama birinci sporcu bunu $1$ saniyede, ikincisi $4$ saniyede yapıyorsa birinci sporcunun **gücü** $4$ kat daha fazladır!
+
+**Güç ($P$)**, birim zamanda yapılan iş veya aktarılan enerjidir:
+
+<Callout type="formul" title="Ortalama Güç">
+$$
+P = \frac{W}{t} = \frac{\Delta E}{t}
+$$
+SI birimi **Watt (W)**'tır:
+$$
+1\ \text{W} = 1\ \text{J/s}
+$$
+</Callout>
+
+Günlük hayatta sık karşılaşılan diğer güç birimleri:
+- **Kilowatt (kW):** $1\ \text{kW} = 1000\ \text{W}$
+- **Beygir gücü (hp):** $1\ \text{hp} \approx 746\ \text{W}$ (otomobil motorlarında kullanılır)
+
+### Simülasyon: Hangi vinç kazanır?
+
+Aşağıdaki iki vinç **aynı yükü aynı yüksekliğe** kaldırıyor, yani ikisi de aynı işi yapıyor. Şunları sırayla dene:
+
+1. Mavi vincin gücü turuncununkinin iki katıyken **Yarışı başlat** düğmesine bas ve süreleri karşılaştır!
+2. Yükü $2$ katına çıkar: her iki vincin de aynı işi yapma süresi nasıl değişti?
+
+<PowerSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İki vinç de tam **aynı işi** ($W = mgh$) yaptı; ama gücü $2$ kat büyük olan mavi vinç bu işi **yarı sürede** ($t = W/P$) tamamladı!
+</Callout>
+
+## Kuvvet ve hız cinsinden güç
+
+Sabit bir $F$ kuvveti cismi kendi yönünde $d$ kadar hareket ettirirse $W = Fd$ olur. Bunu geçen $t$ süresine bölersek:
+
+$$
+P = \frac{F \cdot d}{t} = F \cdot v
+$$
+
+<Callout type="not" title="Üniversite öğrencileri için: Anlık güç">
+Anlık güç, işin zamana göre türevidir:
+$$
+P = \frac{dW}{dt} = \vec{F} \cdot \frac{d\vec{r}}{dt} = \vec{F} \cdot \vec{v}
+$$
+</Callout>
+
+## Kilowatt-saat (kWh) bir GÜÇ değil, ENERJİ birimidir!
+
+<Callout type="dikkat" title="Elektrik faturalarındaki kWh">
+Elektrik faturasında gördüğün **kWh** (kilowatt-saat), güç değil **enerji** birimidir! Çünkü $E = P \cdot t$:
+$$
+1\ \text{kWh} = 1000\ \text{W} \times 3600\ \text{s} = 3{,}6 \times 10^6\ \text{J} = 3{,}6\ \text{MJ}
+$$
+Örneğin $2000\ \text{W}$ ($2\ \text{kW}$) gücündeki bir ütüyü $3$ saat çalıştırırsan $2 \times 3 = 6\ \text{kWh}$ elektrik enerjisi tüketirsin.
+</Callout>
+
+## Verim ($\eta$)
+
+Gerçek dünyada hiçbir makine kendisine verilen enerjinin %100'ünü yararlı işe çeviremez; bir kısmı sürtünme ve elektrik direnci nedeniyle ısıya dönüşür. **Verim**, elde edilen yararlı enerjinin (veya gücün) harcanan toplam enerjiye oranıdır:
+
+$$
+\text{Verim} = \frac{E_{\text{yararlı}}}{E_{\text{harcanan}}} = \frac{P_{\text{yararlı}}}{P_{\text{harcanan}}}
+$$
+
+Yüzde olarak yazmak için $100$ ile çarpılır. Gerçek makinelerde verim her zaman %100'den küçüktür.
+
+<Example title="Çözümlü Örnek: Asansör motoru">
+Toplam kütlesi $500\ \text{kg}$ olan bir asansör sabit hızla $10\ \text{s}$ içinde $20\ \text{m}$ yukarı çıkarılıyor ($g = 10\ \text{m/s}^2$).
+
+(a) Motorun mekanik gücü kaç Watt'tır? (b) Motorun verimi %80 ise şebekeden çektiği elektrik gücü kaç Watt'tır?
+
+<Fragment slot="cozum">
+**(a) Yapılan yararlı iş:** Asansör sabit hızla çıktığı için kinetik enerji değişmez, yalnızca potansiyel enerji artar:
+$$
+W = m g h = 500 \cdot 10 \cdot 20 = 100\,000\ \text{J}
+$$
+Mekanik güç:
+$$
+P_{\text{yararlı}} = \frac{100\,000}{10} = 10\,000\ \text{W} = 10\ \text{kW}
+$$
+
+**(b) Şebekeden çekilen güç:**
+$$
+0{,}80 = \frac{10\,000}{P_{\text{harcanan}}} \;\Rightarrow\; P_{\text{harcanan}} = \frac{10\,000}{0{,}80} = 12\,500\ \text{W} = 12{,}5\ \text{kW}
+$$
+**Kontrol:** $12{,}5\ \text{kW} \times 0{,}80 = 10\ \text{kW}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Elektrik faturalarında kullanılan kilowatt-saat (kWh) hangi fiziksel büyüklüğün birimidir?"
+  options={["Güç", "Enerji", "Kuvvet", "Akım"]}
+  answer={1}
+  explanation="Güç $\times$ zaman = **Enerji**. $1\ \text{kWh} = 3{,}6\ \text{MJ}$ enerjiye eşittir."
+/>
+
+<NumericQuestion
+  question="Bir vinç, $200\ \text{kg}$ kütleli bir yükü $5\ \text{s}$ içinde sabit hızla $15\ \text{m}$ yukarı kaldırıyor. Vincin gücü kaç Watt'tır? ($g = 10\ \text{m/s}^2$)"
+  answer={6000}
+  unit="W"
+  hint="Önce $W = mgh$ ile işi bul, sonra $t = 5$ s'ye böl."
+  explanation="$W = 200 \cdot 10 \cdot 15 = 30\,000\ \text{J}$. Güç: $P = \dfrac{30\,000}{5} = 6000\ \text{W}$."
+/>
+
+<NumericQuestion
+  question="Düz yolda sabit $20\ \text{m/s}$ hızla giden bir otomobile etki eden direnç kuvveti $800\ \text{N}$'dur. Otomobilin motorunun tekerleklere aktardığı güç kaç kilowatt (kW)'tır?"
+  answer={16}
+  unit="kW"
+  hint="$P = F \cdot v$ ile Watt cinsinden bul, sonra $1000$'e bölerek kW'a çevir."
+  explanation="$P = 800 \cdot 20 = 16\,000\ \text{W} = 16\ \text{kW}$."
+/>
+
+## Özet
+
+- Güç: $P = W/t = Fv$, birimi **Watt (W)** ($1\ \text{W} = 1\ \text{J/s}$).
+- $1\ \text{kWh} = 3{,}6\ \text{MJ}$ (enerji birimidir).
+- Verim = yararlı iş (veya güç) / harcanan enerji (veya güç).

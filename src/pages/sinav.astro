@@ -1,0 +1,941 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ExamTools from '../components/ExamTools.astro';
+import { units } from '../data/units';
+import { url } from '../utils/paths';
+---
+
+<BaseLayout title="Akıllı Fizik Sınav Motoru" description="Dinamik SVG diyagramlar, SAT adaptif zorluk, kişiselleştirilmiş hata teşhisi ve dahili araçlarla prosedürel fizik sınavı.">
+  <div class="container exam-wrap" data-base={url('/')}>
+    <!-- ==================== 1. KURULUM EKRANI ==================== -->
+    <section id="view-setup">
+      <div class="setup-hero">
+        <span class="badge">🧠 v2 Prosedürel, Görsel & Teşhisli SAT Motoru</span>
+        <h1>📝 Akıllı Fizik Sınav Motoru</h1>
+        <p class="lead">
+          <strong>75 parametrik jeneratör</strong>, her sorunun kendi sayılarıyla anlık çizilen <strong>SVG diyagramları</strong>,
+          yanlış şıkta <strong>kişiselleştirilmiş hata teşhisi</strong>, SAT <strong>200–800 adaptif puanlama</strong> ve dahili hesap makinesi + karalama tahtası.
+        </p>
+      </div>
+
+      <div class="setup-grid">
+        <div class="card">
+          <h3>⚙️ Sınav Yapılandırması</h3>
+
+          <div class="field">
+            <label>Sınav Modu</label>
+            <div class="seg" role="group">
+              <button type="button" class="seg-btn active" data-mode="adaptive">🧠 SAT Adaptif (IRT)</button>
+              <button type="button" class="seg-btn" data-mode="mixed">🎲 Standart Karma</button>
+            </div>
+            <small class="hint-txt">Adaptif modda yetenek tahminin (θ) her soruda güncellenir ve zorluk sana göre ayarlanır.</small>
+          </div>
+
+          <div class="field">
+            <label>Soru Sayısı</label>
+            <div class="seg" role="group">
+              <button type="button" class="seg-btn" data-count="5">5 Soru (Hızlı)</button>
+              <button type="button" class="seg-btn active" data-count="10">10 Soru (Standart)</button>
+              <button type="button" class="seg-btn" data-count="15">15 Soru (Maraton)</button>
+            </div>
+          </div>
+
+          <div class="field">
+            <label class="chk-row">
+              <input type="checkbox" id="instant-mode" />
+              <span><strong>Alıştırma modu:</strong> Her sorudan hemen sonra teşhisi ve özel çözümü göster</span>
+            </label>
+          </div>
+
+          <div class="field">
+            <label for="seed-input">Sınav Kodu (Seed) — Arkadaşınla veya sınıfınla paylaş!</label>
+            <div class="seed-row">
+              <input id="seed-input" type="text" placeholder="AF-XXXX" />
+              <button type="button" class="btn btn-ghost" id="new-seed" title="Yeni rastgele sınav kodu">🎲</button>
+              <button type="button" class="btn btn-outline" id="copy-link">🔗 Link Kopyala</button>
+            </div>
+          </div>
+
+          <div class="start-bar">
+            <button type="button" class="btn start-btn" id="start-btn">🚀 Sınavı Başlat</button>
+          </div>
+        </div>
+
+        <div class="right-col">
+          <div class="card">
+            <div class="unit-head-row">
+              <h3>📚 Ünite Seçimi</h3>
+              <button type="button" class="link-btn" id="toggle-all">Tümünü seç / kaldır</button>
+            </div>
+            <div class="preset-row" role="group" aria-label="Hızlı ünite seçimi">
+              <button type="button" class="preset-chip active" data-preset="all">🌐 Tümü ({units.length})</button>
+              <button type="button" class="preset-chip" data-preset="lise">🎒 Lise · TYT/AYT</button>
+              <button type="button" class="preset-chip" data-preset="uni">🎓 Üniversite · İleri</button>
+              <button type="button" class="preset-chip" data-preset="mech">⚙️ Mekanik</button>
+              <button type="button" class="preset-chip" data-preset="modern">⚛️ Modern & Uzay</button>
+            </div>
+            <div class="unit-checks">
+              {
+                units.map((u) => (
+                  <label class="u-chk">
+                    <input type="checkbox" name="unit" value={u.slug} data-track={u.track} checked />
+                    <span>{u.icon} {u.title}</span>
+                  </label>
+                ))
+              }
+            </div>
+          </div>
+
+          <div class="card history-card" id="history-card" hidden>
+            <div class="unit-head-row">
+              <h3>📈 Son Sınavların</h3>
+              <span class="badge" id="best-sat">Rekor: —</span>
+            </div>
+            <ul id="history-list" class="hist-list"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. BLUEBOOK SINAV EKRANI ==================== -->
+    <section id="view-exam" hidden>
+      <div class="exam-topbar card">
+        <div class="tb-left">
+          <strong id="q-counter">Soru 1 / 10</strong>
+          <span class="diff-pill" id="q-diff">🟡 Orta</span>
+          <span class="badge" id="q-unit">Kinematik</span>
+          <span class="theta-pill" id="q-theta" title="IRT adaptif yetenek tahmini">θ = 2,0</span>
+        </div>
+        <div class="tb-tools">
+          <button type="button" class="tool-btn" data-tool="drawer-calc" title="Bilimsel Hesap Makinesi">🧮 Hesapla</button>
+          <button type="button" class="tool-btn" data-tool="drawer-pad" title="Karalama Tahtası">✏️ Karala</button>
+          <button type="button" class="tool-btn" data-tool="drawer-ref" title="Sabitler & Formüller">📐 Formüller</button>
+          <button type="button" class="tool-btn flag-btn" id="flag-btn" title="İncelemek için işaretle (F)">🚩 İşaretle</button>
+          <span class="timer-pill mono" id="q-timer">00:00</span>
+        </div>
+      </div>
+
+      <div class="progress-track"><div class="progress-fill" id="q-bar"></div></div>
+
+      <div class="exam-split">
+        <!-- SOL: Diyagram + Soru + İpucu -->
+        <div class="card q-pane">
+          <div class="q-meta-row">
+            <span class="q-tag" id="q-tag">Konu</span>
+            <span class="mono muted" id="q-seed-badge">AF-0000</span>
+          </div>
+          <div id="q-diagram" class="q-diagram" hidden></div>
+          <div class="q-prompt" id="q-prompt"></div>
+
+          <div class="hint-bar">
+            <button type="button" class="link-btn" id="hint-btn">💡 İpucu al (H)</button>
+            <div id="hint-box" class="hint-box" hidden></div>
+          </div>
+        </div>
+
+        <!-- SAĞ: Şıklar + Eleme + Anında Teşhis -->
+        <div class="card a-pane">
+          <div class="a-head">
+            <strong>Cevabını Seç</strong>
+            <small class="muted">İpucu: <kbd>✕</kbd> ile emin olmadığın şıkları ele!</small>
+          </div>
+          <div class="q-opts" id="q-opts"></div>
+
+          <div id="instant-sol" class="sol-box" hidden>
+            <div class="sol-verdict" id="sol-verdict"></div>
+            <div class="sol-diag" id="sol-diag" hidden></div>
+            <ol class="sol-steps" id="sol-steps"></ol>
+            <div class="sol-mistake" id="sol-mistake"></div>
+          </div>
+
+          <div class="q-actions">
+            <button type="button" class="btn btn-ghost" id="quit-btn">🏁 Erken Bitir</button>
+            <button type="button" class="btn" id="next-btn" disabled>Sonraki soru →</button>
+          </div>
+          <div class="kbd-tip">Klavye: <kbd>A</kbd>–<kbd>D</kbd> seç · <kbd>Enter</kbd> ilerle · <kbd>F</kbd> işaretle · <kbd>H</kbd> ipucu</div>
+        </div>
+      </div>
+
+      <!-- Soru Haritası Şeridi -->
+      <div class="q-map card" id="q-map" aria-label="Soru ilerleme şeridi"></div>
+    </section>
+
+    <!-- ==================== 3. KARNE & HATA TEŞHİSİ ==================== -->
+    <section id="view-report" hidden>
+      <div class="rep-head-row">
+        <div>
+          <h1>🏆 Sınav Karnen & Teşhis Raporu</h1>
+          <p class="muted">Her sorunun kendi dinamik sayılarıyla özel çözümü ve hata analizin aşağıda.</p>
+        </div>
+        <div class="rep-actions">
+          <button type="button" class="btn" id="retry-new">🔄 Yepyeni Sorularla Çöz</button>
+          <button type="button" class="btn btn-outline" id="share-rep">🔗 Kodu Paylaş</button>
+          <button type="button" class="btn btn-ghost" id="retry-setup">⚙️ Ayarlar</button>
+        </div>
+      </div>
+
+      <!-- Üst 4 Metrik Kartı -->
+      <div class="kpi-grid">
+        <div class="card kpi kpi-sat">
+          <small>SAT Fizik Skoru</small>
+          <div class="kpi-val" id="rep-sat">500</div>
+          <span class="badge" id="rep-rank">⚙️ Mühendis</span>
+        </div>
+        <div class="card kpi">
+          <small>Doğruluk Oranı</small>
+          <div class="kpi-val" id="rep-pct">%0</div>
+          <span class="muted" id="rep-sub">0 / 10 doğru</span>
+        </div>
+        <div class="card kpi">
+          <small>Hız & Süre</small>
+          <div class="kpi-val" id="rep-time">00:00</div>
+          <span class="muted" id="rep-pace">0 sn / soru</span>
+        </div>
+        <div class="card kpi">
+          <small>Sınav Kodu</small>
+          <div class="kpi-val mono" style="font-size:1.45rem" id="rep-seed">AF-0000</div>
+          <span class="muted" id="rep-mode-lbl">SAT Adaptif</span>
+        </div>
+      </div>
+
+      <!-- Yetenek Eğrisi + Ünite Analizi -->
+      <div class="report-mid">
+        <div class="card">
+          <h3>📈 Adaptif Yetenek (θ) & Zorluk Eğrisi</h3>
+          <div id="rep-curve"></div>
+          <small class="muted">Yeşil nokta: doğru · Kırmızı nokta: yanlış · Çizgi: anlık yetenek tahminin (θ)</small>
+        </div>
+
+        <div class="card">
+          <h3>📊 Ünite Bazlı Başarı</h3>
+          <div id="rep-units" class="u-bars"></div>
+        </div>
+      </div>
+
+      <!-- Kişiselleştirilmiş Hata Teşhisi -->
+      <section class="card diag-summary" id="rep-diag-box" hidden>
+        <h3>🩺 Kişiselleştirilmiş Hata Teşhisin</h3>
+        <p class="muted">Yanlış şıklarda düştüğün gerçek fizik tuzakları:</p>
+        <ul id="rep-diag-list" class="diag-list"></ul>
+      </section>
+
+      <!-- Soru İnceleme Filtreleri + Liste -->
+      <div class="rev-top">
+        <h2>📖 Soru Soru Özel Çözümler</h2>
+        <div class="rev-filters" role="group">
+          <button type="button" class="chip active" data-rf="all">Tümü</button>
+          <button type="button" class="chip" data-rf="wrong">❌ Sadece Yanlışlar</button>
+          <button type="button" class="chip" data-rf="flagged">🚩 İşaretlediklerim</button>
+        </div>
+      </div>
+      <div id="rep-review" class="review-list"></div>
+    </section>
+  </div>
+
+  <ExamTools />
+</BaseLayout>
+
+<script>
+  import katex from 'katex';
+  import {
+    Rng,
+    hashSeed,
+    randomSeedCode,
+    generateNextQuestion,
+    updateTheta,
+    computeSatScore,
+    type Difficulty,
+    type GeneratedQuestion,
+  } from '../scripts/examEngine';
+  import { renderDiagram } from '../scripts/examDiagrams';
+
+  const wrap = document.querySelector<HTMLElement>('.exam-wrap')!;
+  const base = wrap.dataset.base!.replace(/\/$/, '');
+
+  /** İstemci tarafı KaTeX dönüştürücü ($...$ ve **...**) */
+  const renderMath = (text: string): string => {
+    const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    return text
+      .split(/(\$[^$]+\$)/g)
+      .map((part) =>
+        part.startsWith('$') && part.endsWith('$') && part.length > 2
+          ? katex.renderToString(part.slice(1, -1), { throwOnError: false, strict: false })
+          : esc(part).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>'),
+      )
+      .join('');
+  };
+
+  // --- Geçmiş Sınavlar (localStorage) ---
+  const HIST_KEY = 'af-exam-history';
+  type HistEntry = { date: string; seed: string; sat: number; pct: number; rank: string; count: number };
+  const loadHistory = (): HistEntry[] => {
+    try { return JSON.parse(localStorage.getItem(HIST_KEY) || '[]'); } catch { return []; }
+  };
+  const saveHistory = (entry: HistEntry) => {
+    const list = [entry, ...loadHistory()].slice(0, 8);
+    localStorage.setItem(HIST_KEY, JSON.stringify(list));
+    paintHistory();
+  };
+  const paintHistory = () => {
+    const list = loadHistory();
+    const card = document.getElementById('history-card')!;
+    if (!list.length) { card.hidden = true; return; }
+    card.hidden = false;
+    const best = Math.max(...list.map((h) => h.sat));
+    document.getElementById('best-sat')!.textContent = `Rekor: ${best} SAT`;
+    document.getElementById('history-list')!.innerHTML = list
+      .slice(0, 5)
+      .map(
+        (h) => `<li><span><strong>${h.sat}</strong> <small class="muted">(%${h.pct} · ${h.count} soru)</small></span><span class="muted">${h.rank} · <code>${h.seed}</code></span></li>`,
+      )
+      .join('');
+  };
+
+  // --- Ekranlar ve kurulum ---
+  const vSetup = document.getElementById('view-setup')!;
+  const vExam = document.getElementById('view-exam')!;
+  const vReport = document.getElementById('view-report')!;
+  const seedInput = document.getElementById('seed-input') as HTMLInputElement;
+
+  let mode: 'adaptive' | 'mixed' = 'adaptive';
+  let totalQ = 10;
+
+  // URL parametrelerinden (?seed=...&count=...&mode=...) kurulum
+  const params = new URLSearchParams(window.location.search);
+  seedInput.value = params.get('seed')?.toUpperCase() || randomSeedCode();
+  if (params.get('mode') === 'mixed') {
+    mode = 'mixed';
+    document.querySelectorAll('[data-mode]').forEach((b) => b.classList.toggle('active', (b as HTMLElement).dataset.mode === 'mixed'));
+  }
+  const pCount = Number(params.get('count'));
+  if ([5, 10, 15].includes(pCount)) {
+    totalQ = pCount;
+    document.querySelectorAll('[data-count]').forEach((b) => b.classList.toggle('active', Number((b as HTMLElement).dataset.count) === pCount));
+  }
+  paintHistory();
+
+  document.querySelectorAll<HTMLButtonElement>('[data-mode]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-mode]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      mode = b.dataset.mode as 'adaptive' | 'mixed';
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-count]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-count]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      totalQ = Number(b.dataset.count);
+    }),
+  );
+  document.getElementById('new-seed')!.addEventListener('click', () => { seedInput.value = randomSeedCode(); });
+  document.getElementById('toggle-all')!.addEventListener('click', () => {
+    const chks = [...document.querySelectorAll<HTMLInputElement>('input[name="unit"]')];
+    const all = chks.every((c) => c.checked);
+    chks.forEach((c) => (c.checked = !all));
+    document.querySelectorAll('.preset-chip').forEach((p) => p.classList.remove('active'));
+  });
+
+  const MECH_SET = new Set(['kinematik', 'newton-yasalari', 'is-ve-enerji', 'momentum', 'dairesel-hareket', 'donme-ve-tork', 'akiskanlar', 'harmonik-hareket']);
+  const MODERN_SET = new Set(['termodinamik-modern', 'ozel-gorelilik', 'kuantum', 'nukleer-fizik', 'astrofizik', 'yari-iletkenler', 'parcacik-fizigi', 'genel-gorelilik', 'kaos-ve-entropi']);
+  document.querySelectorAll<HTMLButtonElement>('.preset-chip').forEach((btn) =>
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.preset-chip').forEach((p) => p.classList.remove('active'));
+      btn.classList.add('active');
+      const kind = btn.dataset.preset!;
+      document.querySelectorAll<HTMLInputElement>('input[name="unit"]').forEach((c) => {
+        const tr = c.dataset.track!;
+        c.checked =
+          kind === 'all' ? true
+            : kind === 'lise' ? (tr === 'lise' || tr === 'ortak')
+            : kind === 'uni' ? tr === 'universite'
+            : kind === 'mech' ? MECH_SET.has(c.value)
+            : MODERN_SET.has(c.value);
+      });
+    }),
+  );
+
+  const shareUrl = (seed: string) => {
+    const u = new URL(window.location.href);
+    u.searchParams.set('seed', seed);
+    u.searchParams.set('count', String(totalQ));
+    u.searchParams.set('mode', mode);
+    navigator.clipboard?.writeText(u.toString()).then(
+      () => alert(`🔗 Sınav bağlantısı kopyalandı!\nKod: ${seed}`),
+      () => prompt('Paylaşmak için kopyala:', u.toString()),
+    );
+  };
+  document.getElementById('copy-link')!.addEventListener('click', () => shareUrl(seedInput.value.trim() || randomSeedCode()));
+
+  // Sınav içi araç düğmeleri
+  document.querySelectorAll<HTMLButtonElement>('[data-tool]').forEach((b) =>
+    b.addEventListener('click', () => {
+      window.dispatchEvent(new CustomEvent('af-toggle-tool', { detail: b.dataset.tool }));
+    }),
+  );
+
+  // --- Sınav Durumu ---
+  type Rec = {
+    q: GeneratedQuestion;
+    chosen: number;
+    correct: boolean;
+    flagged: boolean;
+    usedHint: boolean;
+    thetaBefore: number;
+    thetaAfter: number;
+    sec: number;
+  };
+  let rng: Rng;
+  let allowedUnits: string[] = [];
+  let usedIds = new Set<string>();
+  let theta = 2.0;
+  let currentQ: GeneratedQuestion | null = null;
+  let chosenIdx = -1;
+  let flaggedCur = false;
+  let usedHintCur = false;
+  let eliminated = new Set<number>();
+  let instant = false;
+  let records: Rec[] = [];
+  let startTime = 0, qStart = 0, timerId = 0;
+  let activeSeed = '';
+
+  const fmtTime = (sec: number) =>
+    `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(sec % 60).padStart(2, '0')}`;
+  const diffBadge = (d: Difficulty) => (d === 1 ? '🟢 Temel' : d === 2 ? '🟡 Orta' : '🔴 İleri');
+
+  const paintMap = () => {
+    const mapEl = document.getElementById('q-map')!;
+    mapEl.innerHTML = Array.from({ length: totalQ }, (_, i) => {
+      const rec = records[i];
+      let cls = 'mp-dot';
+      if (i === records.length) cls += ' cur';
+      else if (rec) cls += instant ? (rec.correct ? ' ok' : ' no') : ' done';
+      if (rec?.flagged || (i === records.length && flaggedCur)) cls += ' flg';
+      return `<span class="${cls}" title="Soru ${i + 1}">${i + 1}</span>`;
+    }).join('');
+  };
+
+  const showQuestion = () => {
+    const idx = records.length;
+    if (idx >= totalQ) { finishExam(); return; }
+
+    const splitEl = document.querySelector<HTMLElement>('.exam-split');
+    if (splitEl) {
+      splitEl.classList.remove('q-enter');
+      void splitEl.offsetWidth;
+      splitEl.classList.add('q-enter');
+    }
+
+    currentQ = generateNextQuestion(rng, allowedUnits, theta, mode === 'adaptive', usedIds);
+    chosenIdx = -1;
+    flaggedCur = false;
+    usedHintCur = false;
+    eliminated = new Set();
+    qStart = Date.now();
+
+    document.getElementById('q-counter')!.textContent = `Soru ${idx + 1} / ${totalQ}`;
+    document.getElementById('q-diff')!.textContent = diffBadge(currentQ.difficulty);
+    document.getElementById('q-unit')!.textContent = currentQ.unitTitle;
+    const thEl = document.getElementById('q-theta')!;
+    thEl.hidden = mode !== 'adaptive';
+    thEl.textContent = `θ = ${theta.toFixed(1).replace('.', ',')}`;
+
+    document.getElementById('q-tag')!.textContent = currentQ.tag;
+    document.getElementById('q-prompt')!.innerHTML = renderMath(currentQ.prompt);
+    (document.getElementById('q-bar') as HTMLElement).style.width = `${(idx / totalQ) * 100}%`;
+
+    const diagWrap = document.getElementById('q-diagram')!;
+    if (currentQ.diagram) {
+      diagWrap.hidden = false;
+      diagWrap.innerHTML = renderDiagram(currentQ.diagram);
+    } else {
+      diagWrap.hidden = true;
+      diagWrap.innerHTML = '';
+    }
+
+    const hintBox = document.getElementById('hint-box')!;
+    hintBox.hidden = true;
+    hintBox.innerHTML = renderMath('💡 ' + currentQ.hint);
+    const flagBtn = document.getElementById('flag-btn')!;
+    flagBtn.classList.remove('active');
+
+    document.getElementById('instant-sol')!.hidden = true;
+    const nextBtn = document.getElementById('next-btn') as HTMLButtonElement;
+    nextBtn.disabled = true;
+    nextBtn.textContent = idx + 1 === totalQ ? 'Sınavı Bitir ve Karneyi Gör 🏁' : 'Sonraki soru →';
+
+    const letters = 'ABCD';
+    const optsEl = document.getElementById('q-opts')!;
+    optsEl.innerHTML = currentQ.choices
+      .map(
+        (ch, i) => `
+        <div class="opt-row" data-row="${i}">
+          <button type="button" class="opt-btn" data-i="${i}">
+            <span class="opt-let">${letters[i]}</span>
+            <span class="opt-txt">${renderMath(ch.text)}</span>
+          </button>
+          <button type="button" class="elim-btn" data-elim="${i}" title="Bu şıkkı ele (üstü çizilsin)">✕</button>
+        </div>`,
+      )
+      .join('');
+
+    optsEl.querySelectorAll<HTMLButtonElement>('.elim-btn').forEach((eb) =>
+      eb.addEventListener('click', () => {
+        const i = Number(eb.dataset.elim);
+        const row = optsEl.querySelector(`[data-row="${i}"]`)!;
+        if (eliminated.has(i)) { eliminated.delete(i); row.classList.remove('eliminated'); }
+        else { eliminated.add(i); row.classList.add('eliminated'); }
+      }),
+    );
+
+    optsEl.querySelectorAll<HTMLButtonElement>('.opt-btn').forEach((btn) =>
+      btn.addEventListener('click', () => {
+        if (instant && chosenIdx !== -1) return;
+        chosenIdx = Number(btn.dataset.i);
+        optsEl.querySelectorAll('.opt-btn').forEach((o) => o.classList.remove('selected'));
+        btn.classList.add('selected');
+        nextBtn.disabled = false;
+
+        if (instant && currentQ) {
+          const ok = chosenIdx === currentQ.answer;
+          optsEl.querySelectorAll<HTMLButtonElement>('.opt-btn').forEach((o, j) => {
+            o.disabled = true;
+            if (j === currentQ!.answer) o.classList.add('correct');
+            else if (j === chosenIdx && !ok) o.classList.add('wrong');
+          });
+          const solBox = document.getElementById('instant-sol')!;
+          solBox.hidden = false;
+          document.getElementById('sol-verdict')!.innerHTML = ok
+            ? '✅ Harika! Doğru cevap.'
+            : `❌ Doğru cevap: <strong>${letters[currentQ.answer]})</strong> ${renderMath(currentQ.choices[currentQ.answer].text)}`;
+          const diagEl = document.getElementById('sol-diag')!;
+          if (!ok) {
+            diagEl.hidden = false;
+            diagEl.innerHTML = '🩺 <strong>Hata Teşhisi:</strong> ' + renderMath(currentQ.choices[chosenIdx].diagnosis);
+          } else {
+            diagEl.hidden = true;
+          }
+          document.getElementById('sol-steps')!.innerHTML = currentQ.steps.map((s) => `<li>${renderMath(s)}</li>`).join('');
+          document.getElementById('sol-mistake')!.innerHTML = '⚠️ ' + renderMath(currentQ.mistakeNote);
+        }
+      }),
+    );
+
+    paintMap();
+  };
+
+  document.getElementById('hint-btn')!.addEventListener('click', () => {
+    usedHintCur = true;
+    document.getElementById('hint-box')!.hidden = false;
+  });
+  document.getElementById('flag-btn')!.addEventListener('click', () => {
+    flaggedCur = !flaggedCur;
+    document.getElementById('flag-btn')!.classList.toggle('active', flaggedCur);
+    paintMap();
+  });
+
+  const advance = () => {
+    if (!currentQ || chosenIdx === -1) return;
+    const ok = chosenIdx === currentQ.answer;
+    const thetaBefore = theta;
+    if (mode === 'adaptive') theta = updateTheta(theta, currentQ.difficulty, ok);
+    records.push({
+      q: currentQ,
+      chosen: chosenIdx,
+      correct: ok,
+      flagged: flaggedCur,
+      usedHint: usedHintCur,
+      thetaBefore,
+      thetaAfter: theta,
+      sec: Math.max(1, Math.round((Date.now() - qStart) / 1000)),
+    });
+    showQuestion();
+  };
+  document.getElementById('next-btn')!.addEventListener('click', advance);
+
+  // Klavye kısayolları
+  window.addEventListener('keydown', (e) => {
+    if (vExam.hidden) return;
+    if ((e.target as HTMLElement)?.tagName === 'INPUT') return;
+    const k = e.key.toLowerCase();
+    const mapKey: Record<string, number> = { a: 0, b: 1, c: 2, d: 3, '1': 0, '2': 1, '3': 2, '4': 3 };
+    if (k in mapKey) {
+      document.querySelector<HTMLButtonElement>(`#q-opts .opt-btn[data-i="${mapKey[k]}"]`)?.click();
+    } else if (k === 'enter' && !(document.getElementById('next-btn') as HTMLButtonElement).disabled) {
+      advance();
+    } else if (k === 'h') {
+      document.getElementById('hint-btn')!.click();
+    } else if (k === 'f') {
+      document.getElementById('flag-btn')!.click();
+    }
+  });
+
+  const startExam = (freshSeed = false) => {
+    allowedUnits = [...document.querySelectorAll<HTMLInputElement>('input[name="unit"]:checked')].map((c) => c.value);
+    if (!allowedUnits.length) { alert('Lütfen en az bir ünite seç!'); return; }
+    if (freshSeed || !seedInput.value.trim()) seedInput.value = randomSeedCode();
+    activeSeed = seedInput.value.trim().toUpperCase();
+    rng = new Rng(hashSeed(activeSeed));
+    usedIds = new Set();
+    theta = 2.0;
+    records = [];
+    instant = (document.getElementById('instant-mode') as HTMLInputElement).checked;
+    startTime = Date.now();
+    document.getElementById('q-seed-badge')!.textContent = activeSeed;
+
+    clearInterval(timerId);
+    timerId = window.setInterval(() => {
+      document.getElementById('q-timer')!.textContent = fmtTime(Math.floor((Date.now() - startTime) / 1000));
+    }, 500);
+
+    vSetup.hidden = true;
+    vReport.hidden = true;
+    vExam.hidden = false;
+    showQuestion();
+  };
+
+  /** Canlı SVG Yetenek (θ) & Performans Eğrisi */
+  const renderAbilityCurve = (recs: Rec[]) => {
+    const W = 400, H = 150, padL = 36, padR = 16, padT = 16, padB = 24;
+    if (!recs.length) return '';
+    const pts = [{ x: 0, th: 2.0, ok: true }, ...recs.map((r, i) => ({ x: i + 1, th: r.thetaAfter, ok: r.correct }))];
+    const sx = (i: number) => padL + (i / Math.max(recs.length, 1)) * (W - padL - padR);
+    const sy = (th: number) => H - padB - ((th - 0.8) / 2.4) * (H - padT - padB);
+    const line = pts.map((p) => `${sx(p.x).toFixed(1)},${sy(p.th).toFixed(1)}`).join(' ');
+    const dots = recs
+      .map(
+        (r, i) =>
+          `<circle cx="${sx(i + 1).toFixed(1)}" cy="${sy(r.thetaAfter).toFixed(1)}" r="5" fill="${r.correct ? 'var(--success)' : 'var(--danger)'}" stroke="var(--surface)" stroke-width="1.5" />`,
+      )
+      .join('');
+    return `<svg class="curve-svg" viewBox="0 0 ${W} ${H}">
+      <g stroke="var(--border)" stroke-dasharray="3 3" stroke-width="1">
+        <line x1="${padL}" y1="${sy(1)}" x2="${W - padR}" y2="${sy(1)}" />
+        <line x1="${padL}" y1="${sy(2)}" x2="${W - padR}" y2="${sy(2)}" />
+        <line x1="${padL}" y1="${sy(3)}" x2="${W - padR}" y2="${sy(3)}" />
+      </g>
+      <g fill="var(--text-muted)" font-size="10" font-family="system-ui" text-anchor="end">
+        <text x="${padL - 6}" y="${sy(3) + 3}">İleri</text>
+        <text x="${padL - 6}" y="${sy(2) + 3}">Orta</text>
+        <text x="${padL - 6}" y="${sy(1) + 3}">Temel</text>
+      </g>
+      <polyline points="${line}" fill="none" stroke="var(--primary)" stroke-width="2.5" stroke-linejoin="round" />
+      ${dots}
+    </svg>`;
+  };
+
+  const renderReviewList = (filter: 'all' | 'wrong' | 'flagged') => {
+    const letters = 'ABCD';
+    const items = records
+      .map((r, i) => ({ r, i }))
+      .filter(({ r }) => (filter === 'wrong' ? !r.correct : filter === 'flagged' ? r.flagged : true));
+
+    const el = document.getElementById('rep-review')!;
+    if (!items.length) {
+      el.innerHTML = `<div class="card muted" style="text-align:center">Bu filtrede soru yok 🎉</div>`;
+      return;
+    }
+    el.innerHTML = items
+      .map(
+        ({ r, i }) => `
+      <article class="card rev-item ${r.correct ? 'ok' : 'no'}">
+        <div class="rev-head">
+          <strong>${r.correct ? '✅' : '❌'} Soru ${i + 1} · ${r.q.tag} ${r.flagged ? '🚩' : ''}</strong>
+          <div class="rev-badges">
+            <span class="diff-pill">${diffBadge(r.q.difficulty)}</span>
+            <span class="badge">${r.q.unitTitle}</span>
+            <span class="muted">⏱ ${r.sec}s</span>
+          </div>
+        </div>
+        ${r.q.diagram ? `<div class="rev-diag">${renderDiagram(r.q.diagram)}</div>` : ''}
+        <p class="rev-q">${renderMath(r.q.prompt)}</p>
+        <div class="rev-ans">
+          <span>Senin cevabın: <b>${letters[r.chosen]}) ${renderMath(r.q.choices[r.chosen].text)}</b></span>
+          ${!r.correct ? `<span>Doğru cevap: <b class="good-txt">${letters[r.q.answer]}) ${renderMath(r.q.choices[r.q.answer].text)}</b></span>` : ''}
+        </div>
+        ${!r.correct ? `<div class="rev-diagnosis">🩺 <strong>Hata Teşhisi:</strong> ${renderMath(r.q.choices[r.chosen].diagnosis)}</div>` : ''}
+        <div class="rev-sol">
+          <strong>Adım adım özel çözüm:</strong>
+          <ol>${r.q.steps.map((s) => `<li>${renderMath(s)}</li>`).join('')}</ol>
+          <div class="rev-trap">⚠️ ${renderMath(r.q.mistakeNote)}</div>
+          <a class="rev-link" href="${base}/ders/${r.q.lessonId}/">📖 Bu konunun dersini ve simülasyonunu aç →</a>
+        </div>
+      </article>`,
+      )
+      .join('');
+  };
+
+  const finishExam = () => {
+    clearInterval(timerId);
+    vExam.hidden = true;
+    vReport.hidden = false;
+
+    const elapsed = Math.max(1, Math.floor((Date.now() - startTime) / 1000));
+    const { sat, pct, rank } = computeSatScore(
+      records.map((r) => ({ difficulty: r.q.difficulty, correct: r.correct, usedHint: r.usedHint })),
+    );
+    const correctCount = records.filter((r) => r.correct).length;
+
+    const animateNum = (el: HTMLElement, from: number, to: number, prefix = '', ms = 750) => {
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { el.textContent = prefix + to; return; }
+      const t0 = performance.now();
+      const tick = (now: number) => {
+        const u = Math.min(1, (now - t0) / ms);
+        const eased = 1 - Math.pow(1 - u, 3); // cubic ease-out
+        el.textContent = prefix + Math.round(from + (to - from) * eased);
+        if (u < 1) requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    };
+
+    animateNum(document.getElementById('rep-sat')!, 200, sat, '', 850);
+    document.getElementById('rep-rank')!.textContent = rank;
+    animateNum(document.getElementById('rep-pct')!, 0, pct, '%', 700);
+    document.getElementById('rep-sub')!.textContent = `${correctCount} / ${records.length} doğru`;
+    document.getElementById('rep-time')!.textContent = fmtTime(elapsed);
+    document.getElementById('rep-pace')!.textContent = records.length ? `${Math.round(elapsed / records.length)} sn / soru` : '—';
+    document.getElementById('rep-seed')!.textContent = activeSeed;
+    document.getElementById('rep-mode-lbl')!.textContent = mode === 'adaptive' ? 'SAT Adaptif (IRT)' : 'Standart Karma';
+
+    if (records.length >= 3) {
+      saveHistory({
+        date: new Date().toLocaleDateString('tr-TR'),
+        seed: activeSeed,
+        sat,
+        pct,
+        rank,
+        count: records.length,
+      });
+    }
+
+    document.getElementById('rep-curve')!.innerHTML = renderAbilityCurve(records);
+
+    // Ünite bazlı analiz
+    const byUnit = new Map<string, { title: string; ok: number; tot: number; slug: string }>();
+    records.forEach((r) => {
+      const cur = byUnit.get(r.q.unit) ?? { title: r.q.unitTitle, ok: 0, tot: 0, slug: r.q.unit };
+      cur.tot++;
+      if (r.correct) cur.ok++;
+      byUnit.set(r.q.unit, cur);
+    });
+    document.getElementById('rep-units')!.innerHTML = [...byUnit.values()]
+      .map((u) => {
+        const p = Math.round((u.ok / u.tot) * 100);
+        const cls = p >= 70 ? 'good' : p >= 40 ? 'mid' : 'bad';
+        return `<div class="ubar-row"><div class="ubar-top"><a href="${base}/konular/${u.slug}/">${u.title}</a><span>${u.ok}/${u.tot} (%${p})</span></div><div class="ubar-bg"><div class="ubar-fg ${cls}" style="width:${p}%"></div></div></div>`;
+      })
+      .join('');
+
+    // Kişiselleştirilmiş Hata Teşhisi Kutusu
+    const wrongs = records.filter((r) => !r.correct);
+    const diagBox = document.getElementById('rep-diag-box')!;
+    if (wrongs.length) {
+      diagBox.hidden = false;
+      document.getElementById('rep-diag-list')!.innerHTML = wrongs
+        .map((r) => `<li><strong>${r.q.unitTitle} (${r.q.tag}):</strong> ${renderMath(r.q.choices[r.chosen].diagnosis)}</li>`)
+        .join('');
+    } else {
+      diagBox.hidden = true;
+    }
+
+    document.querySelectorAll('[data-rf]').forEach((b) => b.classList.toggle('active', (b as HTMLElement).dataset.rf === 'all'));
+    renderReviewList('all');
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('[data-rf]').forEach((b) =>
+    b.addEventListener('click', () => {
+      document.querySelectorAll('[data-rf]').forEach((x) => x.classList.remove('active'));
+      b.classList.add('active');
+      renderReviewList(b.dataset.rf as 'all' | 'wrong' | 'flagged');
+    }),
+  );
+
+  document.getElementById('start-btn')!.addEventListener('click', () => startExam(false));
+  document.getElementById('quit-btn')!.addEventListener('click', finishExam);
+  document.getElementById('retry-new')!.addEventListener('click', () => startExam(true));
+  document.getElementById('share-rep')!.addEventListener('click', () => shareUrl(activeSeed));
+  document.getElementById('retry-setup')!.addEventListener('click', () => {
+    vReport.hidden = true;
+    vSetup.hidden = false;
+    seedInput.value = randomSeedCode();
+  });
+</script>
+
+<style>
+  .exam-wrap { max-width: 1080px; padding-top: 1.5rem; }
+  .lead { color: var(--text-muted); max-width: 780px; }
+  .setup-grid { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.1rem; margin-top: 1.3rem; align-items: start; }
+  .right-col { display: grid; gap: 1rem; }
+  .field { margin-bottom: 1.15rem; }
+  .field > label { display: block; font-size: 0.88rem; font-weight: 700; color: var(--text-muted); margin-bottom: 0.4rem; }
+  .hint-txt { display: block; margin-top: 0.35rem; font-size: 0.8rem; color: var(--text-muted); }
+  .seg { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+  .seg-btn {
+    border: 1.5px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 0.5em 0.85em; border-radius: 10px; font: inherit; font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  .seg-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .chk-row { display: flex !important; align-items: center; gap: 0.5rem; cursor: pointer; font-weight: 500 !important; color: var(--text) !important; }
+  .seed-row { display: flex; gap: 0.45rem; flex-wrap: wrap; }
+  .seed-row input {
+    flex: 1; min-width: 130px; padding: 0.55em 0.75em; border: 1.5px solid var(--border); border-radius: 10px;
+    background: var(--bg); color: var(--text); font-family: ui-monospace, monospace; font-weight: 800;
+  }
+  .start-bar { margin-top: 1.2rem; }
+  .start-btn { width: 100%; justify-content: center; font-size: 1.08rem; padding: 0.85em 1.5em; }
+  .unit-head-row { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; }
+  .unit-head-row h3 { margin: 0; }
+  .preset-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: 0.65rem; }
+  .preset-chip {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text-muted);
+    padding: 0.32em 0.7em;
+    border-radius: 99px;
+    font: inherit;
+    font-size: 0.78rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.18s var(--ease-out);
+  }
+  .preset-chip:hover { border-color: var(--primary); color: var(--primary); }
+  .preset-chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .link-btn { background: none; border: none; color: var(--primary); font: inherit; font-size: 0.86rem; font-weight: 700; cursor: pointer; padding: 0; }
+  .unit-checks { display: grid; gap: 0.42rem; margin-top: 0.75rem; }
+  .u-chk { display: flex; align-items: center; gap: 0.55rem; font-size: 0.92rem; cursor: pointer; }
+  .hist-list { list-style: none; padding: 0; margin: 0.7rem 0 0; display: grid; gap: 0.45rem; font-size: 0.88rem; }
+  .hist-list :global(li) { display: flex; justify-content: space-between; gap: 0.5rem; padding: 0.4em 0.6em; border-radius: 8px; background: var(--surface-2); }
+
+  /* Bluebook Sınav Ekranı */
+  .exam-topbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.7rem; padding: 0.75rem 1.1rem; }
+  .tb-left, .tb-tools { display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .diff-pill, .theta-pill { font-size: 0.78rem; font-weight: 700; padding: 0.22em 0.6em; border-radius: 999px; background: var(--surface-2); }
+  .theta-pill { color: var(--primary); font-family: ui-monospace, monospace; }
+  .tool-btn {
+    border: 1px solid var(--border); background: var(--bg); color: var(--text);
+    padding: 0.38em 0.7em; border-radius: 8px; font: inherit; font-size: 0.82rem; font-weight: 600; cursor: pointer;
+  }
+  .tool-btn:hover { border-color: var(--primary); color: var(--primary); }
+  .flag-btn.active { background: color-mix(in srgb, var(--accent) 22%, var(--surface)); border-color: var(--accent); color: var(--accent); }
+  .timer-pill { padding: 0.32em 0.65em; border-radius: 8px; background: var(--surface-2); font-size: 0.9rem; }
+  .mono { font-family: ui-monospace, monospace; font-weight: 700; }
+  .muted { color: var(--text-muted); font-size: 0.86rem; }
+
+  .progress-track { height: 6px; background: var(--surface-2); border-radius: 99px; margin: 0.75rem 0 1.1rem; overflow: hidden; }
+  .progress-fill { height: 100%; width: 0; background: linear-gradient(90deg, var(--primary), var(--accent)); transition: width 0.35s ease; }
+
+  .exam-split { display: grid; grid-template-columns: 1.15fr 1fr; gap: 1.1rem; align-items: start; }
+  .exam-split.q-enter { animation: afFadeUp 0.34s var(--ease-out) both; }
+  .seg-btn, .tool-btn, .chip, .elim-btn {
+    transition: transform 0.18s var(--ease-spring), background-color 0.2s var(--ease-out), border-color 0.2s var(--ease-out), color 0.18s var(--ease-out);
+  }
+  .seg-btn:active, .tool-btn:active, .chip:active, .elim-btn:active { transform: scale(0.95); }
+  .q-opts :global(.opt-btn:active:not(:disabled)) { transform: scale(0.98); }
+  .q-map :global(.mp-dot) { transition: transform 0.25s var(--ease-spring), background-color 0.25s var(--ease-out), border-color 0.25s var(--ease-out); }
+  .q-map :global(.mp-dot.cur) { transform: scale(1.12); }
+  .u-bars :global(.ubar-fg) { transition: width 0.7s var(--ease-out); }
+  .q-meta-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.7rem; }
+  .q-tag { font-size: 0.78rem; font-weight: 800; color: var(--primary); text-transform: uppercase; letter-spacing: 0.04em; }
+  .q-diagram { margin-bottom: 0.9rem; }
+  .q-diagram :global(.q-svg), .review-list :global(.q-svg) { width: 100%; max-height: 210px; display: block; border: 1px solid var(--border); border-radius: 12px; }
+  .q-prompt { font-size: 1.08rem; font-weight: 600; line-height: 1.65; }
+  .hint-bar { margin-top: 1rem; padding-top: 0.8rem; border-top: 1px dashed var(--border); }
+  .hint-box { margin-top: 0.55rem; padding: 0.65rem 0.85rem; border-radius: 10px; background: var(--primary-soft); font-size: 0.92rem; }
+
+  .a-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.4rem; margin-bottom: 0.8rem; }
+  .q-opts { display: grid; gap: 0.55rem; }
+  .q-opts :global(.opt-row) { display: flex; gap: 0.4rem; align-items: stretch; }
+  .q-opts :global(.opt-btn) {
+    flex: 1; display: flex; align-items: center; gap: 0.7rem; padding: 0.75rem 0.9rem;
+    border: 1.5px solid var(--border); border-radius: 11px; background: var(--bg); color: var(--text);
+    font: inherit; text-align: left; cursor: pointer; transition: all 0.14s;
+  }
+  .q-opts :global(.opt-btn:hover:not(:disabled)) { border-color: var(--primary); background: var(--primary-soft); }
+  .q-opts :global(.opt-btn.selected) { border-color: var(--primary); background: var(--primary-soft); font-weight: 700; }
+  .q-opts :global(.opt-btn.correct) { border-color: var(--success); background: var(--success-soft); }
+  .q-opts :global(.opt-btn.wrong) { border-color: var(--danger); background: var(--danger-soft); }
+  .q-opts :global(.opt-let) {
+    width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center;
+    background: var(--surface-2); font-weight: 800; font-size: 0.84rem; flex: none;
+  }
+  .q-opts :global(.elim-btn) {
+    width: 34px; border: 1px solid var(--border); border-radius: 10px; background: var(--surface);
+    color: var(--text-muted); cursor: pointer; font-size: 0.82rem; font-weight: 700;
+  }
+  .q-opts :global(.elim-btn:hover) { border-color: var(--danger); color: var(--danger); }
+  .q-opts :global(.opt-row.eliminated .opt-btn) { opacity: 0.42; text-decoration: line-through; }
+  .q-opts :global(.opt-row.eliminated .elim-btn) { background: var(--danger-soft); color: var(--danger); border-color: var(--danger); }
+
+  .sol-box { margin-top: 1rem; padding: 0.9rem 1rem; border-radius: 12px; background: var(--surface-2); border: 1px solid var(--border); }
+  .sol-verdict { font-weight: 800; margin-bottom: 0.45rem; }
+  .sol-diag { margin: 0.45rem 0; padding: 0.55rem 0.75rem; border-radius: 9px; background: var(--danger-soft); font-size: 0.88rem; }
+  .sol-steps { margin: 0.4rem 0; padding-left: 1.25rem; font-size: 0.9rem; }
+  .sol-mistake { font-size: 0.85rem; color: var(--accent); font-weight: 600; margin-top: 0.45rem; }
+
+  .q-actions { display: flex; justify-content: space-between; margin-top: 1.2rem; gap: 0.6rem; }
+  .kbd-tip { margin-top: 0.8rem; text-align: center; font-size: 0.78rem; color: var(--text-muted); }
+  kbd { font-size: 0.72rem; padding: 0.1em 0.4em; border: 1px solid var(--border); border-radius: 5px; background: var(--surface-2); }
+
+  .q-map { margin-top: 1rem; display: flex; flex-wrap: wrap; gap: 0.4rem; justify-content: center; padding: 0.75rem; }
+  .q-map :global(.mp-dot) {
+    width: 30px; height: 30px; border-radius: 8px; display: grid; place-items: center;
+    font-size: 0.8rem; font-weight: 700; background: var(--surface-2); color: var(--text-muted); border: 1.5px solid transparent;
+  }
+  .q-map :global(.mp-dot.cur) { border-color: var(--primary); color: var(--primary); background: var(--primary-soft); }
+  .q-map :global(.mp-dot.done) { background: var(--primary); color: #fff; }
+  .q-map :global(.mp-dot.ok) { background: var(--success); color: #fff; }
+  .q-map :global(.mp-dot.no) { background: var(--danger); color: #fff; }
+  .q-map :global(.mp-dot.flg) { box-shadow: 0 0 0 2px var(--accent); }
+
+  /* Karne */
+  .rep-head-row { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; flex-wrap: wrap; }
+  .rep-head-row h1 { margin: 0; }
+  .rep-actions { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.9rem; margin: 1.2rem 0; }
+  .kpi { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 0.25rem; }
+  .kpi-sat { border-top: 4px solid var(--primary); background: linear-gradient(180deg, var(--primary-soft), var(--surface)); }
+  .kpi-val { font-size: 2.2rem; font-weight: 900; color: var(--primary); line-height: 1.1; }
+  .report-mid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+  .report-mid h3 { margin-top: 0; }
+  .report-mid :global(.curve-svg) { width: 100%; display: block; background: var(--bg); border-radius: 10px; border: 1px solid var(--border); margin-bottom: 0.4rem; }
+  .u-bars { display: grid; gap: 0.6rem; }
+  .u-bars :global(.ubar-top) { display: flex; justify-content: space-between; font-size: 0.88rem; font-weight: 600; }
+  .u-bars :global(.ubar-bg) { height: 8px; background: var(--surface-2); border-radius: 99px; overflow: hidden; margin-top: 3px; }
+  .u-bars :global(.ubar-fg) { height: 100%; border-radius: 99px; }
+  .u-bars :global(.ubar-fg.good) { background: var(--success); }
+  .u-bars :global(.ubar-fg.mid) { background: var(--accent); }
+  .u-bars :global(.ubar-fg.bad) { background: var(--danger); }
+
+  .diag-summary { border-left: 5px solid var(--danger); margin-bottom: 1.4rem; }
+  .diag-summary h3 { margin-top: 0; }
+  .diag-list { margin: 0.5rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.45rem; font-size: 0.93rem; }
+
+  .rev-top { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.7rem; margin: 1.4rem 0 0.8rem; }
+  .rev-top h2 { margin: 0; }
+  .rev-filters { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+  .chip {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    padding: 0.4em 0.85em; border-radius: 999px; font: inherit; font-size: 0.85rem; font-weight: 600; cursor: pointer;
+  }
+  .chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .review-list { display: grid; gap: 1rem; }
+  .review-list :global(.rev-item) { border-left: 5px solid var(--border); }
+  .review-list :global(.rev-item.ok) { border-left-color: var(--success); }
+  .review-list :global(.rev-item.no) { border-left-color: var(--danger); }
+  .review-list :global(.rev-head) { display: flex; justify-content: space-between; align-items: center; gap: 0.5rem; flex-wrap: wrap; }
+  .review-list :global(.rev-badges) { display: flex; gap: 0.45rem; align-items: center; }
+  .review-list :global(.rev-diag) { max-width: 440px; margin: 0.7rem 0; }
+  .review-list :global(.rev-q) { font-weight: 600; margin: 0.5em 0; }
+  .review-list :global(.rev-ans) { display: flex; gap: 1.2rem; flex-wrap: wrap; font-size: 0.92rem; margin-bottom: 0.6rem; }
+  .review-list :global(.good-txt) { color: var(--success); }
+  .review-list :global(.rev-diagnosis) { background: var(--danger-soft); padding: 0.6rem 0.85rem; border-radius: 9px; font-size: 0.9rem; margin-bottom: 0.7rem; }
+  .review-list :global(.rev-sol) { background: var(--surface-2); padding: 0.85rem 1rem; border-radius: 10px; font-size: 0.92rem; }
+  .review-list :global(.rev-sol ol) { margin: 0.4rem 0; padding-left: 1.25rem; }
+  .review-list :global(.rev-trap) { color: var(--accent); font-weight: 600; font-size: 0.86rem; margin: 0.45rem 0; }
+  .review-list :global(.rev-link) { display: inline-block; margin-top: 0.35rem; font-weight: 700; font-size: 0.88rem; }
+
+  @media (max-width: 860px) {
+    .setup-grid, .exam-split, .report-mid { grid-template-columns: 1fr; }
+  }
+</style>

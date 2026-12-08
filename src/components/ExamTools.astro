@@ -1,0 +1,254 @@
+---
+// Digital SAT Bluebook tarzı sınav içi açılır araçlar:
+// 1) Bilimsel Hesap Makinesi  2) Dijital Karalama Tahtası (Scratchpad)  3) Hızlı Formül & Sabit Çekmecesi
+---
+
+<!-- 1. BİLİMSEL HESAP MAKİNESİ -->
+<div class="tool-drawer card" id="drawer-calc" hidden role="dialog" aria-label="Bilimsel Hesap Makinesi">
+  <div class="td-head">
+    <strong>🧮 Bilimsel Hesap Makinesi</strong>
+    <button type="button" class="td-x" data-close-drawer="drawer-calc">✕</button>
+  </div>
+  <input id="calc-disp" class="calc-disp" type="text" placeholder="0" aria-label="Hesap makinesi ekranı" />
+  <div class="calc-grid">
+    <button type="button" data-c="C" class="fn">C</button>
+    <button type="button" data-c="BS" class="fn">⌫</button>
+    <button type="button" data-c="(" class="fn">(</button>
+    <button type="button" data-c=")" class="fn">)</button>
+    <button type="button" data-c="sqrt(" class="fn">√</button>
+    <button type="button" data-c="^2" class="fn">x²</button>
+    <button type="button" data-c="sin(" class="fn">sin°</button>
+    <button type="button" data-c="cos(" class="fn">cos°</button>
+    <button type="button" data-c="7">7</button>
+    <button type="button" data-c="8">8</button>
+    <button type="button" data-c="9">9</button>
+    <button type="button" data-c="/" class="op">÷</button>
+    <button type="button" data-c="4">4</button>
+    <button type="button" data-c="5">5</button>
+    <button type="button" data-c="6">6</button>
+    <button type="button" data-c="*" class="op">×</button>
+    <button type="button" data-c="1">1</button>
+    <button type="button" data-c="2">2</button>
+    <button type="button" data-c="3">3</button>
+    <button type="button" data-c="-" class="op">−</button>
+    <button type="button" data-c="0">0</button>
+    <button type="button" data-c=".">.</button>
+    <button type="button" data-c="=" class="eq">=</button>
+    <button type="button" data-c="+" class="op">+</button>
+  </div>
+</div>
+
+<!-- 2. DİJİTAL KARALAMA TAHTASI (SCRATCHPAD) -->
+<div class="tool-drawer card pad-drawer" id="drawer-pad" hidden role="dialog" aria-label="Karalama Tahtası">
+  <div class="td-head">
+    <strong>✏️ Karalama Tahtası</strong>
+    <div class="pad-tools">
+      <button type="button" class="dot-btn active" data-col="#3b5bdb" style="background:#3b5bdb" title="Mavi"></button>
+      <button type="button" class="dot-btn" data-col="#e03131" style="background:#e03131" title="Kırmızı"></button>
+      <button type="button" class="dot-btn" data-col="#2b8a3e" style="background:#2b8a3e" title="Yeşil"></button>
+      <button type="button" class="pad-clr" id="pad-clear">Temizle</button>
+      <button type="button" class="td-x" data-close-drawer="drawer-pad">✕</button>
+    </div>
+  </div>
+  <canvas id="scratch-canvas" width="380" height="240"></canvas>
+</div>
+
+<!-- 3. HIZLI FORMÜL VE SABİTLER ÇEKMECESİ -->
+<div class="tool-drawer card ref-drawer" id="drawer-ref" hidden role="dialog" aria-label="Hızlı Formüller ve Sabitler">
+  <div class="td-head">
+    <strong>📐 Sabitler & Hızlı Referans</strong>
+    <button type="button" class="td-x" data-close-drawer="drawer-ref">✕</button>
+  </div>
+  <div class="ref-body">
+    <div class="ref-sec">
+      <h4>Sabitler & Trigonometri</h4>
+      <ul>
+        <li><code>g = 10 m/s²</code> · <code>1 m/s = 3,6 km/sa</code></li>
+        <li><code>sin 30° = 0,5</code> · <code>sin 37° = 0,6</code> · <code>cos 37° = 0,8</code></li>
+        <li><code>c = 3×10⁸ m/s</code> · <code>hc = 1240 eV·nm</code></li>
+        <li><code>T(K) = T(°C) + 273</code> · <code>v_ses = 340 m/s</code></li>
+      </ul>
+    </div>
+    <div class="ref-sec">
+      <h4>Temel Denklemler</h4>
+      <ul>
+        <li><b>Kinematik:</b> v = v₀ + at · Δx = v₀t + ½at² · v² = v₀² + 2aΔx</li>
+        <li><b>Dinamik:</b> F = ma · f = μN · Fₘ = mv²/r · vₘₐₖₛ = √(μgr)</li>
+        <li><b>Enerji/Mom:</b> Eₖ = ½mv² · Eₚ = mgh · J = FΔt = Δp</li>
+        <li><b>Elektrik/Optik:</b> V = IR · P = VI · v = λf · n₁sinθ₁ = n₂sinθ₂</li>
+        <li><b>Dönme/Termo:</b> τ = rF = Iα · L = Iω · η = 1 − T_C/T_H · Eₖ = hf − φ</li>
+        <li><b>Akışkan/BHH:</b> F₁/A₁ = F₂/A₂ · Fₖ = ρVg · ΔP = ½ρ(v₂²−v₁²) · vₘₐₖₛ = ωA · T = 2π√(L/g)</li>
+        <li><b>Görelilik/Kuantum:</b> Δt = γΔt₀ · L = L₀/γ · Eₖ = (γ−1)mc² · λ = h/p · ΔxΔp ≥ ħ/2 · Eₙ = n²E₁</li>
+        <li><b>Nükleer/Astro:</b> N = N₀(½)^(t/T½) · B = Δm·930 MeV · T² = a³ · L ∝ R²T⁴ · v = H₀d</li>
+        <li><b>Geometrik Optik:</b> f = R/2 · 1/f = 1/dₒ + 1/dᵢ · m = −dᵢ/dₒ · P = 1/f(m)</li>
+        <li><b>Sığaç/AC/EM:</b> C = q/V · E = ½CV² · τ = RC · V₂/V₁ = N₂/N₁ · c = λf</li>
+        <li><b>Katıhâl/LED:</b> λ = 1240/E_g · R = (V − V_LED)/I · I_C = βI_B</li>
+        <li><b>Parçacık:</b> u = +⅔e · d = −⅓e · √s = 2E_demet · m_H = 125 GeV</li>
+        <li><b>Madde/Isı/Dalga Opt.:</b> d = m/V · Q = mcΔT · Q = mL · ΔL = L₀αΔT · Δx = Lλ/d · I = I₀cos²θ</li>
+        <li><b>Genel Gör./Kaos:</b> R_s = 2GM/c² · Δt_r = Δt_∞√(1−R_s/r) · S = k_B ln Ω · δ(t) = δ₀e^(λt)</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  // --- Çekmece aç / kapa ---
+  const drawers = ['drawer-calc', 'drawer-pad', 'drawer-ref'];
+  window.addEventListener('af-toggle-tool', (e: Event) => {
+    const id = (e as CustomEvent<string>).detail;
+    drawers.forEach((d) => {
+      const el = document.getElementById(d);
+      if (!el) return;
+      el.hidden = d === id ? !el.hidden : true;
+    });
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-close-drawer]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const el = document.getElementById(b.dataset.closeDrawer!);
+      if (el) el.hidden = true;
+    }),
+  );
+
+  // --- Hesap Makinesi (güvenli beyaz-listeli ifade değerlendirici) ---
+  const disp = document.getElementById('calc-disp') as HTMLInputElement;
+  const evalExpr = (raw: string): string => {
+    const expr = raw
+      .replace(/,/g, '.')
+      .replace(/\^2/g, '**2')
+      .replace(/\s+/g, '');
+    if (!/^[0-9+\-*/().a-zA-Z]+$/.test(expr)) return 'Hata';
+    try {
+      const sqrt = Math.sqrt;
+      const sin = (deg: number) => Math.sin((deg * Math.PI) / 180);
+      const cos = (deg: number) => Math.cos((deg * Math.PI) / 180);
+      const pi = Math.PI;
+      const fn = new Function('sqrt', 'sin', 'cos', 'pi', `"use strict"; return (${expr});`);
+      const val = fn(sqrt, sin, cos, pi);
+      if (typeof val !== 'number' || !Number.isFinite(val)) return 'Hata';
+      return String(Number(val.toFixed(4)));
+    } catch {
+      return 'Hata';
+    }
+  };
+  document.querySelectorAll<HTMLButtonElement>('#drawer-calc [data-c]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const k = b.dataset.c!;
+      if (k === 'C') disp.value = '';
+      else if (k === 'BS') disp.value = disp.value.slice(0, -1);
+      else if (k === '=') disp.value = evalExpr(disp.value);
+      else disp.value += k;
+      disp.focus();
+    }),
+  );
+  disp?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      disp.value = evalExpr(disp.value);
+    }
+  });
+
+  // --- Dijital Karalama Tahtası (Scratchpad) ---
+  const pad = document.getElementById('scratch-canvas') as HTMLCanvasElement | null;
+  if (pad) {
+    const ctx = pad.getContext('2d')!;
+    let drawing = false, color = '#3b5bdb';
+    pad.style.touchAction = 'none';
+    const pt = (e: PointerEvent) => {
+      const r = pad.getBoundingClientRect();
+      return { x: ((e.clientX - r.left) / r.width) * pad.width, y: ((e.clientY - r.top) / r.height) * pad.height };
+    };
+    pad.addEventListener('pointerdown', (e) => {
+      drawing = true;
+      pad.setPointerCapture(e.pointerId);
+      const p = pt(e);
+      ctx.beginPath();
+      ctx.moveTo(p.x, p.y);
+    });
+    pad.addEventListener('pointermove', (e) => {
+      if (!drawing) return;
+      const p = pt(e);
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2.4;
+      ctx.lineCap = 'round';
+      ctx.lineTo(p.x, p.y);
+      ctx.stroke();
+    });
+    const stop = () => { drawing = false; };
+    pad.addEventListener('pointerup', stop);
+    pad.addEventListener('pointercancel', stop);
+
+    document.querySelectorAll<HTMLButtonElement>('.dot-btn').forEach((b) =>
+      b.addEventListener('click', () => {
+        document.querySelectorAll('.dot-btn').forEach((x) => x.classList.remove('active'));
+        b.classList.add('active');
+        color = b.dataset.col!;
+      }),
+    );
+    document.getElementById('pad-clear')!.addEventListener('click', () => {
+      ctx.clearRect(0, 0, pad.width, pad.height);
+    });
+  }
+</script>
+
+<style>
+  .tool-drawer {
+    position: fixed;
+    right: 20px;
+    top: 84px;
+    z-index: 80;
+    width: min(300px, 92vw);
+    padding: 0.9rem;
+    box-shadow: 0 18px 46px rgba(10, 15, 35, 0.28);
+    border-color: var(--primary);
+  }
+  .pad-drawer { width: min(410px, 94vw); }
+  .ref-drawer { width: min(380px, 94vw); max-height: 75vh; overflow: auto; }
+  .td-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; font-size: 0.92rem; }
+  .td-x { background: none; border: none; color: var(--text-muted); font-size: 1rem; cursor: pointer; padding: 0.2em 0.4em; }
+
+  .calc-disp {
+    width: 100%;
+    padding: 0.6em 0.75em;
+    border-radius: 10px;
+    border: 1.5px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-monospace, monospace;
+    font-size: 1.15rem;
+    font-weight: 800;
+    text-align: right;
+    margin-bottom: 0.6rem;
+  }
+  .calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.35rem; }
+  .calc-grid button {
+    padding: 0.55em 0.2em;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-size: 0.92rem;
+    font-weight: 700;
+    cursor: pointer;
+  }
+  .calc-grid button:hover { border-color: var(--primary); }
+  .calc-grid .fn { background: var(--surface-2); font-size: 0.82rem; color: var(--text-muted); }
+  .calc-grid .op { background: var(--primary-soft); color: var(--primary); }
+  .calc-grid .eq { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+  .pad-tools { display: flex; align-items: center; gap: 0.4rem; }
+  .dot-btn { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; }
+  .dot-btn.active { border-color: var(--text); transform: scale(1.15); }
+  .pad-clr {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 6px; padding: 0.2em 0.5em; font-size: 0.76rem; cursor: pointer;
+  }
+  #scratch-canvas {
+    width: 100%; height: 240px; display: block;
+    background: var(--bg); border: 1px dashed var(--border); border-radius: 10px; cursor: crosshair;
+  }
+
+  .ref-body { font-size: 0.84rem; }
+  .ref-sec h4 { margin: 0.4em 0; color: var(--primary); font-size: 0.88rem; }
+  .ref-sec ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; }
+</style>

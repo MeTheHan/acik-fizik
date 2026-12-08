@@ -1,0 +1,113 @@
+---
+title: Boy Kısalması ve Müon Deneyi
+description: Işık hızına yaklaşan bir uzay gemisi neden hareket yönünde kısalır? Öz uzunluk, dik boyutlar ve kozmik müonların kanıtı.
+unit: ozel-gorelilik
+order: 2
+duration: 16
+level: İleri
+objectives:
+  - Boy kısalması formülünü ($L = L_0 / \gamma$) zaman genişlemesiyle ilişkilendirmek
+  - Hareket doğrultusuna dik boyutların değişmediğini açıklamak
+  - Atmosferdeki müon parçacıklarının yeryüzüne nasıl ulaşabildiğini iki farklı çerçeveden yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import LengthContractionSim from '../../../components/sims/LengthContractionSim.astro';
+
+## Zaman uzuyorsa, mesafe ne yapar?
+
+Bir önceki derste hareketli bir uzay gemisinde zamanın Dünya'ya göre $\gamma$ kat daha yavaş aktığını gördük. Şimdi ilginç bir soru soralım:
+
+Gemi Dünya'dan $10\ \text{ışık yılı}$ uzaktaki bir yıldıza çok yüksek hızla gidiyor olsun. Dünya'dakiler "Gemi yavaş yaşlandığı için oraya az yaşlanarak vardı" der. Peki gemideki astronot kendi saatinin normal aktığını biliyor; nasıl oluyor da $10\ \text{ışık yılı}$ yolu daha kısa sürede alıyor?
+
+Cevap şaşırtıcıdır: astronotun referans çerçevesinde **Dünya ile yıldız arasındaki mesafe kısalmıştır!** Buna **Lorentz–FitzGerald boy kısalması** denir.
+
+<Callout type="formul" title="Boy Kısalması">
+$$
+L = \frac{L_0}{\gamma} = L_0 \sqrt{1 - \frac{v^2}{c^2}} \le L_0
+$$
+Burada $L_0$, cismin kendisine göre durgun olan çerçevede ölçülen **öz uzunluğudur** (her zaman en büyük değer).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Her yön kısalmaz!">
+Boy kısalması **yalnızca hareket doğrultusu boyunca** gerçekleşir! Hareket yönüne dik olan yükseklik ve genişlik hiçbir şekilde değişmez ($H = H_0$). Ayrıca cisim fiziksel olarak "ezilmez"; bu, eşzamanlılığın göreliliğinden doğan gerçek bir uzay-zaman ölçümüdür.
+</Callout>
+
+## Simülasyonla keşfet: Kısalan uzay gemisi
+
+Aşağıda durgun boyu $L_0 = 100\ \text{m}$ olan bir uzay gemisinin Dünya'daki gözlemciye göre nasıl ölçüldüğünü göreceksin. Şunları dene:
+
+1. Hızı **$0{,}60c$** yap: boy $100\ \text{m}$'den **$80\ \text{m}$**'ye düşerken geminin dikey yüksekliğinin hiç değişmediğine dikkat et!
+2. Hızı **$0{,}87c$** yap: $\gamma \approx 2$ olduğundan geminin boyu neredeyse yarıya ($50\ \text{m}$) iner.
+3. Hızı **$0{,}98c$** yap: gemi hareket yönünde bir kağıt gibi incelir ($L \approx 20\ \text{m}$).
+
+<LengthContractionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$v$ ışık hızına yaklaştıkça $\gamma$ büyür, $L = L_0 / \gamma$ sıfıra doğru küçülür; ancak harekete dik olan gövde yüksekliği sabit kalır.
+</Callout>
+
+## Doğanın canlı kanıtı: Kozmik Müonlar
+
+Atmosferin $10\ \text{km}$ yukarısında kozmik ışınların çarpışmasıyla **müon** adı verilen kararsız parçacıklar oluşur. Durgun bir müonun ortalama ömrü yalnızca $2{,}2\ \mu\text{s}$'dir. Işık hızına yakın ($0{,}995c$) hareket etseler bile klasik fizikte en fazla $\sim 660\ \text{m}$ gidip bozunmaları gerekirdi — yani yeryüzüne **asla** ulaşamamalıydılar. Ama dedektörlerimiz yeryüzünde her saniye binlerce müon yakalar!
+
+- **Dünya'daki gözlemciye göre:** Müon çok hızlı olduğu için ($\gamma \approx 10$) iç saati $10$ kat yavaşlar; ömrü $\sim 22\ \mu\text{s}$'ye uzar ve $10\ \text{km}$'yi rahatça geçer (**zaman genişlemesi**).
+- **Müonun kendisine göre:** Ömrü hâlâ $2{,}2\ \mu\text{s}$'dir ama kendisine doğru $0{,}995c$ ile gelen $10\ \text{km}$'lik atmosfer $10$ kat kısalıp $\sim 1\ \text{km}$ olmuştur (**boy kısalması**)!
+
+İki gözlemci de aynı fiziksel sonuca — müonun yere ulaşmasına — ulaşır.
+
+<Callout type="not" title="Üniversite öğrencileri için: Lorentz dönüşümleri">
+$x' = \gamma(x - vt)$ ve $t' = \gamma(t - vx/c^2)$ denklemlerinde bir çubuğun iki ucunu hareketli gözlemcinin aynı anda ($\Delta t = 0$) ölçmesi $\Delta x' = \gamma \Delta x \implies L = L_0/\gamma$ sonucunu verir. Dik bileşenler $y' = y$, $z' = z$ olarak kalır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Uzay gemisinin ölçülen boyutları">
+Durgun boyu $L_0 = 100\ \text{m}$, yüksekliği $H_0 = 20\ \text{m}$ olan bir uzay gemisi Dünya'nın yanından yatay doğrultuda $v = 0{,}8c$ hızıyla geçiyor. Dünya'daki gözlemciye göre geminin (a) boyu $L$, (b) yüksekliği $H$ kaç metredir?
+
+<Fragment slot="cozum">
+$v = 0{,}8c$ için Lorentz çarpanı:
+$$
+\gamma = \frac{1}{\sqrt{1 - 0{,}8^2}} = \frac{1}{0{,}6} = \frac{5}{3}
+$$
+**(a)** Hareket doğrultusundaki boy kısalır:
+$$
+L = \frac{L_0}{\gamma} = 100 \cdot 0{,}6 = 60\ \text{m}
+$$
+**(b)** Yükseklik hareket doğrultusuna dik olduğu için değişmez:
+$$
+H = H_0 = 20\ \text{m}
+$$
+**Kontrol:** $L \cdot \gamma = 60 \cdot (5/3) = 100\ \text{m} = L_0$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Yatay eksende $0{,}9c$ hızla hareket eden küp şeklindeki bir uzay istasyonu, durgun bir gözlemciye nasıl görünür?"
+  options={["Her üç boyutta da küçülmüş daha küçük bir küp", "Yalnızca hareket doğrultusunda kısalmış bir dikdörtgenler prizması", "Hareket doğrultusunda uzamış bir prizma", "Boyutları hiç değişmez, yalnızca rengi değişir"]}
+  answer={1}
+  explanation="Boy kısalması yalnızca hareket ekseni boyunca olur ($L = L_0 / \gamma$). Harekete dik iki eksen değişmediğinden küp, hareket yönünde basıklaşmış bir dikdörtgenler prizması olarak ölçülür."
+/>
+
+<NumericQuestion
+  question="Durgun uzunluğu $L_0 = 150\ \text{m}$ olan bir roket $v = 0{,}6c$ ($\gamma = 1{,}25$) hızla geçerken yerdeki gözlemci roketin boyunu kaç metre ölçer?"
+  answer={120}
+  unit="m"
+  hint="$L = L_0 / \gamma$"
+  explanation="$L = 150 / 1{,}25 = 120\ \text{m}$."
+/>
+
+<NumericQuestion
+  question="Dünya'dan ölçülen uzaklığı $L_0 = 20\ \text{ışık yılı}$ olan bir yıldıza $v = 0{,}8c$ ($\gamma = 5/3$) hızla giden bir astronot, Dünya–yıldız mesafesini kendi çerçevesinde kaç ışık yılı olarak ölçer?"
+  answer={12}
+  unit="ışık yılı"
+  hint="$L = L_0 / \gamma = L_0 \cdot 0{,}6$"
+  explanation="$L = 20 / (5/3) = 20 \cdot 0{,}6 = 12\ \text{ışık yılı}$."
+/>
+
+## Özet
+
+- Boy kısalması yalnızca hareket yönünde olur: $L = L_0 / \gamma$.
+- Öz uzunluk $L_0$, cismin durgun olduğu çerçevede ölçülen en büyük boydur.
+- Kozmik müonların yeryüzüne ulaşması hem zaman genişlemesinin hem boy kısalmasının doğrudan deneysel kanıtıdır.

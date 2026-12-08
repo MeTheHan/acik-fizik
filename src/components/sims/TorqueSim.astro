@@ -1,0 +1,173 @@
+---
+// Tahterevalli ve Tork Dengesi simülasyonu: τ = r × F
+---
+
+<af-torque class="widget">
+  <div class="widget-header">⚖️ Simülasyon: Tahterevalli ve Tork Dengesi</div>
+  <div class="widget-body">
+    <canvas aria-label="İki ağırlıklı tahterevalli ve tork göstergeleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sol kütle m₁ <output data-for="m1" data-unit="kg"></output></label>
+        <input type="range" name="m1" min="5" max="40" step="5" value="20" />
+      </div>
+      <div class="control">
+        <label>Sol uzaklık r₁ <output data-for="r1" data-unit="m"></output></label>
+        <input type="range" name="r1" min="0.5" max="3" step="0.25" value="1.5" />
+      </div>
+      <div class="control">
+        <label>Sağ kütle m₂ <output data-for="m2" data-unit="kg"></output></label>
+        <input type="range" name="m2" min="5" max="40" step="5" value="15" />
+      </div>
+      <div class="control">
+        <label>Sağ uzaklık r₂ <output data-for="r2" data-unit="m"></output></label>
+        <input type="range" name="r2" min="0.5" max="3" step="0.25" value="2" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-p="20,1,10,2">⚖️ Ağır–Hafif Denge (20×1 = 10×2)</button>
+      <button class="btn btn-ghost" data-p="30,2,10,1.5">↙️ Sol ağır basar</button>
+      <button class="btn btn-ghost" data-p="10,1,25,2.5">↘️ Sağ ağır basar</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sol tork τ₁ (↺) = <b data-r="t1">0</b> N·m</span>
+      <span class="readout">Sağ tork τ₂ (↻) = <b data-r="t2">0</b> N·m</span>
+      <span class="readout">Net tork = <b data-r="tnet">0</b> N·m</span>
+      <span class="readout" data-r="state">Dengede!</span>
+    </div>
+    <p class="sim-note">g = 10 m/s² alınmıştır. Tahterevalli kalasının kütlesi ihmal edilmiştir.</p>
+  </div>
+</af-torque>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const G = 10;
+
+  class AfTorque extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let ang = 0, om = 0, last = performance.now();
+
+      const m1In = bindRange(this, 'm1', () => {}, 0);
+      const r1In = bindRange(this, 'r1', () => {}, 2);
+      const m2In = bindRange(this, 'm2', () => {}, 0);
+      const r2In = bindRange(this, 'r2', () => {}, 2);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const m1 = m1In(), r1 = r1In(), m2 = m2In(), r2 = r2In();
+        const t1 = m1 * G * r1; // saat yönü tersi (+)
+        const t2 = m2 * G * r2; // saat yönü (-)
+        const tnet = t1 - t2;
+
+        const cx = W / 2, pivotY = H * 0.68, groundY = H - 16;
+        const halfLen = W * 0.4; // 3 m = halfLen
+        const S = halfLen / 3.2;
+
+        // Zemin ve destek üçgeni
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(12, groundY); ctx.lineTo(W - 12, groundY); ctx.stroke();
+        ctx.fillStyle = c.border; ctx.strokeStyle = c.text; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx, pivotY); ctx.lineTo(cx - 22, groundY); ctx.lineTo(cx + 22, groundY); ctx.closePath();
+        ctx.fill(); ctx.stroke();
+
+        // Dönen kalas ve ağırlıklar
+        ctx.save();
+        ctx.translate(cx, pivotY);
+        ctx.rotate(-ang); // ang > 0 -> sol aşağı (saat yönü tersi)
+
+        // Kalas
+        ctx.fillStyle = Math.abs(tnet) < 0.5 ? c.success : c.accent;
+        ctx.beginPath(); ctx.roundRect(-halfLen, -6, halfLen * 2, 12, 4); ctx.fill();
+
+        // Metre işaretleri
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+        for (let m = 1; m <= 3; m++) {
+          ctx.fillRect(-m * S - 0.5, -6, 1, 12);
+          ctx.fillRect(m * S - 0.5, -6, 1, 12);
+          ctx.fillText(m + 'm', -m * S, 18);
+          ctx.fillText(m + 'm', m * S, 18);
+        }
+
+        // Sol kütle
+        const s1 = 22 + m1 * 0.65;
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.roundRect(-r1 * S - s1 / 2, -6 - s1, s1, s1, 5); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui';
+        ctx.fillText(`${m1} kg`, -r1 * S, -6 - s1 / 2 + 4);
+
+        // Sağ kütle
+        const s2 = 22 + m2 * 0.65;
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.roundRect(r2 * S - s2 / 2, -6 - s2, s2, s2, 5); ctx.fill();
+        ctx.fillStyle = '#fff';
+        ctx.fillText(`${m2} kg`, r2 * S, -6 - s2 / 2 + 4);
+        ctx.restore();
+
+        // Düşey ağırlık okları (dünya koordinatlarında)
+        const cosA = Math.cos(ang), sinA = Math.sin(ang);
+        const lx = cx - r1 * S * cosA, ly = pivotY + r1 * S * sinA;
+        const rx = cx + r2 * S * cosA, ry = pivotY - r2 * S * sinA;
+        arrow(ctx, lx, ly + 8, lx, ly + 8 + Math.min(55, m1 * 1.4), c.primary, `F₁=${m1 * G}N`, 2);
+        arrow(ctx, rx, ry + 8, rx, ry + 8 + Math.min(55, m2 * 1.4), c.danger, `F₂=${m2 * G}N`, 2);
+
+        // Üst durum bandı
+        ctx.fillStyle = Math.abs(tnet) < 0.5 ? c.success : c.text;
+        ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(
+          Math.abs(tnet) < 0.5
+            ? '⚖️ TAM DENGE! (τ₁ = τ₂ → Στ = 0)'
+            : tnet > 0 ? '↺ Saat yönü tersine döner (τ₁ > τ₂)' : '↻ Saat yönüne döner (τ₂ > τ₁)',
+          cx, 22,
+        );
+
+        out('t1').textContent = fmt(t1, 0);
+        out('t2').textContent = fmt(t2, 0);
+        out('tnet').textContent = fmt(tnet, 0);
+        out('state').textContent = Math.abs(tnet) < 0.5 ? '✅ Dengede' : tnet > 0 ? '↺ Sol ağır basar' : '↻ Sağ ağır basar';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const tnet = m1In() * G * r1In() - m2In() * G * r2In();
+        const I = m1In() * r1In() * r1In() + m2In() * r2In() * r2In() + 10;
+        const target = Math.abs(tnet) < 0.5 ? 0 : Math.sign(tnet) * 0.24;
+        const alpha = (Math.abs(tnet) < 0.5 ? -ang * 14 : (tnet / I) * 0.45) - om * 4.5;
+        om += alpha * dt;
+        ang += om * dt;
+        if (ang > 0.24) { ang = 0.24; om = 0; }
+        if (ang < -0.24) { ang = -0.24; om = 0; }
+        if (Math.abs(tnet) < 0.5 && Math.abs(ang) < 0.002 && Math.abs(om) < 0.01) { ang = 0; om = 0; }
+        void target;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [m1, r1, m2, r2] = b.dataset.p!.split(',');
+          const set = (n: string, v: string) => {
+            const i = this.querySelector<HTMLInputElement>(`input[name="${n}"]`)!;
+            i.value = v; i.dispatchEvent(new Event('input'));
+          };
+          set('m1', m1); set('r1', r1); set('m2', m2); set('r2', r2);
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-torque')) customElements.define('af-torque', AfTorque);
+</script>
+
+<style>
+  af-torque { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,137 @@
+---
+title: Esnek ve Esnek Olmayan Çarpışmalar
+description: Bilardo topları neden hızlarını takas eder de iki tren vagonu birbirine yapışır? Momentum ve kinetik enerjinin çarpışmalardaki rolü.
+unit: momentum
+order: 3
+duration: 18
+level: Orta
+objectives:
+  - Esnek ve esnek olmayan çarpışmaları kinetik enerji korunumuna göre ayırt etmek
+  - Tam esnek olmayan (yapışan) çarpışmalarda ortak hızı ve ısıya dönüşen enerjiyi hesaplamak
+  - 1 boyutta tam esnek çarpışmaların özel durumlarını yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CollisionSim from '../../../components/sims/CollisionSim.astro';
+
+## Bilardo topları ile tren vagonları arasındaki fark
+
+Bir bilardo topu, duran özdeş bir başka topa kafa kafaya çarptığında şaşırtıcı bir şey olur: **gelen top zınk diye durur**, duran top ise onun tam hızıyla yoluna devam eder! Oysa bir tren vagonu duran başka bir vagona çarpıp kenetlendiğinde ikisi birlikte **daha yavaş** ilerler.
+
+İki olayda da net dış kuvvet yoktur; yani **her iki çarpışmada da momentum korunur!** Peki fark nereden geliyor? **Kinetik enerjiden!**
+
+## Çarpışma türleri
+
+Çarpışmaları, çarpışma sırasında **kinetik enerjinin korunup korunmamasına** göre iki ana gruba ayırırız:
+
+### 1. Esnek çarpışma ($e = 1$)
+Hem **momentum** hem de **toplam kinetik enerji** korunur. Cisimlerde kalıcı şekil değişikliği veya ısı kaybı olmaz (bilardo topları, gaz molekülleri buna çok yakındır):
+
+$$
+m_1 v_1 + m_2 v_2 = m_1 v_1' + m_2 v_2'
+$$
+$$
+\frac{1}{2}m_1 v_1^2 + \frac{1}{2}m_2 v_2^2 = \frac{1}{2}m_1 (v_1')^2 + \frac{1}{2}m_2 (v_2')^2
+$$
+
+<Callout type="ipucu" title="Esnek çarpışmada hızların kolay bağıntısı">
+Yukarıdaki iki denklemi birlikte çözdüğümüzde çok pratik bir kural çıkar: **yaklaşma hızı = uzaklaşma hızı**, yani:
+$$
+v_1 + v_1' = v_2 + v_2'
+$$
+Özellikle **eşit kütleli** iki cisim ($m_1 = m_2$) tam esnek çarpıştığında **hızlarını birbirleriyle takas ederler** ($v_1' = v_2$ ve $v_2' = v_1$)!
+</Callout>
+
+### 2. Esnek olmayan çarpışma ($0 \le e \lt 1$)
+**Momentum yine korunur**, ama kinetik enerjinin bir kısmı çarpışma sırasında **ısıya, sese ve şekil değişikliğine** dönüşür ($E_{k,\text{son}} \lt E_{k,\text{ilk}}$).
+
+En uç hâli **tam esnek olmayan (yapışan) çarpışmadır ($e = 0$)** — cisimler çarpıştıktan sonra **tek parça hâlinde ortak bir $v_{\text{ortak}}$ hızıyla** gider:
+
+<Callout type="formul" title="Tam Esnek Olmayan (Yapışan) Çarpışma">
+$$
+m_1 v_1 + m_2 v_2 = (m_1 + m_2)\, v_{\text{ortak}} \qquad \Rightarrow \qquad v_{\text{ortak}} = \frac{m_1 v_1 + m_2 v_2}{m_1 + m_2}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata">
+“Esnek olmayan çarpışmada enerji yok olur.” — **YANLIŞ!** Toplam enerji evrende her zaman korunur; azalan şey yalnızca **kinetik enerjidir** (ısı, ses ve ezilmeye dönüşür). Ayrıca unutma: dış kuvvet yoksa **momentum her çarpışmada korunur!**
+</Callout>
+
+## Simülasyonla keşfet: Çarpışma Laboratuvarı
+
+Aşağıdaki rayda iki bloğu farklı kütle, hız ve esneklik katsayılarıyla ($e$) çarpıştırabilirsin. Alttaki **Kinetik Enerji** ve **Toplam Momentum** çubuklarını özellikle izle! Şunları sırayla dene:
+
+1. **Bilardo ($e=1$)** düğmesine bas ve **Çarpıştır**'a tıkla. Mavi blok durup hızını kırmızıya mı verdi? Altta ısı kaybı kaç J?
+2. **Yapışan vagonlar ($e=0$)** düğmesine bas ve çarpıştır. Toplam momentum çubuğu kıpırdadı mı? Peki kinetik enerjinin yüzde kaçı ısıya (kırmızı bölgeye) dönüştü?
+3. **Ağır vs. hafif** düğmesine bas ve çarpıştır. Hafif kırmızı bloğun çarpışma sonrası fırlama hızına bak! 🤔
+
+<CollisionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Hangi ayarı seçersen seç, **Toplam Momentum çubuğu çarpışma anında milim oynamaz**! Kinetik enerji ise yalnızca $e = 1$ (tam esnek) durumunda tamamen korunur; $e$ küçüldükçe kırmızı ısı bölgesi büyür.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Geri dönme (esneklik) katsayısı">
+Çarpışmanın esnekliği, Newton'un **geri dönme katsayısı ($e$)** ile ölçülür:
+$$
+e = -\frac{v_2' - v_1'}{v_2 - v_1} = \frac{\text{ayrılma bağıl hızı}}{\text{yaklaşma bağıl hızı}}
+$$
+$e = 1$ tam esnek, $e = 0$ tam esnek olmayan (yapışan), $0 \lt e \lt 1$ ise yarı esnek çarpışmadır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Kenetlenen tren vagonları">
+$4000\ \text{kg}$ kütleli bir vagon $6\ \text{m/s}$ hızla giderken rayda duran $2000\ \text{kg}$ kütleli başka bir vagona çarpıp kenetleniyor.
+
+(a) Vagonların ortak hızını, (b) çarpışmada ısıya ve sese dönüşen kinetik enerjiyi bulunuz.
+
+<Fragment slot="cozum">
+**(a) Ortak hız (momentumun korunumu):**
+$$
+4000 \cdot 6 + 2000 \cdot 0 = (4000 + 2000)\, v_{\text{ortak}}
+$$
+$$
+24\,000 = 6000\, v_{\text{ortak}} \;\Rightarrow\; v_{\text{ortak}} = 4\ \text{m/s}
+$$
+
+**(b) Kinetik enerji kaybı:**
+- İlk kinetik enerji: $E_{k,\text{ilk}} = \dfrac{1}{2}(4000)(6)^2 = 72\,000\ \text{J}$
+- Son kinetik enerji: $E_{k,\text{son}} = \dfrac{1}{2}(6000)(4)^2 = 48\,000\ \text{J}$
+- Isıya dönüşen enerji: $\Delta E_{\text{ısı}} = 72\,000 - 48\,000 = 24\,000\ \text{J}$ ($24\ \text{kJ}$)
+
+**Kontrol:** Son momentum $6000 \cdot 4 = 24\,000\ \text{kg}\cdot\text{m/s} = p_{\text{ilk}}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Dış kuvvetlerin olmadığı bir ortamda gerçekleşen **esnek olmayan** bir çarpışmada hangisi korunur?"
+  options={["Yalnızca kinetik enerji", "Yalnızca toplam momentum", "Hem toplam momentum hem kinetik enerji", "Hiçbiri korunmaz"]}
+  answer={1}
+  explanation="Esnek olmayan çarpışmada kinetik enerjinin bir kısmı ısı ve sese dönüşür; ancak dış kuvvet olmadığı için **toplam momentum her zaman korunur**."
+/>
+
+<NumericQuestion
+  question="$3\ \text{kg}$ kütleli bir araba $8\ \text{m/s}$ hızla giderken duran $1\ \text{kg}$'lık bir arabaya çarpıp yapışıyor. İkisinin ortak hızı kaç m/s olur?"
+  answer={6}
+  unit="m/s"
+  hint="$v_{\text{ortak}} = \dfrac{m_1 v_1 + m_2 v_2}{m_1 + m_2}$"
+  explanation="$v_{\text{ortak}} = \dfrac{3 \cdot 8 + 1 \cdot 0}{3 + 1} = \dfrac{24}{4} = 6\ \text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Eşit kütleli ($2\ \text{kg}$) iki bilardo topundan A topu $+5\ \text{m/s}$ hızla giderken duran B topuna tam esnek (merkezi) çarpıyor. Çarpışmadan sonra B topunun hızı kaç m/s olur?"
+  answer={5}
+  unit="m/s"
+  hint="Eşit kütleli iki cisim tam esnek çarpıştığında hızlarını takas eder!"
+  explanation="Eşit kütlede hız takası gereği A durur ($v_A' = 0$), B ise $+5\ \text{m/s}$ hızla harekete geçer."
+/>
+
+## Özet
+
+| Çarpışma Türü | Momentum | Kinetik Enerji | Örnek |
+|---|---|---|---|
+| Tam esnek ($e = 1$) | Korunur | Korunur | Bilardo topları |
+| Yarı esnek ($0 \lt e \lt 1$) | Korunur | Azalır (ısı/ses) | Zıplayan lastik top |
+| Tam esnek olmayan ($e = 0$) | Korunur | En çok azalır (yapışır) | Kenetlenen vagonlar |

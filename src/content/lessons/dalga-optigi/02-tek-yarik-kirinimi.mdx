@@ -1,0 +1,98 @@
+---
+title: Tek Yarıkta Kırınım ve Çözünürlük Sınırı
+description: Tek bir dar yarıktan geçen ışık neden kenarlara bükülüp 2 kat geniş bir merkez saçağı oluşturur? Kırınım ve Rayleigh sınırı.
+unit: dalga-optigi
+order: 2
+duration: 15
+level: Orta
+objectives:
+  - Işıkta kırınım olayını Huygens ilkesiyle açıklamak
+  - Tek yarık kırınımı ile çift yarık girişimi arasındaki iki temel farkı (merkez genişliği $2\Delta x$ ve parlaklık düşüşü) ayırt etmek
+  - Yarık genişliği ($w$) daraldıkça merkezi aydınlık saçağın neden genişlediğini hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SingleSlitSim from '../../../components/sims/SingleSlitSim.astro';
+
+## Işık dar bir aralıktan geçerken neden dümdüz gitmez?
+
+Geometrik optikte ışığın hep düz çizgiler hâlinde gittiğini varsaydık. Ancak ışık dalga boyuna yakın genişlikte ($w$) **tek bir dar yarıktan** geçtiğinde kenarlardan bükülerek gölge bölgesine taşar — buna **kırınım (difraksiyon)** denir!
+
+Huygens ilkesine göre yarığın içindeki her nokta küçük bir ışık kaynağı gibi davranır ve kendi kendisiyle girişim yaparak perdede bir kırınım deseni oluşturur.
+
+<Callout type="formul" title="Tek Yarıkta Kırınım (Çift Yarıktan 2 Kritik Fark!)">
+Yan saçak aralığı ($w$: yarık genişliği):
+$$
+\Delta x = \frac{L \, \lambda}{w \cdot n}
+$$
+1. **Merkezi aydınlık saçak ($A_0$):** Genişliği diğer saçakların **tam $2$ katıdır ($2\Delta x$)**!
+2. **Parlaklık:** Merkezden uzaklaştıkça aydınlık saçakların parlaklığı **hızla azalır** (çift yarıktaki gibi eşit parlak değildir).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Yarığı DARALTINCA ışık lekesi KÜÇÜLMEZ, GENİŞLER!">
+Sezgimiz "yarığı daraltırsam duvardaki ışık çizgisi incelir" der. Oysa dalga optiğinde tam tersi olur: $w$ küçüldükçe $2\Delta x = 2L\lambda/w$ **büyür**! Teleskopların bu yüzden dev aynalara ihtiyacı vardır — geniş açıklık kırınımı azaltıp yıldızları daha keskin ayırır!
+</Callout>
+
+## Simülasyonla keşfet: Yarığı daralt, merkez patlasın!
+
+Aşağıda tek yarıktan geçen ışığın perde görüntüsü ve $\text{sinc}^2$ şiddet grafiği var. Şunları dene:
+
+1. **Yarık genişliği $w$**'yi $0{,}50\ \text{mm}$'den **$0{,}10\ \text{mm}$**'ye küçült: merkezi aydınlık saçağın ($2\Delta x$) ekranı kaplayacak kadar genişlediğini izle!
+2. Merkezi tepenin yanındaki küçük tepelerin parlaklığının merkeze göre çok düşük olduğuna dikkat et.
+
+<SingleSlitSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Tek yarık kırınımında ışığın neredeyse tüm enerjisi genişliği **$2\Delta x$** olan merkezi aydınlık saçakta toplanır. Yarık daraldıkça ($w \downarrow$) dalgalar daha çok bükülür ve merkez saçak genişler!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Rayleigh Çözünürlük Kriteri">
+Dairesel bir açıklıktan (teleskop veya insan göz bebeği, çap $D$) geçen ışığın ilk kırınım minimumu $\sin\theta \approx 1{,}22\,\dfrac{\lambda}{D}$ açısındadır. İki yakın yıldızı birbirinden ayırabilmek için açısal ayrılmalarının bu Rayleigh sınırından büyük olması gerekir!
+</Callout>
+
+<Example title="Çözümlü Örnek: Merkezi aydınlık saçağın genişliği">
+Genişliği $w = 0{,}2\ \text{mm}$ ($2 \times 10^{-4}\ \text{m}$) olan tek yarığa $\lambda = 600\ \text{nm}$ ($6 \times 10^{-7}\ \text{m}$) dalga boylu ışık düşürülüyor. Perde $L = 1\ \text{m}$ uzakta olduğuna göre merkezi aydınlık saçağın genişliği ($2\Delta x$) kaç mm'dir?
+
+<Fragment slot="cozum">
+Önce yan saçak aralığı $\Delta x$:
+$$
+\Delta x = \frac{L\lambda}{w} = \frac{1 \cdot (6 \times 10^{-7})}{2 \times 10^{-4}} = 3 \times 10^{-3}\ \text{m} = 3\ \text{mm}
+$$
+Merkezi aydınlık saçak genişliği:
+$$
+2\Delta x = 2 \cdot 3 = 6\ \text{mm}
+$$
+**Kontrol:** $2 \cdot (L\lambda/w) = 2 \cdot 3 = 6\ \text{mm}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Tek yarıkta kırınım deneyinde yarık genişliği ($w$) azaltılırsa merkezi aydınlık saçağın genişliği nasıl değişir?"
+  options={["Azalır", "Artar (genişler)", "Değişmez", "Karanlık olur"]}
+  answer={1}
+  explanation="Merkezi aydınlık saçağın genişliği $2\Delta x = 2L\lambda/w$ olduğundan $w$ küçüldükçe merkez saçak **genişler**."
+/>
+
+<NumericQuestion
+  question="Yan saçak aralığı $\Delta x = 2{,}5\ \text{mm}$ olan bir tek yarık kırınım deseninde merkezi aydınlık saçağın genişliği kaç mm'dir?"
+  answer={5}
+  unit="mm"
+  hint="Merkezi aydınlık saçak $= 2\Delta x$."
+  explanation="$2 \cdot 2{,}5 = 5\ \text{mm}$."
+/>
+
+<NumericQuestion
+  question="Tek yarık kırınım deneyinde yarık genişliği $w$ yarıya indirilirse merkezi aydınlık saçağın genişliği kaç katına çıkar?"
+  answer={2}
+  unit="kat"
+  hint="$2\Delta x \propto 1/w$"
+  explanation="$w$ yarıya indiğinde $1/w$ tam **$2$ katına** çıkar."
+/>
+
+## Özet
+
+- Tek yarık kırınımında $\Delta x = L\lambda / (wn)$; merkezi aydınlık saçak **$2\Delta x$** genişliğindedir ve en parlaktır.
+- Yarık daraldıkça ($w \downarrow$) kırınım artar ve merkez saçak genişler.

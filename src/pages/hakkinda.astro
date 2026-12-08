@@ -1,0 +1,46 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { REPO_URL } from '../utils/paths';
+---
+
+<BaseLayout title="Hakkında" description="Açık Fizik projesi hakkında.">
+  <div class="container prose about">
+    <h1>Hakkında</h1>
+    <p>
+      <strong>Açık Fizik</strong>, fizik dersinde zorlanan lise ve üniversite öğrencileri için hazırlanmış,
+      <strong>tamamen ücretsiz ve açık kaynak</strong> bir öğrenme platformudur. Khan Academy'den ilham aldık:
+      kaliteli eğitimin herkesin hakkı olduğuna inanıyoruz.
+    </p>
+
+    <h2>İlkelerimiz</h2>
+    <ul>
+      <li><strong>Sonsuza kadar ücretsiz:</strong> Ücret, abonelik, reklam veya “premium” içerik yok.</li>
+      <li><strong>Gizliliğe saygı:</strong> Hesap açman gerekmez; takip çerezi yok. İlerlemen sadece kendi tarayıcında saklanır.</li>
+      <li><strong>Ezber değil, anlama:</strong> Her formülün nereden geldiğini ve ne anlama geldiğini göstermeye çalışıyoruz.</li>
+      <li><strong>Açık ve şeffaf:</strong> Tüm kod ve içerik GitHub'da. Herkes inceleyebilir, düzeltebilir, geliştirebilir.</li>
+      <li><strong>Erişilebilir:</strong> Telefonda, tablette ve yavaş internet bağlantısında da çalışır.</li>
+    </ul>
+
+    <h2>Lisans</h2>
+    <p>
+      Kaynak kodu <a href="https://opensource.org/licenses/MIT" target="_blank" rel="noopener">MIT</a>, ders içerikleri
+      <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.tr" target="_blank" rel="noopener">CC BY-SA 4.0</a>
+      lisansı ile yayınlanır. Yani içerikleri kaynak göstererek sınıfında, kendi sitende veya ders notlarında özgürce kullanabilirsin.
+    </p>
+
+    <h2>Nasıl katkıda bulunurum?</h2>
+    <ol>
+      <li>Bir hata gördüysen ders sayfasının altındaki <em>“Bu sayfayı GitHub'da düzenle”</em> bağlantısını kullan.</li>
+      <li>Yeni bir ders yazmak istiyorsan <code>src/content/lessons/</code> altına bir <code>.mdx</code> dosyası ekle.</li>
+      <li>Simülasyon geliştirmek istiyorsan <code>src/components/sims/</code> klasörüne göz at.</li>
+      <li>Ayrıntılar için depodaki <code>CONTRIBUTING.md</code> dosyasını oku.</li>
+    </ol>
+    <p><a class="btn" href={REPO_URL} target="_blank" rel="noopener">GitHub deposuna git</a></p>
+  </div>
+</BaseLayout>
+
+<style>
+  .about {
+    padding-top: 1rem;
+  }
+</style>

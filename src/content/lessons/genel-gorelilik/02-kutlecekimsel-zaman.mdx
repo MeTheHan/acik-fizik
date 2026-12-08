@@ -1,0 +1,97 @@
+---
+title: Kütle Çekimsel Zaman Genişlemesi ve GPS
+description: Bir kara deliğin yanında 1 saat geçirirsen Dünya'da neden yıllar geçer? Interstellar fiziği ve GPS uydularının sırrı.
+unit: genel-gorelilik
+order: 2
+duration: 16
+level: İleri
+objectives:
+  - Kütle çekimi güçlü olan bölgede zamanın daha yavaş aktığını açıklamak
+  - Schwarzschild metriğinde kütle çekimsel zaman genişlemesi formülünü ($\Delta t_{\text{yakın}} = \Delta t_\infty \sqrt{1 - R_s/r}$) uygulamak
+  - GPS uydularında hem Özel hem Genel Görelilik düzeltmelerinin neden zorunlu olduğunu yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import GravTimeSim from '../../../components/sims/GravTimeSim.astro';
+
+## Gökdelenin tepesinde ayaklarından daha hızlı yaşlanıyorsun!
+
+Özel Görelilikte *hızlı hareket eden* saatlerin yavaşladığını gördük. Genel Görelilik buna akıl almaz bir ikinci kural daha ekler: **kütle çekiminin güçlü olduğu (derin uzay-zaman çukurundaki) saatler de daha yavaş işler!**
+
+Dünya'nın yüzeyinde yerçekimi, $20.000\ \text{km}$ yukarıdaki **GPS uydularına** göre daha güçlüdür. Bu yüzden GPS uydularındaki atom saatleri Dünya'daki saatlerden günde yaklaşık **$45\ \mu\text{s}$ daha hızlı** ilerler! Özel Görelilik hız etkisi ($-7\ \mu\text{s}$) çıkarıldığında net $+38\ \mu\text{s/gün}$ fark kalır — bu düzeltme yapılmasaydı telefonundaki navigasyon her gün **11 km** sapardı!
+
+<Callout type="formul" title="Kütle Çekimsel Zaman Genişlemesi (Schwarzschild)">
+$R_s$ Schwarzschild yarıçaplı küresel bir kütleden $r > R_s$ uzaklıktaki durgun bir saat ($\Delta t_{\text{yakın}}$) ile çok uzaktaki saatin ($\Delta t_\infty$) ilişkisi:
+$$
+\Delta t_{\text{yakın}} = \Delta t_\infty \sqrt{1 - \frac{R_s}{r}}
+$$
+$r \to R_s$ (olay ufkuna) yaklaştıkça karekök sıfıra gider — yani dışarıdaki gözlemciye göre olay ufkunda **zaman donar**!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Kara delik yakınındaki astronot ağır çekimde hissetmez!">
+Tıpkı Özel Görelilikte olduğu gibi, kara delik yakınındaki astronot kendi saatinin ve kalp atışının tamamen normal aktığını görür. Fark ancak uzak uzaydaki bir gözlemciyle saatler **karşılaştırıldığında** ortaya çıkar!
+</Callout>
+
+## Simülasyonla keşfet: Kara delik yakınında iki saat
+
+Solda uzak uzayda normal çalışan saat, sağda ise bir kara delikten $r$ uzaklıktaki saat var. Şunları dene:
+
+1. **🌌 Uzak Uzay ($10\,R_s$)** seç: iki saat neredeyse aynı hızda dönüyor ($0{,}95\times$).
+2. **🪐 Yakın Yörünge ($1{,}33\,R_s$)** seç: sağdaki saat tam **yarı hızda ($0{,}50\times$)** akıyor! Uzakta $60\ \text{dk}$ geçerken burada yalnızca $30\ \text{dk}$ geçer.
+3. **🕳️ Olay Ufku Sınırı ($1{,}05\,R_s$)** seç: sağdaki saat neredeyse durma noktasına ($0{,}22\times$) yavaşlar!
+
+<GravTimeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$r$ küçülüp $R_s$'ye yaklaştıkça $\sqrt{1 - R_s/r}$ hızla küçülür ve güçlü kütle çekimi altındaki saat uzak uzaydakine göre dramatik biçimde yavaşlar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kütle Çekimsel Kırmızıya Kayma">
+Güçlü bir kütle çekim kuyusundan dışarı tırmanan bir foton enerji kaybeder ve frekansı düşer: $f_\infty = f_{\text{yakın}}\sqrt{1 - R_s/r}$. Bu etki 1959'da Harvard kulesinde Pound–Rebka deneyiyle yalnızca $22{,}5\ \text{m}$ yükseklik farkında Mössbauer spektroskopisiyle laboratuvarda ölçüldü!
+</Callout>
+
+<Example title="Çözümlü Örnek: Gargantua yörüngesinde zaman">
+Olay ufku yarıçapı $R_s$ olan bir kara delikten $r = \dfrac{4}{3} R_s$ uzaklıkta sabit tutulan bir uzay istasyonunda, uzak uzaydaki bir gözlemciye göre $\Delta t_\infty = 10\ \text{saat}$ geçtiğinde istasyonun saatinde kaç saat geçer?
+
+<Fragment slot="cozum">
+Kütle çekimsel zaman genişlemesi formülünden:
+$$
+\frac{R_s}{r} = \frac{R_s}{(4/3)R_s} = \frac{3}{4}
+$$
+$$
+\Delta t_{\text{yakın}} = 10 \cdot \sqrt{1 - \frac{3}{4}} = 10 \cdot \sqrt{\frac{1}{4}} = 10 \cdot 0{,}5 = 5\ \text{saat}
+$$
+**Kontrol:** $5 / 10 = 0{,}5 = \sqrt{1 - 0{,}75}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Kütle çekimsel zaman genişlemesine göre bir **GPS uydusundaki** saat (Dünya yüzeyinden $20.000\ \text{km}$ yukarıda, daha zayıf yerçekiminde), Dünya yüzeyindeki özdeş bir saate göre (yalnızca kütle çekimi etkisiyle) nasıl işler?"
+  options={["Daha yavaş işler", "Daha hızlı işler", "Tam aynı hızda işler", "Geriye doğru işler"]}
+  answer={1}
+  explanation="Yerçekimi yukarı çıkıldıkça zayıflar; zayıf kütle çekimindeki saat, güçlü kütle çekimindeki Dünya yüzey saatine göre **daha hızlı** işler."
+/>
+
+<NumericQuestion
+  question="Bir kara delikten $r = \frac{4}{3}R_s$ uzaklıkta ($\sqrt{1 - R_s/r} = 0{,}5$) bulunan bir gözlemcinin saatinde, uzak uzayda $\Delta t_\infty = 20\ \text{saat}$ geçtiğinde kaç saat geçer?"
+  answer={10}
+  unit="saat"
+  hint="$\Delta t_{\text{yakın}} = 20 \cdot 0{,}5$"
+  explanation="$\Delta t_{\text{yakın}} = 20 \cdot 0{,}5 = 10\ \text{saat}$."
+/>
+
+<NumericQuestion
+  question="Bir kara delikten $r = \frac{25}{9} R_s$ uzaklıktaki saat için zaman yavaşlama çarpanı $\sqrt{1 - R_s/r}$ kaçtır? (Ondalık sayı yaz.)"
+  answer={0.8}
+  unit=""
+  hint="$\sqrt{1 - 9/25} = \sqrt{16/25}$"
+  explanation="$\sqrt{16/25} = 4/5 = 0{,}8$."
+/>
+
+## Özet
+
+- Güçlü kütle çekiminde zaman daha yavaş akar: $\Delta t_{\text{yakın}} = \Delta t_\infty \sqrt{1 - R_s/r}$.
+- GPS uyduları hem Özel hem Genel Görelilik zaman düzeltmeleri sayesinde metre hassasiyetinde çalışır.

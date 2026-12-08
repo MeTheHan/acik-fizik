@@ -1,0 +1,159 @@
+---
+// Momentumun korunumu ve geri tepme: Uzayda alet çantası fırlatan astronot
+---
+
+<af-recoil class="widget">
+  <div class="widget-header">🧑‍🚀 Simülasyon: Uzayda Geri Tepme</div>
+  <div class="widget-body">
+    <canvas aria-label="Uzayda alet çantasını fırlatan astronot ve momentum vektörleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Astronot kütlesi m₁ <output data-for="m1" data-unit="kg"></output></label>
+        <input type="range" name="m1" min="40" max="120" step="5" value="80" />
+      </div>
+      <div class="control">
+        <label>Çanta kütlesi m₂ <output data-for="m2" data-unit="kg"></output></label>
+        <input type="range" name="m2" min="2" max="40" step="1" value="10" />
+      </div>
+      <div class="control">
+        <label>Çanta fırlatma hızı v₂ <output data-for="v2" data-unit="m/s"></output></label>
+        <input type="range" name="v2" min="1" max="16" step="0.5" value="8" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="throw">🚀 Fırlat!</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Başa al</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">p<sub>astronot</sub> = <b data-r="p1">0</b> kg·m/s</span>
+      <span class="readout">p<sub>çanta</sub> = <b data-r="p2">0</b> kg·m/s</span>
+      <span class="readout">p<sub>toplam</sub> = <b data-r="ptot">0</b> kg·m/s</span>
+      <span class="readout">Astronot hızı v₁ = <b data-r="v1">0</b> m/s</span>
+    </div>
+    <p class="sim-note">Dış kuvvet yok: fırlatmadan önce de sonra da <b>toplam momentum tam olarak 0</b>'dır!</p>
+  </div>
+</af-recoil>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfRecoil extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let x1 = 0, x2 = 0.6, v1 = 0, v2Now = 0, launched = false, running = false, last = 0;
+      const reset = () => { x1 = 0; x2 = 0.6; v1 = 0; v2Now = 0; launched = false; running = false; draw(); };
+      const m1 = bindRange(this, 'm1', reset, 0);
+      const m2 = bindRange(this, 'm2', reset, 0);
+      const v2 = bindRange(this, 'v2', reset, 1);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.46);
+
+      // Yıldızlar sabit konumda
+      const stars = Array.from({ length: 32 }, (_, i) => ({
+        x: ((i * 73 + 17) % 100) / 100,
+        y: ((i * 41 + 29) % 100) / 100,
+        r: (i % 3) * 0.6 + 0.8,
+      }));
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Uzay arka planı
+        ctx.fillStyle = '#0d1326';
+        ctx.fillRect(0, 0, W, H);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)';
+        stars.forEach((s) => {
+          ctx.beginPath(); ctx.arc(s.x * W, s.y * H * 0.78, s.r, 0, Math.PI * 2); ctx.fill();
+        });
+
+        const midY = H * 0.44;
+        const S = W / 18; // px / m
+        const X = (m: number) => W / 2 + m * S;
+
+        // Kütle merkezi (başlangıç x = 0 civarı sabit kalır!)
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)'; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(X(0), 12); ctx.lineTo(X(0), H * 0.76); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = 'rgba(255,255,255,0.55)'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Başlangıç', X(0), 22);
+
+        // Astronot
+        const ax = X(x1);
+        ctx.fillStyle = '#e7e9f3';
+        ctx.beginPath(); ctx.roundRect(ax - 13, midY - 14, 26, 30, 8); ctx.fill();
+        ctx.beginPath(); ctx.arc(ax, midY - 24, 12, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#3b5bdb'; // vizör
+        ctx.beginPath(); ctx.roundRect(ax - 3, midY - 29, 12, 9, 4); ctx.fill();
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px system-ui';
+        ctx.fillText(`${m1()} kg`, ax, midY + 30);
+
+        // Alet çantası
+        const bx = X(x2);
+        const bs = 14 + m2() * 0.45;
+        ctx.fillStyle = '#f08c00';
+        ctx.beginPath(); ctx.roundRect(bx - bs / 2, midY - bs / 2, bs, bs * 0.8, 4); ctx.fill();
+        ctx.fillStyle = '#ffd8a8'; ctx.font = 'bold 11px system-ui';
+        ctx.fillText(`${m2()} kg`, bx, midY + bs * 0.5 + 14);
+
+        // Momentum vektörleri
+        const p1 = m1() * v1, p2 = m2() * v2Now;
+        if (launched) {
+          const pk = Math.min(1.4, (W * 0.25) / Math.max(Math.abs(p2), 1));
+          arrow(ctx, ax, midY - 46, ax + p1 * pk, midY - 46, '#748ffc', `p₁ = ${fmt(p1, 0)}`);
+          arrow(ctx, bx, midY - 46, bx + p2 * pk, midY - 46, '#ffa94d', `p₂ = +${fmt(p2, 0)}`);
+        }
+
+        // Alt: Momentum denge çubuğu
+        const barY = H * 0.84;
+        ctx.fillStyle = 'rgba(255,255,255,0.08)';
+        ctx.fillRect(16, barY - 12, W - 32, 24);
+        ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+        ctx.beginPath(); ctx.moveTo(W / 2, barY - 14); ctx.lineTo(W / 2, barY + 14); ctx.stroke();
+        if (launched) {
+          const half = (W - 60) / 2;
+          const bw = Math.min(half, (Math.abs(p2) / 300) * half + 20);
+          ctx.fillStyle = '#748ffc'; ctx.fillRect(W / 2 - bw, barY - 8, bw, 16);
+          ctx.fillStyle = '#ffa94d'; ctx.fillRect(W / 2, barY - 8, bw, 16);
+        }
+        ctx.fillStyle = '#e7e9f3'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('← Sol momentum (p₁)   |   Sağ momentum (p₂) →   ·   Toplam = 0', W / 2, barY + 23);
+
+        r('p1').textContent = fmt(p1, 1);
+        r('p2').textContent = fmt(p2, 1);
+        r('ptot').textContent = fmt(p1 + p2, 1);
+        r('v1').textContent = fmt(v1, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        x1 += v1 * dt;
+        x2 += v2Now * dt;
+        draw();
+        if (x1 < -9.5 && x2 > 9.5) { running = false; return; }
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="throw"]')!.addEventListener('click', () => {
+        reset();
+        v2Now = v2();
+        v1 = -(m2() * v2Now) / m1();
+        launched = true; running = true; last = performance.now();
+        requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-recoil')) customElements.define('af-recoil', AfRecoil);
+</script>
+
+<style>
+  af-recoil { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

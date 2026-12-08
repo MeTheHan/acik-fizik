@@ -1,0 +1,131 @@
+---
+title: Eylemsizlik Momenti ve Yuvarlanma
+description: Aynı kütleye ve yarıçapa sahip dolu bir küre ile içi boş bir halka rampadan aynı anda bırakılırsa hangisi kazanır?
+unit: donme-ve-tork
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - Eylemsizlik momentini ($I = \sum m r^2$) kütlenin dönme eksenine göre dağılımı olarak açıklamak
+  - Dönme için Newton'un 2. yasasını ($\tau_{\text{net}} = I\alpha$) uygulamak
+  - Eğik düzlemde farklı şekillerin neden farklı hızlarda yuvarlandığını enerjiyle açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import RollingRaceSim from '../../../components/sims/RollingRaceSim.astro';
+
+## Aynı kütle, aynı yarıçap — ama biri hep kazanıyor!
+
+Eline bir **dolu tahta silindir** ve tam aynı kütlede, aynı yarıçapta **içi boş bir metal halka** al. İkisini bir rampanın tepesinden aynı anda yuvarlanmaya bırak. Hangisi aşağıya önce ulaşır?
+
+Serbest düşmede tüm cisimler aynı anda düşerdi; ama **yuvarlanmada** işler değişir! Dolu silindir **her seferinde** halkayı yener! Peki neden? Çünkü kütle merkeze ne kadar uzaksa cismi döndürmek o kadar zordur!
+
+## Eylemsizlik momenti ($I$)
+
+Doğrusal harekette hız değişimine direnen büyüklük **kütle ($m$)** idi. Dönme hareketinde ise dönme hızındaki değişime direnen büyüklük **eylemsizlik momenti ($I$)**'dir:
+
+<Callout type="formul" title="Eylemsizlik Momenti ve Dönme Dinamiği">
+Noktasal kütleler için:
+$$
+I = \sum m_i r_i^2 \qquad (\text{birimi: } \text{kg}\cdot\text{m}^2)
+$$
+Dönme için Newton'un 2. Yasası ($\alpha$: açısal ivme):
+$$
+\tau_{\text{net}} = I \cdot \alpha
+$$
+</Callout>
+
+Dikkat et: Uzaklık ($r$) formülde **karesiyle** yer alır! Yani kütleyi dönme ekseninden uzağa (kenara) toplarsan $I$ hızla büyür:
+
+| Cisim (kütle $m$, yarıçap $R$) | Eylemsizlik momenti $I$ | Katsayı ($c$) |
+|---|---|---|
+| Dolu küre | $\frac{2}{5} m R^2$ | $0{,}40$ (en küçük!) |
+| Dolu silindir / disk | $\frac{1}{2} m R^2$ | $0{,}50$ |
+| İçi boş halka / çember | $m R^2$ | $1{,}00$ (en büyük!) |
+
+## Yuvarlanmada enerji paylaşımı
+
+Bir cisim kaymadan yuvarlanırken hem **ileri gider** ($\frac{1}{2}mv^2$) hem de **döner** ($\frac{1}{2}I\omega^2$, burada $\omega = v/R$). Tepedeki $mgh$ potansiyel enerjisi bu iki kinetik enerji arasında paylaşılır:
+
+$$
+m g h = \frac{1}{2} m v^2 + \frac{1}{2} I \omega^2 = \frac{1}{2} m v^2 (1 + c)
+$$
+
+Eylemsizlik katsayısı $c$ ne kadar **büyükse** (örneğin içi boş halkada $c = 1$), enerjinin o kadar büyük bir kısmı *dönmeye* harcanır ve ileri gitmeye daha az enerji kalır — bu yüzden **halka en yavaş** iner!
+
+<Callout type="dikkat" title="Sık yapılan hata: Daha ağır olan silindir daha hızlı mı yuvarlanır?">
+Hayır! $mgh = \frac{1}{2}mv^2(1 + c)$ denkleminde kütle ($m$) ve yarıçap ($R$) tamamen sadeleşir! Dev bir dolu demir küre ile küçücük bir tahta bilye aynı rampadan bırakıldığında **tam aynı anda** dibe ulaşır; yarışı yalnızca kütlenin dağılım şekli ($c$) belirler.
+</Callout>
+
+## Simülasyonla keşfet: Büyük Yuvarlanma Yarışı!
+
+Aşağıdaki üç rampada aynı kütle ($m$) ve aynı yarıçapa ($R$) sahip **Dolu Küre**, **Dolu Silindir** ve **İçi Boş Halka** aynı anda bırakılıyor. Şunları sırayla dene:
+
+1. **🏁 Yarışı başlat!** düğmesine bas ve bitiş sırasını izle: hangisi 1., hangisi sonuncu oldu?
+2. Eğim açısını ($\theta$) $10^\circ$ yap ve tekrar yarıştır, sonra $45^\circ$ yap. Açı değişince **kazanan sıralaması** hiç değişiyor mu?
+3. Alt satırdaki ivmelere ($a$) bak: dolu kürenin ivmesi neden içi boş halkanın ivmesinden her zaman daha büyük? 🤔
+
+<RollingRaceSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Eğim açısı ne olursa olsun sıralama **asla değişmez**: 1. Dolu Küre ($c = 0{,}4$), 2. Dolu Silindir ($c = 0{,}5$), 3. İçi Boş Halka ($c = 1{,}0$). İvme formülü $a = \dfrac{g\sin\theta}{1 + c}$ olduğundan ne kütle ($m$) ne de yarıçap ($R$) yarışın sonucunu değiştirir — yalnızca **şekil ($c$)** belirler!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Sürekli cisimler ve Paralel Eksen Teoremi">
+Sürekli bir cismin eylemsizlik momenti integral ile hesaplanır: $I = \int r^2\,dm$. Kütle merkezinden $d$ kadar paralel kaydırılmış bir eksene göre eylemsizlik momenti ise **Paralel Eksen (Steiner) Teoremi** ile bulunur:
+$$
+I = I_{KM} + m d^2
+$$
+</Callout>
+
+<Example title="Çözümlü Örnek: Dönen tekerleğe etki eden tork">
+Eylemsizlik momenti $I = 4\ \text{kg}\cdot\text{m}^2$ olan bir bisiklet çarkına $\tau = 12\ \text{N}\cdot\text{m}$ net tork uygulanıyor.
+
+(a) Çarkın açısal ivmesi ($\alpha$) kaç $\text{rad/s}^2$'dir? (b) Durgun hâlden başlarsa $5\ \text{s}$ sonra açısal hızı ($\omega$) kaç $\text{rad/s}$ olur?
+
+<Fragment slot="cozum">
+**(a) Açısal ivme ($\tau = I\alpha$):**
+$$
+\alpha = \frac{\tau}{I} = \frac{12}{4} = 3\ \text{rad/s}^2
+$$
+
+**(b) $5\ \text{s}$ sonraki açısal hız ($\omega = \omega_0 + \alpha t$):**
+$$
+\omega = 0 + 3 \cdot 5 = 15\ \text{rad/s}
+$$
+
+**Kontrol:** Doğrusal hareketteki $a = F/m$ ve $v = v_0 + at$ ile birebir aynı yapı! ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aynı kütleli ve aynı yarıçaplı bir dolu silindir ile içi boş bir halka bir eğik düzlemin tepesinden aynı anda kaymadan yuvarlanmaya bırakılıyor. Hangisi dibe önce ulaşır?"
+  options={["İçi boş halka", "Dolu silindir", "İkisi aynı anda ulaşır", "Kütleye bağlıdır"]}
+  answer={1}
+  explanation="Dolu silindirin kütlesi merkeze daha yakın olduğundan eylemsizlik momenti daha küçüktür ($I = \frac{1}{2}mR^2 \lt mR^2$). Bu yüzden daha az enerjiyi dönmeye harcar ve **dibe önce ulaşır**."
+/>
+
+<NumericQuestion
+  question="$3\ \text{kg}$ kütleli noktasal bir cisim, dönme ekseninden $2\ \text{m}$ uzakta dönmektedir. Eylemsizlik momenti kaç $\text{kg}\cdot\text{m}^2$'dir?"
+  answer={12}
+  unit="kg·m²"
+  hint="$I = m r^2$"
+  explanation="$I = 3 \cdot 2^2 = 3 \cdot 4 = 12\ \text{kg}\cdot\text{m}^2$."
+/>
+
+<NumericQuestion
+  question="Eylemsizlik momenti $I = 5\ \text{kg}\cdot\text{m}^2$ olan bir diske $\alpha = 4\ \text{rad/s}^2$ açısal ivme kazandırmak için kaç $\text{N}\cdot\text{m}$ net tork gerekir?"
+  answer={20}
+  unit="N·m"
+  hint="$\tau = I \cdot \alpha$"
+  explanation="$\tau = 5 \cdot 4 = 20\ \text{N}\cdot\text{m}$."
+/>
+
+## Özet
+
+- Eylemsizlik momenti: $I = \sum m r^2$ (kütlenin eksenden uzaklığının karesine bağlı!).
+- Dönme dinamiği: $\tau_{\text{net}} = I\alpha$.
+- Yuvarlanma yarışında $I/mR^2$ katsayısı **en küçük** olan (dolu küre) her zaman kazanır.

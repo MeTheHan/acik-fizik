@@ -1,0 +1,172 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import Quiz from '../../components/Quiz.astro';
+import { units } from '../../data/units';
+import { unitQuizzes } from '../../data/unitQuizzes';
+import { getLessonsByUnit } from '../../utils/lessons';
+import { url } from '../../utils/paths';
+
+export function getStaticPaths() {
+  return units.map((unit) => ({ params: { unit: unit.slug }, props: { unit } }));
+}
+
+const { unit } = Astro.props;
+const lessons = await getLessonsByUnit(unit.slug);
+const totalMin = lessons.reduce((s, l) => s + l.data.duration, 0);
+const quizzes = unitQuizzes[unit.slug] ?? [];
+---
+
+<BaseLayout title={unit.title} description={unit.description}>
+  <div class="container">
+    <nav class="crumbs"><a href={url('/konular/')}>Konular</a> › {unit.title}</nav>
+    <header class="unit-head" style={`--unit:${unit.color}`}>
+      <div class="big-icon">{unit.icon}</div>
+      <div>
+        <h1>{unit.title}</h1>
+        <p>{unit.description}</p>
+        <div class="meta">
+          <span class="badge">{unit.level}</span>
+          <span>{lessons.length} ders · ~{totalMin} dk</span>
+        </div>
+      </div>
+    </header>
+
+    <ol class="lesson-list">
+      {
+        lessons.map((l, i) => (
+          <li>
+            <a class="lesson-item card" href={url(`/ders/${l.id}/`)} data-lesson={l.id}>
+              <span class="num">{i + 1}</span>
+              <span class="info">
+                <strong>{l.data.title}</strong>
+                <small>{l.data.description}</small>
+              </span>
+              <span class="dur">⏱ {l.data.duration} dk</span>
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+
+    {
+      quizzes.length > 0 && (
+        <section class="unit-quiz">
+          <h2>🏆 Ünite Sonu Hızlı Sınav</h2>
+          <p class="uq-lead">Bu ünitedeki dersleri bitirdikten sonra aşağıdaki {quizzes.length} karma soruyla kendini test et!</p>
+          {quizzes.map((q) => (
+            <Quiz question={q.q} options={q.options} answer={q.answer} explanation={q.explanation} />
+          ))}
+        </section>
+      )
+    }
+  </div>
+</BaseLayout>
+
+<script>
+  import { getProgress } from '../../scripts/progress';
+  const done = getProgress();
+  document.querySelectorAll<HTMLElement>('[data-lesson]').forEach((el) => {
+    if (done.includes(el.dataset.lesson!)) el.classList.add('done');
+  });
+</script>
+
+<style>
+  .crumbs {
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
+    color: var(--text-muted);
+  }
+  .unit-head {
+    display: flex;
+    gap: 1.4rem;
+    align-items: center;
+    padding: 1.2rem 0 1.6rem;
+  }
+  .big-icon {
+    font-size: 3rem;
+    width: 88px;
+    height: 88px;
+    flex: none;
+    display: grid;
+    place-items: center;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--unit) 16%, var(--surface));
+  }
+  .unit-head h1 {
+    margin: 0;
+  }
+  .unit-head p {
+    color: var(--text-muted);
+    margin: 0.3em 0 0.6em;
+  }
+  .meta {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    font-size: 0.9rem;
+    color: var(--text-muted);
+  }
+  .lesson-list {
+    list-style: none;
+    padding: 0;
+    display: grid;
+    gap: 0.8rem;
+  }
+  .lesson-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    color: var(--text);
+    padding: 1rem 1.2rem;
+  }
+  .lesson-item:hover {
+    text-decoration: none;
+    border-color: var(--primary);
+  }
+  .num {
+    flex: none;
+    width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--surface-2);
+    font-weight: 700;
+  }
+  .lesson-item.done .num {
+    background: var(--success);
+    color: #fff;
+    font-size: 0;
+  }
+  .lesson-item.done .num::after {
+    content: '✓';
+    font-size: 1rem;
+  }
+  .info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+  }
+  .info small {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+  }
+  .dur {
+    color: var(--text-muted);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
+  .unit-quiz {
+    margin-top: 2.5rem;
+    max-width: 760px;
+  }
+  .uq-lead {
+    color: var(--text-muted);
+    margin-top: 0;
+  }
+  @media (max-width: 600px) {
+    .dur {
+      display: none;
+    }
+  }
+</style>

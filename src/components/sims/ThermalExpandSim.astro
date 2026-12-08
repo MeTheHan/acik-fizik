@@ -1,0 +1,86 @@
+---
+// Isıl Genleşme ve Metal Çifti (Termostat): ΔL = L₀ α ΔT
+---
+
+<af-expand class="widget">
+  <div class="widget-header">🔥 Simülasyon: Isıl Genleşme ve Metal Çifti (Termostat)</div>
+  <div class="widget-body">
+    <canvas aria-label="Sıcaklık değişiminde pirinç ve çelik metal çiftinin bükülmesi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sıcaklık değişimi ΔT <output data-for="dT" data-unit=" °C"></output></label>
+        <input type="range" name="dT" min="-100" max="200" step="10" value="100" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Pirinç uzama (α=19×10⁻⁶): <b data-r="br">+1,90</b> mm</span>
+      <span class="readout">Çelik uzama (α=11×10⁻⁶): <b data-r="st">+1,10</b> mm</span>
+      <span class="readout">Bükülme yönü: <b data-r="dir">Çeliğe Doğru (Aşağı)</b></span>
+    </div>
+    <p class="sim-note">Pirinç (üst, sarı) ısıtıldığında çelikten (alt, gri) <b>daha fazla uzar</b>; bu yüzden perçinli metal çifti <b>çeliğe doğru bükülür</b>! Ütü ve kombilerdeki termostatlar devreyi tam bu bükülmeyle açıp kapatır.</p>
+  </div>
+</af-expand>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfExpand extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const dTIn = bindRange(this, 'dT', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.44);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const dT = dTIn();
+        const L0 = 1000; // 1000 mm = 1 m
+        const dBr = L0 * 19e-6 * dT;
+        const dSt = L0 * 11e-6 * dT;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Sol sabit duvar
+        const wx = 54, cy = H / 2;
+        ctx.fillStyle = c.muted;
+        ctx.fillRect(wx - 14, cy - 52, 14, 104);
+
+        // Metal çifti bükülmesi (dT > 0 ise aşağı, dT < 0 ise yukarı bükülür)
+        const len = Math.min(260, W - 120);
+        const bend = dT * 0.28; // px ucun sapması
+
+        const drawStrip = (offsetY: number, col: string) => {
+          ctx.strokeStyle = col; ctx.lineWidth = 10; ctx.lineCap = 'butt';
+          ctx.beginPath();
+          ctx.moveTo(wx, cy + offsetY);
+          ctx.quadraticCurveTo(wx + len * 0.55, cy + offsetY, wx + len, cy + offsetY + bend);
+          ctx.stroke();
+        };
+        drawStrip(-5, '#f59f00'); // Pirinç (üst)
+        drawStrip(5, '#868e96');  // Çelik (alt)
+
+        ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Üst: Pirinç (α büyük)', wx + 12, 22);
+        ctx.fillStyle = c.muted;
+        ctx.fillText('Alt: Çelik (α küçük)', wx + 12, 38);
+
+        out('br').textContent = `${dBr >= 0 ? '+' : ''}${fmt(dBr, 2)}`;
+        out('st').textContent = `${dSt >= 0 ? '+' : ''}${fmt(dSt, 2)}`;
+        out('dir').textContent = dT > 0 ? 'Çeliğe Doğru (Aşağı ↓)' : dT < 0 ? 'Pirince Doğru (Yukarı ↑)' : 'Düz (ΔT = 0)';
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.44); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-expand')) customElements.define('af-expand', AfExpand);
+</script>
+
+<style>
+  af-expand { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

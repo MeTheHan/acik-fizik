@@ -1,0 +1,97 @@
+---
+title: Yıldızların Yaşamı, H–R Diyagramı ve Kara Delikler
+description: Mavi yıldızlar neden kırmızı yıldızlardan daha sıcaktır? Stefan–Boltzmann yasası, H–R diyagramı, süpernovalar ve Schwarzschild yarıçapı.
+unit: astrofizik
+order: 2
+duration: 18
+level: İleri
+objectives:
+  - Yıldız rengi ile yüzey sıcaklığı arasındaki ilişkiyi (Wien yasası) açıklamak
+  - Stefan–Boltzmann yasası ($L = 4\pi R^2 \sigma T^4$) ile yıldız ışınım gücü oranlamak
+  - H–R diyagramında Ana Kol, Kırmızı Dev ve Beyaz Cüce bölgelerini tanımak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import HRDiagramSim from '../../../components/sims/HRDiagramSim.astro';
+
+## Gökyüzüne bakarak bir yıldızın sıcaklığını ölçebilir misin?
+
+Bir demir çubuğu ateşte ısıttığında önce koyu **kırmızı**, sonra **turuncu–sarı**, çok daha fazla ısıttığında ise göz kamaştırıcı **beyaz–mavi** parlar! Yıldızlar da dev birer kara cisim gibi ışıma yapar:
+
+- **Wien Yer Değiştirme Yasası:** Sıcaklık ($T$) arttıkça yıldızın en parlak yaydığı dalga boyu kısalır ($\lambda_{\text{maks}} T = \text{sabit}$). Bu yüzden **mavi yıldızlar çok sıcak** ($15.000\text{–}30.000\ \text{K}$), **kırmızı yıldızlar nispeten soğuktur** ($\sim 3.000\ \text{K}$).
+- **Stefan–Boltzmann Yasası:** Yıldızın saniyede uzaya yaydığı toplam enerji (ışınım gücü $L$), yüzey alanıyla ($R^2$) ve sıcaklığın **dördüncü kuvvetiyle** ($T^4$) orantılıdır!
+
+<Callout type="formul" title="Stefan–Boltzmann ve Yıldız Işınım Gücü">
+$$
+L = 4\pi R^2 \sigma T^4 \qquad \Longrightarrow \qquad \frac{L}{L_\odot} = \left(\frac{R}{R_\odot}\right)^2 \left(\frac{T}{T_\odot}\right)^4
+$$
+Yıldız yakıtını bitirdiğinde kütlesine göre **Beyaz Cüce** (Güneş benzeri), **Nötron Yıldızı** veya **Kara Delik** (dev kütleli yıldızlar, olay ufku $R_s = 2GM/c^2$) olur!
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Kırmızı = Sıcak, Mavi = Soğuk DEĞİLDİR!">
+Musluklardaki kırmızı/mavi etiketler yüzünden kırmızı yıldızlar sıcak sanılır. Fizikte tam tersidir: mavi fotonların enerjisi kırmızı fotonlardan yüksektir; dolayısıyla **mavi yıldızlar en sıcak**, kırmızı yıldızlar en soğuk yıldızlardır!
+</Callout>
+
+## Simülasyonla keşfet: H–R Diyagramı Laboratuvarı
+
+Solda yıldızın gerçek sıcaklığına göre parlayan görüntüsü, sağda ise astrofiziğin en önemli haritası olan **Hertzsprung–Russell (H–R) Diyagramı** var. Şunları dene:
+
+1. **☀️ Güneş** ve **💎 Sirius** düğmelerine bas: sıcaklık arttıkça yıldızın renginin sarıdan mavi-beyaza döndüğünü ve H–R diyagramında Ana Kol boyunca sol-yukarı tırmandığını gör.
+2. **🔴 Kırmızı Dev** seç: sıcaklığı yalnızca $3400\ \text{K}$ olmasına rağmen $R \approx 40\,R_\odot$ olduğu için ışınım gücünün $L \approx 190\,L_\odot$'ya fırladığını fark et!
+3. **⚪ Beyaz Cüce** seç: çok sıcak ($15.000\ \text{K}$) ama Dünya kadar küçük olduğu için sol alt köşede sönük kalır!
+
+<HRDiagramSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Yıldızın parlaklığı yalnızca sıcaklığına değil, yüzey alanına ($R^2$) da bağlıdır! Sıcaklık $2$ katına çıktığında $T^4$ nedeniyle ışınım gücü tam **$16$ katına** fırlar.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Schwarzschild yarıçapı">
+Kaçış hızının ışık hızına eşit olduğu ($v_{\text{kaçış}} = \sqrt{2GM/R} = c$) kritik yarıçap **Schwarzschild yarıçapıdır**: $R_s = \dfrac{2GM}{c^2}$. Güneş'in kütlesi bir kara deliğe sıkıştırılsa olay ufku yalnızca $R_s \approx 3\ \text{km}$ olurdu!
+</Callout>
+
+<Example title="Çözümlü Örnek: İki kat sıcak yıldızın ışınım gücü">
+Yarıçapı Güneş'le aynı ($R = R_\odot$), ancak yüzey sıcaklığı Güneş'in $2$ katı ($T = 2T_\odot$) olan bir yıldızın ışınım gücü ($L$), Güneş'in ışınım gücünün ($L_\odot$) kaç katıdır?
+
+<Fragment slot="cozum">
+Stefan–Boltzmann oranından:
+$$
+\frac{L}{L_\odot} = \left(\frac{R}{R_\odot}\right)^2 \left(\frac{T}{T_\odot}\right)^4 = (1)^2 \cdot (2)^4 = 16
+$$
+Yıldız Güneş'ten tam **$16$ kat** daha fazla enerji yayar.
+
+**Kontrol:** $2^4 = 2 \cdot 2 \cdot 2 \cdot 2 = 16$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki renklerde parlayan yıldızlardan hangisinin yüzey sıcaklığı en **yüksektir**?"
+  options={["Kırmızı", "Turuncu", "Sarı", "Mavi-beyaz"]}
+  answer={3}
+  explanation="Wien yasası ($\lambda_{\text{maks}} T = \text{sabit}$) gereği en kısa dalga boylu (en enerjik) ışığı yayan **mavi-beyaz** yıldızlar en yüksek yüzey sıcaklığına sahiptir."
+/>
+
+<NumericQuestion
+  question="Yarıçapı Güneş'in $3$ katı ($R = 3R_\odot$) ve yüzey sıcaklığı Güneş'le aynı ($T = T_\odot$) olan bir yıldızın ışınım gücü Güneş'in kaç katıdır?"
+  answer={9}
+  unit="L☉"
+  hint="$L / L_\odot = (R / R_\odot)^2 (T / T_\odot)^4$"
+  explanation="$L / L_\odot = 3^2 \cdot 1^4 = 9$."
+/>
+
+<NumericQuestion
+  question="Hem yarıçapı Güneş'in $2$ katı ($R = 2R_\odot$) hem de yüzey sıcaklığı Güneş'in $2$ katı ($T = 2T_\odot$) olan bir yıldızın ışınım gücü Güneş'in kaç katıdır?"
+  answer={64}
+  unit="L☉"
+  hint="$2^2 \times 2^4$"
+  explanation="$L / L_\odot = 2^2 \cdot 2^4 = 4 \cdot 16 = 64$."
+/>
+
+## Özet
+
+- Yıldız rengi sıcaklığı verir: mavi en sıcak, kırmızı en soğuktur.
+- Işınım gücü: $L = 4\pi R^2 \sigma T^4$.
+- H–R diyagramı yıldızları Ana Kol, Kırmızı Dev ve Beyaz Cüce ailelerine ayırır.

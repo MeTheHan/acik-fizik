@@ -1,0 +1,90 @@
+---
+// Dayanıklılık ve Kare-Küp Yasası: D ∝ Kesit Alanı / Hacim = 1 / h
+---
+
+<af-scaling class="widget">
+  <div class="widget-header">🏗️ Simülasyon: Dayanıklılık ve Kare–Küp Yasası (A / V ∝ 1 / L)</div>
+  <div class="widget-body">
+    <canvas aria-label="Küpün boyutu büyüdükçe ağırlığın küple, dayanıklılığın ise ters orantılı değişimi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Ölçek büyütme katsayısı k <output data-for="k" data-unit="×"></output></label>
+        <input type="range" name="k" min="1" max="5" step="0.5" value="1" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kesit Alanı A = <b data-r="a">1,0</b>×</span>
+      <span class="readout">Hacim & Ağırlık V = <b data-r="v">1,0</b>×</span>
+      <span class="readout">Dayanıklılık A/V = <b data-r="d">1,00</b>×</span>
+    </div>
+    <p class="sim-note">Bir cismin tüm boyutlarını <b>k kat</b> büyütürsen, kesit alanı (taşıma gücü) <b>k²</b>, ağırlığı ise <b>k³</b> kat artar! Bu yüzden kendi ağırlığına karşı dayanıklılık <b>1/k</b> oranında düşer — karınca kendi ağırlığının 50 katını taşırken filin bacakları dev sütun gibidir!</p>
+  </div>
+</af-scaling>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfScaling extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const kIn = bindRange(this, 'k', () => draw(), 1);
+      let cv = fitCanvas(canvas, 0.46);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const k = kIn();
+        const A = k * k, V = k * k * k, D = 1 / k;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Sol: Ölçeklenen küp
+        const s = Math.min(H * 0.56, 22 * k);
+        const cx = W * 0.25, baseY = H - 28;
+        ctx.fillStyle = k >= 3.5 ? 'rgba(224, 49, 49, 0.22)' : 'rgba(59, 130, 246, 0.22)';
+        ctx.strokeStyle = k >= 3.5 ? c.danger : c.primary;
+        ctx.lineWidth = 2.4;
+        ctx.fillRect(cx - s / 2, baseY - s, s, s);
+        ctx.strokeRect(cx - s / 2, baseY - s, s, s);
+
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`Kenar: ${fmt(k, 1)}L`, cx, baseY + 16);
+
+        // Sağ: A (k²), V (k³) ve Dayanıklılık (1/k) çubukları
+        const bx = W * 0.52, bw = W - bx - 24;
+        const rows = [
+          { lbl: `Kesit Alanı (k² = ${fmt(A, 1)}×)`, frac: A / 125, col: c.primary },
+          { lbl: `Ağırlık / Hacim (k³ = ${fmt(V, 1)}×)`, frac: V / 125, col: c.danger },
+          { lbl: `Dayanıklılık (1/k = %${Math.round(D * 100)})`, frac: D, col: c.success },
+        ];
+        rows.forEach((r, i) => {
+          const y = 26 + i * 52;
+          ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+          ctx.fillText(r.lbl, bx, y);
+          ctx.fillStyle = c.border; ctx.globalAlpha = 0.35;
+          ctx.fillRect(bx, y + 6, bw, 18);
+          ctx.globalAlpha = 1;
+          ctx.fillStyle = r.col;
+          ctx.fillRect(bx, y + 6, Math.max(4, r.frac * bw), 18);
+        });
+
+        out('a').textContent = fmt(A, 1);
+        out('v').textContent = fmt(V, 1);
+        out('d').textContent = fmt(D, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-scaling')) customElements.define('af-scaling', AfScaling);
+</script>
+
+<style>
+  af-scaling { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

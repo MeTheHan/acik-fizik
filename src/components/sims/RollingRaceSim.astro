@@ -1,0 +1,137 @@
+---
+// Eğik düzlemde yuvarlanma yarışı: Dolu Küre (c=2/5), Dolu Silindir (c=1/2), İçi Boş Halka (c=1)
+---
+
+<af-roll class="widget">
+  <div class="widget-header">🏁 Simülasyon: Eğik Düzlemde Yuvarlanma Yarışı</div>
+  <div class="widget-body">
+    <canvas aria-label="Eğik düzlemden aynı anda yuvarlanan dolu küre, dolu silindir ve içi boş halka"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Eğim açısı θ <output data-for="th" data-unit="°"></output></label>
+        <input type="range" name="th" min="10" max="45" step="1" value="25" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="go">🏁 Yarışı başlat!</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Başa al</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">🔵 Dolu Küre (I=⅖mR²): <b data-r="t0">—</b></span>
+      <span class="readout">🟢 Dolu Silindir (I=½mR²): <b data-r="t1">—</b></span>
+      <span class="readout">🔴 İçi Boş Halka (I=mR²): <b data-r="t2">—</b></span>
+    </div>
+    <p class="sim-note">Üç cismin de <b>kütlesi (m) ve yarıçapı (R) birebir aynıdır!</b> Sadece kütlenin merkeze göre dağılımı (eylemsizlik momenti I) farklıdır.</p>
+  </div>
+</af-roll>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  const G = 9.8, L_M = 8; // 8 m rampa uzunluğu
+  const RACERS = [
+    { name: 'Dolu Küre', c: 0.4, colKey: 'primary' as const, ring: false },
+    { name: 'Dolu Silindir', c: 0.5, colKey: 'success' as const, ring: false },
+    { name: 'İçi Boş Halka', c: 1.0, colKey: 'danger' as const, ring: true },
+  ];
+
+  class AfRoll extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0, running = false, last = 0;
+      const reset = () => { t = 0; running = false; draw(); };
+      const thIn = bindRange(this, 'th', reset, 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      const finishTime = (cVal: number) => {
+        const rad = (thIn() * Math.PI) / 180;
+        const a = (G * Math.sin(rad)) / (1 + cVal);
+        return { a, T: Math.sqrt((2 * L_M) / a) };
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const rad = (thIn() * Math.PI) / 180;
+        const laneH = (H - 20) / 3;
+
+        RACERS.forEach((rc, i) => {
+          const baseY = (i + 1) * laneH + 4;
+          const x0 = 56, x1 = W - 36;
+          const rampW = x1 - x0;
+          const rampH = Math.min(laneH * 0.62, rampW * Math.tan(rad) * 0.28);
+
+          // Rampa çizgisi
+          ctx.fillStyle = c.surface;
+          ctx.beginPath(); ctx.moveTo(x0, baseY - rampH); ctx.lineTo(x1, baseY); ctx.lineTo(x0, baseY); ctx.closePath();
+          ctx.fill();
+          ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(x0, baseY - rampH); ctx.lineTo(x1, baseY); ctx.stroke();
+
+          // Cisim konumu ve dönme açısı
+          const { a, T } = finishTime(rc.c);
+          const tt = Math.min(t, T);
+          const s = 0.5 * a * tt * tt;
+          const frac = s / L_M;
+          const bx = x0 + frac * rampW;
+          const by = baseY - rampH * (1 - frac) - 16;
+          const rot = (s / 0.25); // görsel yuvarlanma açısı
+          const col = c[rc.colKey];
+
+          // Cisim çizimi
+          ctx.save();
+          ctx.translate(bx, by);
+          ctx.rotate(rot);
+          if (rc.ring) {
+            ctx.strokeStyle = col; ctx.lineWidth = 5;
+            ctx.beginPath(); ctx.arc(0, 0, 12, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            ctx.fillStyle = col;
+            ctx.beginPath(); ctx.arc(0, 0, 14, 0, Math.PI * 2); ctx.fill();
+          }
+          // Dönmeyi gösteren yarıçap çizgisi
+          ctx.strokeStyle = rc.ring ? c.text : '#fff'; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.lineTo(12, 0); ctx.stroke();
+          ctx.restore();
+
+          // İsim + durum
+          ctx.fillStyle = col; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'left';
+          ctx.fillText(rc.name, 10, baseY - rampH - 4);
+          if (t >= T && t > 0) {
+            ctx.fillStyle = c.text; ctx.textAlign = 'right';
+            ctx.fillText(`#${i + 1} · ${fmt(T, 2)} s`, x1, baseY - 18);
+          }
+
+          out('t' + i).textContent = t >= T && t > 0 ? `${fmt(T, 2)} s (#${i + 1})` : `a = ${fmt(a, 2)} m/s²`;
+        });
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const tMax = finishTime(1.0).T;
+        t = Math.min(t + dt, tMax);
+        draw();
+        if (t < tMax) requestAnimationFrame(loop); else running = false;
+      };
+
+      this.querySelector('[data-act="go"]')!.addEventListener('click', () => {
+        t = 0; running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-roll')) customElements.define('af-roll', AfRoll);
+</script>
+
+<style>
+  af-roll { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

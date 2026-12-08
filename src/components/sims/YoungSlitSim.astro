@@ -1,0 +1,131 @@
+---
+// Young Çift Yarık Işık Girişimi: Δx = L λ / d ve Renkli Saçak Deseni
+---
+
+<af-young class="widget">
+  <div class="widget-header">🌈 Simülasyon: Young Çift Yarık Işık Girişimi (Δx = Lλ/d)</div>
+  <div class="widget-body">
+    <canvas aria-label="Çift yarıktan geçen lazer ışığının ekranda oluşturduğu renkli aydınlık ve karanlık girişim saçakları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Işık dalga boyu λ <output data-for="lam" data-unit=" nm"></output></label>
+        <input type="range" name="lam" min="420" max="680" step="20" value="620" />
+      </div>
+      <div class="control">
+        <label>Yarıklar arası uzaklık d <output data-for="d" data-unit=" mm"></output></label>
+        <input type="range" name="d" min="0.2" max="1.0" step="0.1" value="0.4" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-lam="640">🔴 Kırmızı (640 nm)</button>
+      <button type="button" class="btn-sm" data-lam="530">🟢 Yeşil (530 nm)</button>
+      <button type="button" class="btn-sm" data-lam="440">🟣 Mor (440 nm)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Perde uzaklığı L = <b>2,0</b> m</span>
+      <span class="readout">Saçak aralığı Δx = <b data-r="dx">3,10</b> mm</span>
+      <span class="readout">Merkez (A₀): <b>Daima Aydınlık</b></span>
+    </div>
+    <p class="sim-note"><b>Kırmızı</b> ışıktan <b>Mor</b> ışığa geçtiğinde dalga boyu (λ) küçüldüğü için saçaklar sıklaşır! Yarık aralığı (<b>d</b>) daraldıkça saçak aralığı <b>Δx = Lλ/d</b> büyür.</p>
+  </div>
+</af-young>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  function wlColor(nm: number): [number, number, number] {
+    if (nm < 460) return [130, 80, 255];
+    if (nm < 500) return [30, 144, 255];
+    if (nm < 565) return [40, 210, 80];
+    if (nm < 600) return [250, 200, 30];
+    return [245, 55, 55];
+  }
+
+  class AfYoung extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const lamIn = bindRange(this, 'lam', () => draw(), 0);
+      const dIn = bindRange(this, 'd', () => draw(), 1);
+      const lamSlider = this.querySelector<HTMLInputElement>('input[name="lam"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-lam]').forEach((b) =>
+        b.addEventListener('click', () => {
+          lamSlider.value = b.dataset.lam!;
+          lamSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.46);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const lam = lamIn(); // nm
+        const d = dIn(); // mm
+        const L = 2.0; // m
+        const dxMm = (L * lam * 1e-6) / d; // mm
+        const [r, g, b] = wlColor(lam);
+
+        ctx.fillStyle = '#0b1020';
+        ctx.fillRect(0, 0, W, H);
+
+        // Üst: Gerçekçi renkli perde şeridi
+        const padX = 24, bandY = 22, bandH = 68, bandW = W - padX * 2;
+        for (let px = 0; px < bandW; px++) {
+          const yMm = ((px / bandW) * 2 - 1) * 12; // -12 mm .. +12 mm
+          const I = Math.cos((Math.PI * yMm) / dxMm) ** 2 * Math.exp(-(yMm * yMm) / 140);
+          ctx.fillStyle = `rgba(${r}, ${g}, ${b}, ${I.toFixed(3)})`;
+          ctx.fillRect(padX + px, bandY, 1.5, bandH);
+        }
+        ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+        ctx.strokeRect(padX, bandY, bandW, bandH);
+
+        // Alt: Yoğunluk eğrisi I(y)
+        const baseY = H - 26, plotH = H - bandY - bandH - 46;
+        ctx.strokeStyle = `rgb(${r}, ${g}, ${b})`;
+        ctx.lineWidth = 2.2;
+        ctx.beginPath();
+        for (let px = 0; px <= bandW; px += 2) {
+          const yMm = ((px / bandW) * 2 - 1) * 12;
+          const I = Math.cos((Math.PI * yMm) / dxMm) ** 2 * Math.exp(-(yMm * yMm) / 140);
+          const x = padX + px, y = baseY - I * plotH;
+          px ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
+        }
+        ctx.stroke();
+
+        ctx.fillStyle = '#cbd5e1'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('A₀ (Merkezi Aydınlık)', W / 2, H - 8);
+        ctx.font = '10px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Perde Görünümü (Young Çift Yarık)', padX, 15);
+
+        out('dx').textContent = fmt(dxMm, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-young')) customElements.define('af-young', AfYoung);
+</script>
+
+<style>
+  af-young { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

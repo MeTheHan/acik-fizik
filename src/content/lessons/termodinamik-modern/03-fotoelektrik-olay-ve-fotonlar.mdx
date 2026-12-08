@@ -1,0 +1,123 @@
+---
+title: Fotoelektrik Olay ve Fotonlar
+description: Işık hem dalga hem parçacık olabilir mi? Einstein'a Nobel kazandıran deney, foton enerjisi ve güneş panellerinin sırrı.
+unit: termodinamik-modern
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - Işığın enerji paketlerinden (foton) oluştuğunu ($E = hf = hc/\lambda$) açıklamak
+  - Einstein'ın fotoelektrik denklemini ($E_{k,\text{maks}} = hf - \phi$) uygulamak
+  - Işık şiddeti ile frekansın kopan elektronlara etkisini ayırt etmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PhotoelectricSim from '../../../components/sims/PhotoelectricSim.astro';
+
+## Klasik fiziği çökerten gizemli deney
+
+1900'lerin başında bilim insanları şok edici bir deneyle karşılaştı: bir metal levhaya parlak **kırmızı** ışık tuttuklarında, ışığı ne kadar güçlü yaparlarsa yapsınlar metalden **tek bir elektron bile kopmuyordu!** Ama çok zayıf, loş bir **morötesi (UV)** ışık tuttukları anda elektronlar metalden hemen fırlıyordu!
+
+Klasik dalga fiziği bunu asla açıklayamadı (çünkü dalga teorisine göre çok parlak kırmızı ışık yeterince enerji taşımalıydı). 1905'te **Albert Einstein** devrim niteliğinde bir fikir attı — ve bu ona **1921 Nobel Fizik Ödülü**'nü kazandırdı!
+
+## Foton: Işığın enerji paketi
+
+Einstein (Planck'ın fikrini genişleterek) şunu söyledi: Işık, **foton** adı verilen küçük enerji paketlerinden oluşur. Tek bir fotonun enerjisi yalnızca ışığın **frekansına ($f$)** (veya dalga boyuna $\lambda$) bağlıdır:
+
+<Callout type="formul" title="Foton Enerjisi">
+$$
+E_{\text{foton}} = h f = \frac{h c}{\lambda}
+$$
+- Planck sabiti: $h \approx 6{,}63 \times 10^{-34}\ \text{J}\cdot\text{s}$
+- Atom fiziğinde çok pratik kısa yol (**eV** ve **nm** cinsinden):
+$$
+h c \approx 1240\ \text{eV}\cdot\text{nm} \qquad \Rightarrow \qquad E(\text{eV}) \approx \frac{1240}{\lambda(\text{nm})}
+$$
+</Callout>
+
+## Einstein'ın Fotoelektrik Denklemi
+
+Bir elektronu metalin yüzeyinden koparmak için gereken en küçük enerjiye **bağlanma (eşik) enerjisi ($\phi$)** denir. Bir foton tek bir elektrona çarptığında tüm enerjisini ona verir:
+- Eğer $E_{\text{foton}} \lt \phi$ ise elektron **asla kopamaz** (milyonlarca zayıf kırmızı foton gelse bile!).
+- Eğer $E_{\text{foton}} \gt \phi$ ise elektron kopar ve artan enerji elektronun **kinetik enerjisine** dönüşür:
+
+<Callout type="formul" title="Einstein'ın Fotoelektrik Denklemi">
+$$
+E_{k,\text{maks}} = E_{\text{foton}} - \phi = h f - \phi
+$$
+</Callout>
+
+<Callout type="dikkat" title="Çok önemli ayrım: Şiddet mi, Frekans mı?">
+- **Işık şiddetini (parlaklığı) artırmak:** Saniyede gelen **foton sayısını** artırır → kopan **elektron sayısını (akımı)** artırır, ama kopan elektronların **maksimum hızını DEĞİŞTİRMEZ!**
+- **Frekansı artırmak (dalga boyunu küçültmek):** Her bir fotonun **enerjisini** artırır → kopan elektronların **maksimum kinetik enerjisini (hızını)** artırır!
+</Callout>
+
+## Simülasyonla keşfet: Einstein'ın Nobel deneyi!
+
+Aşağıdaki vakum tüpünde sol metal levhaya renkli fotonlar çarpıyor. Şunları sırayla dene:
+
+1. **🟨 Sodyum ($\phi = 2{,}3\ \text{eV}$)** ve **🔴 Kırmızı (680 nm)** seç. Şimdi **Işık şiddetini %100** yap! Ekrana yağmur gibi kırmızı foton yağdığı hâlde neden **tek bir elektron bile kopmuyor**?
+2. Şimdi **🟣 Mor (400 nm)** düğmesine bas: foton enerjisi $3{,}10\ \text{eV} \gt 2{,}3\ \text{eV}$ olduğu anda elektronlar fırlamaya başladı!
+3. Mor ışıktayken metali **⬜ Çinko ($\phi = 4{,}3\ \text{eV}$)** yap: elektronlar anında durdu! Çinkodan elektron koparmak için **⚡ UV (220 nm)** düğmesine bas ve elektronların hızına bak! 🤔
+
+<PhotoelectricSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Elektron kopup kopmayacağına ışığın parlaklığı değil, **rengi (frekansı)** karar verdi! Günümüzde çatılardaki **güneş panelleri** ve otomatik kapı sensörleri işte bu fotoelektrik olay sayesinde çalışır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kesme potansiyeli ($V_0$)">
+Kopan en hızlı elektronları durdurmak için anot–katot arasına uygulanan ters gerilime **kesme potansiyeli ($V_0$)** denir: $e V_0 = E_{k,\text{maks}} = h f - \phi$. $V_0$–$f$ grafiğinin eğimi her metal için aynıdır ve doğrudan $h/e$'yi verir!
+</Callout>
+
+<Example title="Çözümlü Örnek: Sodyum üzerine düşen mor ışık">
+Bağlanma enerjisi $\phi = 2{,}3\ \text{eV}$ olan sodyum metaline dalga boyu $\lambda = 310\ \text{nm}$ olan morötesi ışık düşürülüyor ($hc = 1240\ \text{eV}\cdot\text{nm}$).
+
+(a) Bir fotonun enerjisi kaç eV'dir? (b) Kopan elektronların maksimum kinetik enerjisi kaç eV olur?
+
+<Fragment slot="cozum">
+**(a) Foton enerjisi:**
+$$
+E_{\text{foton}} = \frac{hc}{\lambda} = \frac{1240}{310} = 4\ \text{eV}
+$$
+
+**(b) Maksimum kinetik enerji ($E_{k,\text{maks}} = E_{\text{foton}} - \phi$):**
+$$
+E_{k,\text{maks}} = 4 - 2{,}3 = 1{,}7\ \text{eV}
+$$
+
+**Kontrol:** $E_{\text{foton}} = 4\ \text{eV} \gt \phi = 2{,}3\ \text{eV}$ olduğu için elektron kopar ve $2{,}3 + 1{,}7 = 4\ \text{eV}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir metalden elektron koparabilen tek renkli bir ışığın **frekansı sabit tutulup şiddeti (parlaklığı) $2$ katına çıkarılırsa** ne olur?"
+  options={["Kopan elektronların maksimum kinetik enerjisi 2 katına çıkar", "Birim zamanda kopan elektron sayısı 2 katına çıkar, maksimum kinetik enerji değişmez", "Elektron kopması durur", "Hem sayı hem maksimum kinetik enerji 2 katına çıkar"]}
+  answer={1}
+  explanation="Şiddet artışı fotonların tekil enerjisini ($hf$) değil, yalnızca **foton sayısını** artırır; dolayısıyla **kopan elektron sayısı 2 katına çıkar**, maksimum kinetik enerji değişmez."
+/>
+
+<NumericQuestion
+  question="Dalga boyu $\lambda = 200\ \text{nm}$ olan bir morötesi fotonun enerjisi kaç eV'dir? ($hc = 1240\ \text{eV}\cdot\text{nm}$)"
+  answer={6.2}
+  unit="eV"
+  hint="$E = 1240 / \lambda$"
+  explanation="$E = \dfrac{1240}{200} = 6{,}2\ \text{eV}$."
+/>
+
+<NumericQuestion
+  question="Bağlanma enerjisi $\phi = 2{,}5\ \text{eV}$ olan bir metale enerjisi $E = 6\ \text{eV}$ olan fotonlar düşürülüyor. Kopan elektronların maksimum kinetik enerjisi kaç eV'dir?"
+  answer={3.5}
+  unit="eV"
+  hint="$E_{k,\text{maks}} = E_{\text{foton}} - \phi$"
+  explanation="$E_{k,\text{maks}} = 6 - 2{,}5 = 3{,}5\ \text{eV}$."
+/>
+
+## Özet
+
+- Foton enerjisi: $E = hf = hc/\lambda$ ($hc \approx 1240\ \text{eV}\cdot\text{nm}$).
+- Fotoelektrik denklem: $E_{k,\text{maks}} = E_{\text{foton}} - \phi$.
+- Elektron kopması için $E_{\text{foton}} \gt \phi$ şarttır; şiddet elektron **sayısını**, frekans ise elektron **enerjisini** belirler.

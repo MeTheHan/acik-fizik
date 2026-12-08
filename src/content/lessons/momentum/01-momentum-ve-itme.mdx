@@ -1,0 +1,137 @@
+---
+title: Momentum ve İtme
+description: Bir yumurtayı betona değil de yastığa düşürünce neden kırılmaz? Hava yastıklarının arkasındaki fizik.
+unit: momentum
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - Çizgisel momentumu ($\vec{p} = m\vec{v}$) vektörel bir büyüklük olarak tanımlamak
+  - İtme–momentum teoremini ($\vec{J} = \vec{F}\Delta t = \Delta\vec{p}$) açıklamak
+  - Çarpışma süresini uzatmanın ortalama kuvveti nasıl azalttığını yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ImpulseSim from '../../../components/sims/ImpulseSim.astro';
+
+## Neden zıpladıktan sonra dizlerini bükersin?
+
+Yüksek bir yerden atlarken kimse bacaklarını dimdik tutarak yere inmez; farkında olmadan dizlerini bükersin. Bir kaleci sert gelen topu yakalarken ellerini geriye doğru çeker. Otomobillerde ise **hava yastıkları** vardır.
+
+Bütün bu örneklerin ortak noktası ne? Hepsinde amaç aynı: **durma süresini uzatarak çarpışma kuvvetini küçültmek!** Bunu matematiksel olarak anlamak için iki güçlü kavrama ihtiyacımız var: **momentum** ve **itme**.
+
+## Çizgisel momentum ($\vec{p}$)
+
+Sana doğru yavaşça yuvarlanan bir bowling topunu durdurmak mı daha zordur, yoksa aynı hızla gelen bir pinpon topunu mu? Peki hızla gelen bir futbol topu mu, yavaş gelen mi?
+
+Bir cismi durdurmanın (veya hareketini değiştirmenin) ne kadar zor olduğu hem **kütlesine** hem **hızına** bağlıdır. Bu ikisinin çarpımına **çizgisel momentum** denir:
+
+<Callout type="formul" title="Çizgisel Momentum">
+$$
+\vec{p} = m\vec{v}
+$$
+- **Vektöreldir** (yönü her zaman hızla aynıdır).
+- SI birimi $\text{kg}\cdot\text{m/s}$ (veya eşdeğeri $\text{N}\cdot\text{s}$)'dir.
+</Callout>
+
+## İtme ve İtme–Momentum Teoremi
+
+Newton'un 2. yasasını hatırlayalım: $\vec{F}_{net} = m\vec{a} = m\dfrac{\Delta\vec{v}}{\Delta t} = \dfrac{\Delta(m\vec{v})}{\Delta t} = \dfrac{\Delta\vec{p}}{\Delta t}$.
+
+İki tarafı $\Delta t$ ile çarparsak **itme–momentum teoremi** ortaya çıkar:
+
+<Callout type="formul" title="İtme–Momentum Teoremi">
+Bir kuvvetin $\Delta t$ süresince cisme uyguladığı **itme ($\vec{J}$)**, cismin momentumundaki değişime eşittir:
+$$
+\vec{J} = \vec{F}_{\text{ort}} \Delta t = \Delta\vec{p} = m\vec{v}_{\text{son}} - m\vec{v}_{\text{ilk}}
+$$
+</Callout>
+
+İşte hava yastığının sırrı bu denklemde gizli! Çarpışma anında cismin kütlesi ($m$) ve başlangıç hızı ($v$) bellidir; durduğunda momentum değişimi ($\Delta p$) **sabittir**. Yani itme ($J = F_{\text{ort}}\Delta t$) değişmez:
+- $\Delta t$ çok küçükse (sert beton) → $F_{\text{ort}}$ **devasa** olur!
+- $\Delta t$ büyütülürse (hava yastığı, diz bükmek) → $F_{\text{ort}}$ **dramatik biçimde küçülür**!
+
+<Callout type="dikkat" title="Sık yapılan hata: Hava yastığı itmeyi azaltmaz!">
+“Hava yastığı arabadaki yolcuya etki eden itmeyi azaltır” — **YANLIŞ!** Yolcu her iki durumda da aynı hızdan sıfıra iner; yani momentum değişimi ($\Delta p$) ve dolayısıyla **itme ($J$) aynıdır**. Hava yastığının azalttığı şey itme değil, **kuvvettir** (süreyi uzatarak).
+</Callout>
+
+## Simülasyonla keşfet: Yumurtayı kırmadan durdur!
+
+Aşağıdaki simülasyonda $60\ \text{g}$'lık bir yumurta $10\ \text{m/s}$ hızla yüzeye çarpıyor. Sağdaki $F$–$t$ grafiğinde **taralı alan itmeyi ($J$)**, kırmızı kesikli çizgi ise yumurtanın **kırılma eşiğini ($35\ \text{N}$)** gösteriyor. Şunları sırayla dene:
+
+1. **Beton (10 ms)** seç ve **Bırak!** düğmesine bas. Grafik çok dar ama çok yüksek bir tepe yapıyor — yumurtaya ne oldu?
+2. Şimdi **Hava yastığı (120 ms)** seç ve tekrar bırak. Alttaki okumalarda **İtme ($J$)** değişti mi? Peki **Tepe $F_{\text{maks}}$** kaç kat düştü?
+3. Hızı $20\ \text{m/s}$'ye çıkarıp **Çimen (45 ms)** ile dene. Yumurtayı kurtarmak için $\Delta t$'yi en az kaç ms yapman gerekiyor? 🤔
+
+<ImpulseSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Yüzey ne kadar yumuşaksa grafik o kadar **yayvan ve alçak** olur; ama grafiğin altındaki **taralı alan (itme)** hız değişmediği sürece hep $0{,}60\ \text{N}\cdot\text{s}$ kalır! Kısacası yumuşak yüzey, aynı itmeyi daha uzun zamana yayarak tepe kuvvetini kırılma eşiğinin altına çeker.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Değişken kuvvette itme">
+Gerçek çarpışmalarda kuvvet sabit değildir; sıfırdan başlar, tepe yapar ve tekrar sıfıra iner (tıpkı yukarıdaki simülasyondaki gibi). Genel hâlde itme, kuvvetin zamana göre integralidir:
+$$
+\vec{J} = \int_{t_1}^{t_2} \vec{F}(t)\,dt = \Delta\vec{p}
+$$
+Yani itme her zaman $F$–$t$ grafiğinin altında kalan alandır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Duvardan seken top">
+$0{,}5\ \text{kg}$ kütleli bir tenis topu duvara dik olarak $20\ \text{m/s}$ hızla çarpıyor ve $16\ \text{m/s}$ hızla geri sekiyor. Top duvarla $0{,}02\ \text{s}$ temas ettiğine göre:
+
+(a) Topun momentum değişimini, (b) duvarın topa uyguladığı ortalama kuvveti bulunuz.
+
+<Fragment slot="cozum">
+**Yön seçimi:** Geri sekme yönünü pozitif ($+$), duvara gidiş yönünü negatif ($-$) seçelim.
+
+- İlk hız: $v_{\text{ilk}} = -20\ \text{m/s}$
+- Son hız: $v_{\text{son}} = +16\ \text{m/s}$
+
+**(a) Momentum değişimi:** İşaretlere dikkat!
+$$
+\Delta p = m(v_{\text{son}} - v_{\text{ilk}}) = 0{,}5 \cdot \bigl(16 - (-20)\bigr) = 0{,}5 \cdot 36 = +18\ \text{kg}\cdot\text{m/s}
+$$
+
+**(b) Ortalama kuvvet:**
+$$
+F_{\text{ort}} = \frac{\Delta p}{\Delta t} = \frac{18}{0{,}02} = 900\ \text{N}
+$$
+
+**Kontrol:** Top sekmeden dursaydı $\Delta p = 10$ olacaktı; geri sektiği için hem durdu ($+10$) hem ters yönde hızlandı ($+8$), toplam $+18\ \text{kg}\cdot\text{m/s}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aynı hızla duvara çarpan iki özdeş arabadan A arabası hava yastığı sayesinde $0{,}12\ \text{s}$'de, B arabası ise hava yastıksız $0{,}03\ \text{s}$'de duruyor. Yolculara etki eden itme ve ortalama kuvvet nasıl karşılaştırılır?"
+  options={["İtmeler eşit, B'deki ortalama kuvvet A'nın 4 katıdır", "A'daki itme daha küçüktür, kuvvetler eşittir", "İtmeler ve kuvvetler eşittir", "B'deki itme A'nın 4 katıdır"]}
+  answer={0}
+  explanation="İki yolcu da aynı hızdan sıfıra durduğu için momentum değişimleri ($\Delta p$) ve dolayısıyla **itmeleri eşittir**. B'de süre $4$ kat kısa olduğundan $F_{\text{ort}} = \Delta p / \Delta t$ gereği ortalama kuvvet **$4$ kat büyüktür**."
+/>
+
+<NumericQuestion
+  question="$2\ \text{kg}$ kütleli bir top $15\ \text{m/s}$ hızla hareket ediyor. Topun momentumunun büyüklüğü kaç $\text{kg}\cdot\text{m/s}$'dir?"
+  answer={30}
+  unit="kg·m/s"
+  hint="$p = m \cdot v$"
+  explanation="$p = 2 \cdot 15 = 30\ \text{kg}\cdot\text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Durgun hâldeki $0{,}4\ \text{kg}$ kütleli bir futbol topuna $0{,}05\ \text{s}$ boyunca ortalama $160\ \text{N}$ kuvvetle vuruluyor. Top ayağı kaç m/s hızla terk eder?"
+  answer={20}
+  unit="m/s"
+  hint="Önce itmeyi ($J = F\Delta t$) bul; durgun hâlden başladığı için $J = mv$ olur."
+  explanation="$J = 160 \cdot 0{,}05 = 8\ \text{N}\cdot\text{s}$. Buradan $8 = 0{,}4 \cdot v \Rightarrow v = 20\ \text{m/s}$."
+/>
+
+## Özet
+
+| Kavram | Formül | Tür / Birim |
+|---|---|---|
+| Çizgisel momentum | $\vec{p} = m\vec{v}$ | Vektör, $\text{kg}\cdot\text{m/s}$ |
+| İtme | $\vec{J} = \vec{F}_{\text{ort}}\Delta t$ | Vektör, $\text{N}\cdot\text{s}$ |
+| İtme–momentum teoremi | $\vec{J} = \Delta\vec{p}$ | $F$–$t$ grafiğinin altındaki alan |

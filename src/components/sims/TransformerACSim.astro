@@ -1,0 +1,151 @@
+---
+// Alternatif Akım (AC) Transformatör: N₁/N₂ Sarım Oranı, V₂/V₁ ve Demir Çekirdek Akısı
+---
+
+<af-trans class="widget">
+  <div class="widget-header">🔌 Simülasyon: AC Transformatör (Gerilim Yükseltme & Alçaltma)</div>
+  <div class="widget-body">
+    <canvas aria-label="Demir çekirdekli transformatör, primer ve sekonder sarımlar ve AC sinüs dalgaları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Primer sarım N₁ <output data-for="n1" data-unit=""></output></label>
+        <input type="range" name="n1" min="100" max="500" step="50" value="200" />
+      </div>
+      <div class="control">
+        <label>Sekonder sarım N₂ <output data-for="n2" data-unit=""></output></label>
+        <input type="range" name="n2" min="50" max="800" step="50" value="400" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-p="200,400">⬆️ Yükseltici (2×)</button>
+      <button type="button" class="btn-sm" data-p="400,100">⬇️ Alçaltıcı (¼×)</button>
+      <button type="button" class="btn-sm" data-p="200,200">⚖️ İzolasyon (1:1)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Giriş V₁ = <b>120</b> V AC</span>
+      <span class="readout">Çıkış V₂ = <b data-r="v2">240</b> V AC</span>
+      <span class="readout">Akım oranı I₂/I₁ = <b data-r="ir">0,50</b>×</span>
+    </div>
+    <p class="sim-note">İdeal transformatörde güç korunur (<b>V₁I₁ = V₂I₂</b>): gerilimi 2 katına çıkarırsan akım yarıya iner! Elektrik santralleri kablolardaki ısı kaybını (<b>I²R</b>) azaltmak için gerilimi yükseltip akımı küçültür.</p>
+  </div>
+</af-trans>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfTrans extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const n1In = bindRange(this, 'n1', () => {}, 0);
+      const n2In = bindRange(this, 'n2', () => {}, 0);
+      const s1 = this.querySelector<HTMLInputElement>('input[name="n1"]')!;
+      const s2 = this.querySelector<HTMLInputElement>('input[name="n2"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [a, c] = b.dataset.p!.split(',');
+          s1.value = a; s2.value = c;
+          s1.dispatchEvent(new Event('input'));
+          s2.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      let phase = 0;
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        phase += 0.06;
+
+        const N1 = n1In();
+        const N2 = n2In();
+        const V1 = 120;
+        const ratio = N2 / N1;
+        const V2 = V1 * ratio;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Orta: Demir çekirdek
+        const cw = Math.min(180, W * 0.34), ch = H * 0.56;
+        const cx0 = (W - cw) / 2, cy0 = (H - ch) / 2 - 6;
+        ctx.strokeStyle = c.muted; ctx.lineWidth = 18;
+        ctx.strokeRect(cx0, cy0, cw, ch);
+
+        // Salınan manyetik akı çizgisi
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 2; ctx.setLineDash([6, 6]);
+        ctx.lineDashOffset = -Math.sin(phase) * 24;
+        ctx.strokeRect(cx0, cy0, cw, ch);
+        ctx.setLineDash([]);
+
+        // Primer ve Sekonder sarımlar
+        const drawCoils = (x: number, turns: number, col: string) => {
+          const count = Math.max(3, Math.min(14, Math.round(turns / 50)));
+          ctx.strokeStyle = col; ctx.lineWidth = 3;
+          for (let i = 0; i < count; i++) {
+            const y = cy0 + 10 + (i / Math.max(1, count - 1)) * (ch - 20);
+            ctx.beginPath(); ctx.moveTo(x - 14, y); ctx.lineTo(x + 14, y); ctx.stroke();
+          }
+        };
+        drawCoils(cx0, N1, c.primary);
+        drawCoils(cx0 + cw, N2, c.danger);
+
+        // Sol sinüs dalgası (V₁) ve Sağ sinüs dalgası (V₂)
+        const drawWave = (x0: number, w: number, amp: number, col: string, label: string) => {
+          const midY = H * 0.5 - 6;
+          ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.moveTo(x0, midY); ctx.lineTo(x0 + w, midY); ctx.stroke();
+
+          ctx.strokeStyle = col; ctx.lineWidth = 2.4;
+          ctx.beginPath();
+          for (let i = 0; i <= 50; i++) {
+            const u = i / 50;
+            const px = x0 + u * w;
+            const py = midY - Math.sin(u * Math.PI * 4 - phase) * amp;
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+          ctx.fillStyle = col; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(label, x0 + w / 2, H - 14);
+        };
+
+        const sideW = cx0 - 34;
+        const baseAmp = Math.min(34, H * 0.16);
+        const outAmp = Math.min(H * 0.36, baseAmp * ratio);
+        drawWave(12, sideW, baseAmp, c.primary, `Giriş: ${V1} V (${N1} sarım)`);
+        drawWave(cx0 + cw + 22, sideW, outAmp, c.danger, `Çıkış: ${fmt(V2, 0)} V (${N2} sarım)`);
+
+        ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(ratio > 1.01 ? '⬆️ Yükseltici' : ratio < 0.99 ? '⬇️ Alçaltıcı' : '⚖️ 1:1 İzolasyon', W / 2, cy0 + ch / 2 + 4);
+
+        out('v2').textContent = fmt(V2, 0);
+        out('ir').textContent = fmt(1 / ratio, 2);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-trans')) customElements.define('af-trans', AfTrans);
+</script>
+
+<style>
+  af-trans { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

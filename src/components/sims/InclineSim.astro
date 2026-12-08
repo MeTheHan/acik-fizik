@@ -1,0 +1,145 @@
+---
+// Eğik düzlemde blok: kuvvet bileşenleri ve sürtünme
+---
+
+<af-incline class="widget">
+  <div class="widget-header">⛰️ Simülasyon: Eğik Düzlem</div>
+  <div class="widget-body">
+    <canvas aria-label="Eğik düzlem üzerindeki blok ve kuvvetler"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Eğim açısı θ <output data-for="th" data-unit="°"></output></label>
+        <input type="range" name="th" min="0" max="60" step="1" value="30" />
+      </div>
+      <div class="control">
+        <label>Kütle m <output data-for="m" data-unit="kg"></output></label>
+        <input type="range" name="m" min="1" max="20" step="0.5" value="5" />
+      </div>
+      <div class="control">
+        <label>Sürtünme katsayısı μ <output data-for="mu"></output></label>
+        <input type="range" name="mu" min="0" max="1" step="0.01" value="0.3" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="go">▶ Bırak</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Başa al</button>
+      <label class="chk"><input type="checkbox" data-act="comp" checked /> Bileşenleri göster</label>
+    </div>
+    <div class="readouts">
+      <span class="readout">mg·sinθ = <b data-r="par">0</b> N</span>
+      <span class="readout">N = mg·cosθ = <b data-r="N">0</b> N</span>
+      <span class="readout">Maks. sürtünme μN = <b data-r="fmax">0</b> N</span>
+      <span class="readout">İvme a = <b data-r="a">0</b> m/s²</span>
+      <span class="readout" data-r="state">Durum</span>
+    </div>
+  </div>
+</af-incline>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+  const G = 9.8;
+
+  class AfIncline extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let s = 0, v = 0, running = false, last = 0;
+      const reset = () => { s = 0; v = 0; running = false; draw(); };
+      const th = bindRange(this, 'th', reset, 0);
+      const m = bindRange(this, 'm', () => draw(), 1);
+      const mu = bindRange(this, 'mu', reset, 2);
+      const comp = this.querySelector<HTMLInputElement>('[data-act="comp"]')!;
+      comp.addEventListener('change', () => draw());
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+
+      const phys = () => {
+        const rad = (th() * Math.PI) / 180;
+        const par = m() * G * Math.sin(rad);
+        const N = m() * G * Math.cos(rad);
+        const fmax = mu() * N;
+        const slides = par > fmax + 1e-9;
+        const a = slides ? G * (Math.sin(rad) - mu() * Math.cos(rad)) : 0;
+        return { rad, par, N, fmax, slides, a, f: slides ? fmax : par };
+      };
+
+      let cv = fitCanvas(canvas, 0.55);
+      const L_M = 6; // eğik düzlemin uzunluğu (metre)
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const p = phys();
+        ctx.clearRect(0, 0, W, H);
+        const baseY = H - 24;
+        let base = W * 0.72;
+        let height = base * Math.tan(p.rad);
+        if (height > H * 0.72) { height = H * 0.72; base = height / Math.tan(p.rad); }
+        const Ax = (W - base) / 2, Ay = baseY - height; // tepe
+        const Bx = Ax + base, By = baseY; // alt
+        const len = Math.hypot(base, height);
+        // Zemin ve rampa
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(Ax, Ay); ctx.lineTo(Bx, By); ctx.lineTo(Ax, By); ctx.closePath(); ctx.fill(); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(0, baseY); ctx.lineTo(W, baseY); ctx.stroke();
+        // Açı yayı
+        if (th() > 0) {
+          ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(Bx, By, 36, Math.PI, Math.PI + p.rad); ctx.stroke();
+          ctx.fillStyle = c.accent; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('θ', Bx - 48 * Math.cos(p.rad / 2), By - 48 * Math.sin(p.rad / 2));
+        }
+        // Blok
+        const dx = Math.cos(p.rad), dy = Math.sin(p.rad); // eğim aşağı yönü
+        const nx = Math.sin(p.rad), ny = -Math.cos(p.rad); // yüzey normali
+        const bs = 34;
+        const along = 0.08 * len + (s / L_M) * (len * 0.84);
+        const sx = Ax + dx * along, sy = Ay + dy * along;
+        const cx = sx + nx * bs / 2, cy = sy + ny * bs / 2;
+        ctx.save(); ctx.translate(cx, cy); ctx.rotate(p.rad);
+        ctx.fillStyle = c.primary; ctx.beginPath(); ctx.roundRect(-bs / 2, -bs / 2, bs, bs, 5); ctx.fill();
+        ctx.restore();
+        // Kuvvetler
+        const k = Math.min(2.2, 70 / Math.max(m() * G, 1));
+        const W_ = m() * G * k;
+        arrow(ctx, cx, cy, cx, cy + W_, c.text, 'mg');
+        arrow(ctx, cx, cy, cx + nx * p.N * k, cy + ny * p.N * k, c.success, 'N');
+        if (p.f > 0.01) arrow(ctx, sx - dx * 2, sy - dy * 2, sx - dx * (p.f * k + 2), sy - dy * (p.f * k + 2), c.danger, 'f');
+        if (comp.checked && th() > 0) {
+          ctx.setLineDash([4, 3]);
+          arrow(ctx, cx, cy, cx + dx * p.par * k, cy + dy * p.par * k, c.accent, 'mg sinθ', 1.8);
+          arrow(ctx, cx, cy, cx - nx * p.N * k, cy - ny * p.N * k, c.muted, 'mg cosθ', 1.8);
+          ctx.setLineDash([]);
+        }
+        r('par').textContent = fmt(p.par, 1);
+        r('N').textContent = fmt(p.N, 1);
+        r('fmax').textContent = fmt(p.fmax, 1);
+        r('a').textContent = fmt(p.a, 2);
+        r('state').textContent = p.slides ? '🟢 Blok kayar (mg sinθ > μN)' : '🔴 Blok durur (statik sürtünme yeterli)';
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const p = phys();
+        v += p.a * dt; s += v * dt;
+        if (s >= L_M) { s = L_M; running = false; }
+        draw();
+        if (running) requestAnimationFrame(loop);
+      };
+      this.querySelector('[data-act="go"]')!.addEventListener('click', () => {
+        if (s >= L_M) { s = 0; v = 0; }
+        running = true; last = performance.now(); requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', reset);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.55); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-incline')) customElements.define('af-incline', AfIncline);
+</script>
+
+<style>
+  af-incline { display: block; }
+  .chk { display: flex; align-items: center; gap: 0.4em; font-size: 0.9rem; color: var(--text-muted); }
+</style>

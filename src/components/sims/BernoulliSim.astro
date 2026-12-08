@@ -1,0 +1,133 @@
+---
+// Bernoulli İlkesi ve Venturi Borusu: Boru daralınca hız artar (A1v1 = A2v2), basınç DÜŞER!
+---
+
+<af-bernoulli class="widget">
+  <div class="widget-header">💨 Simülasyon: Venturi Borusu (Bernoulli İlkesi)</div>
+  <div class="widget-body">
+    <canvas aria-label="Ortası daralan Venturi borusunda hızlanan akışkan ve basınç sütunları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Giriş hızı v₁ <output data-for="v1" data-unit="m/s"></output></label>
+        <input type="range" name="v1" min="1" max="5" step="0.5" value="2" />
+      </div>
+      <div class="control">
+        <label>Dar boğaz oranı (A₁/A₂) <output data-for="rat" data-unit="×"></output></label>
+        <input type="range" name="rat" min="1" max="3.5" step="0.25" value="2" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Geniş kısım: v₁ = <b data-r="v1">0</b> m/s · P₁ = <b data-r="p1">0</b> kPa</span>
+      <span class="readout">Dar boğaz: v₂ = <b data-r="v2">0</b> m/s · P₂ = <b data-r="p2">0</b> kPa</span>
+    </div>
+    <p class="sim-note">Sıvı dar boğazdan geçerken <b>hızlanır</b> (süreklilik: A₁v₁ = A₂v₂) ve üzerindeki basınç sütunu <b>alçalır</b> (Bernoulli: hız artarsa basınç düşer!).</p>
+  </div>
+</af-bernoulli>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfBernoulli extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let last = performance.now();
+      const dots = Array.from({ length: 28 }, (_, i) => ({ x: i / 28, lane: ((i * 37) % 80 - 40) / 100 }));
+
+      const v1In = bindRange(this, 'v1', () => {}, 1);
+      const ratIn = bindRange(this, 'rat', () => {}, 2);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      // x ∈ [0..1] boyunca boru yarı yüksekliği profili
+      const halfHAt = (x: number, rat: number) => {
+        const pinch = Math.exp(-Math.pow((x - 0.5) / 0.14, 2));
+        const narrow = 1 / Math.sqrt(rat);
+        return 1 - (1 - narrow) * pinch;
+      };
+
+      const draw = (dt: number) => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const v1 = v1In(), rat = ratIn();
+        const v2 = v1 * rat;
+        const P1 = 120; // kPa
+        const P2 = Math.max(10, P1 - 0.5 * 1.0 * (v2 * v2 - v1 * v1)); // su ρ=1000 -> kPa cinsinden 0.5*(v2²-v1²)
+
+        const pipeY = H * 0.68, maxR = H * 0.22;
+
+        // Boru içi su
+        ctx.fillStyle = 'rgba(25, 113, 194, 0.25)';
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const u = i / 80, r = maxR * halfHAt(u, rat);
+          i ? ctx.lineTo(u * W, pipeY - r) : ctx.moveTo(u * W, pipeY - r);
+        }
+        for (let i = 80; i >= 0; i--) {
+          const u = i / 80, r = maxR * halfHAt(u, rat);
+          ctx.lineTo(u * W, pipeY + r);
+        }
+        ctx.closePath(); ctx.fill();
+
+        // Boru duvarları
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2.5;
+        for (const sgn of [-1, 1]) {
+          ctx.beginPath();
+          for (let i = 0; i <= 80; i++) {
+            const u = i / 80, r = maxR * halfHAt(u, rat);
+            i ? ctx.lineTo(u * W, pipeY + sgn * r) : ctx.moveTo(u * W, pipeY + sgn * r);
+          }
+          ctx.stroke();
+        }
+
+        // İki basınç sütunu (Geniş x=0.2 ve Dar x=0.5)
+        const drawCol = (u: number, P: number, label: string, col: string) => {
+          const cx = u * W, r = maxR * halfHAt(u, rat), base = pipeY - r;
+          const colH = (P / 130) * (H * 0.38);
+          ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1.5;
+          ctx.fillRect(cx - 10, 18, 20, base - 18); ctx.strokeRect(cx - 10, 18, 20, base - 18);
+          ctx.fillStyle = col;
+          ctx.fillRect(cx - 8, base - colH, 16, colH);
+          ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(label, cx, 13);
+        };
+        drawCol(0.2, P1, `P₁=${fmt(P1, 0)} kPa`, c.primary);
+        drawCol(0.5, P2, `P₂=${fmt(P2, 0)} kPa`, c.danger);
+
+        // Akış parçacıkları (dar boğazda hızlanır!)
+        ctx.fillStyle = c.primary;
+        dots.forEach((d) => {
+          const hFrac = halfHAt(d.x, rat);
+          const localV = v1 / (hFrac * hFrac);
+          d.x = (d.x + localV * dt * 0.09) % 1;
+          const r = maxR * halfHAt(d.x, rat);
+          ctx.beginPath();
+          ctx.arc(d.x * W, pipeY + d.lane * r * 1.6, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+        });
+
+        out('v1').textContent = fmt(v1, 1);
+        out('p1').textContent = fmt(P1, 0);
+        out('v2').textContent = fmt(v2, 1);
+        out('p2').textContent = fmt(P2, 1);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        draw(dt);
+        requestAnimationFrame(loop);
+      };
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-bernoulli')) customElements.define('af-bernoulli', AfBernoulli);
+</script>
+
+<style>
+  af-bernoulli { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,126 @@
+---
+title: Termodinamik Yasaları ve Carnot Verimi
+description: Neden hiçbir otomobil motoru veya santral %100 verimli olamaz? Enerjinin korunumu, entropi ve Carnot sınırı.
+unit: termodinamik-modern
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - Termodinamiğin 1. yasasını ($\Delta U = Q - W$) enerji korunumu olarak yorumlamak
+  - Termodinamiğin 2. yasasını (entropi ve ısı akış yönü) açıklamak
+  - Bir ısı makinesinin maksimum teorik verimini (Carnot verimi, $\eta = 1 - T_C/T_H$) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import HeatEngineSim from '../../../components/sims/HeatEngineSim.astro';
+
+## Kırılan bir yumurta neden kendiliğinden birleşmez?
+
+Sıcak bir kahve masada soğuyup odayı hafifçe ısıtır; ama soğuk bir kahvenin odadaki ısıyı toplayıp kendi kendine kaynadığını hiç görmedin! Oysa enerjinin korunumu (1. yasa) buna engel değildir!
+
+Doğa olaylarının neden **tek bir zaman yönünde** aktığını açıklayan yasa, **Termodinamiğin 2. Yasasıdır**.
+
+## Termodinamiğin 1. Yasası (Enerjinin Korunumu)
+
+Bir gaz sistemine $Q$ kadar ısı verirsen, bu enerji iki yere gider: gazın **iç enerjisini ($\Delta U$) artırır** ve/veya pistonu iterek **iş ($W$) yapar**:
+
+<Callout type="formul" title="Termodinamiğin 1. Yasası">
+$$
+\Delta U = Q - W
+$$
+- $Q \gt 0$: Sisteme ısı verilir.
+- $W \gt 0$: Sistem dışarıya iş yapar (genişler).
+</Callout>
+
+## Termodinamiğin 2. Yasası ve Carnot Verimi
+
+Termodinamiğin 2. yasasına göre yalıtılmış bir sistemde **entropi (düzensizlik)** zamanla asla azalmaz ($\Delta S \ge 0$). Bunun motorlar için şok edici bir sonucu vardır:
+
+> **Hiçbir ısı makinesi, aldığı ısının %100'ünü yararlı işe çeviremez!** Mutlaka bir kısmını ($Q_C$) daha soğuk bir ortama **atık ısı** olarak bırakmak zorundadır.
+
+Sıcak kaynağı $T_H$ (Kelvin) ve soğuk kaynağı $T_C$ (Kelvin) arasında çalışan **en ideal** makinenin bile ulaşabileceği en büyük verim (**Carnot Verimi**):
+
+<Callout type="formul" title="Isı Makinesi ve Carnot Verimi">
+$$
+W = Q_H - Q_C \qquad\qquad \eta = \frac{W}{Q_H} = 1 - \frac{Q_C}{Q_H}
+$$
+**Maksimum teorik (Carnot) verim** ($T_H$ ve $T_C$ **mutlaka Kelvin!**):
+$$
+\eta_{\text{Carnot}} = 1 - \frac{T_C}{T_H}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sıcaklıkları Kelvin'e çevirmeyi unutma!">
+Carnot veriminde $T_C/T_H$ oranı **her zaman Kelvin** cinsinden alınır! Santigrat kullanırsan tamamen yanlış sonuç çıkar (hatta $T_C = 0^\circ\text{C}$ iken verim %100 görünür ki bu imkânsızdır!).
+</Callout>
+
+## Simülasyonla keşfet: En verimli motoru tasarla!
+
+Aşağıdaki ısı makinesi, üstteki sıcak kaynaktan ($T_H$) aldığı $Q_H$ ısısının bir kısmını sağdaki yeşil **yararlı işe ($W$)**, kalanını ise alttaki mavi **atık ısıya ($Q_C$)** çeviriyor. Şunları sırayla dene:
+
+1. **⚙️ Tipik motor (%50)** seç ($T_H = 600\ \text{K}$, $T_C = 300\ \text{K}$): giren $1000\ \text{J}$'ün yarısı işe, yarısı atık ısıya gidiyor.
+2. **🚀 Yüksek sıcaklık (%75)** seç ($T_H = 1200\ \text{K}$): sıcak kaynak ısındıkça yeşil iş borusunun nasıl kalınlaştığına ve motor çarkının hızlandığına bak!
+3. **❄️ Sıcaklık farkı yok (%0!)** düğmesine bas ($T_H = T_C = 300\ \text{K}$): sıcaklık farkı yoksa motor neden **tamamen duruyor**? 🤔
+
+<HeatEngineSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Motorun çalışması için mutlaka bir **sıcaklık farkı ($T_H \gt T_C$)** gerekir! $T_H$ ne kadar yüksek ve $T_C$ ne kadar düşükse verim o kadar artar; ama $T_C = 0\ \text{K}$'ye (mutlak sıfıra) ulaşmak imkânsız olduğundan hiçbir ısı makinesi %100 verime ulaşamaz!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Entropi değişimi">
+Tersinir bir süreçte entropi değişimi $dS = \dfrac{\delta Q_{\text{ters}}}{T}$ ile tanımlanır. Carnot çevriminde toplam entropi değişimi sıfırdır ($\dfrac{Q_H}{T_H} - \dfrac{Q_C}{T_C} = 0$), bu da doğrudan $\dfrac{Q_C}{Q_H} = \dfrac{T_C}{T_H}$ ve Carnot verimini verir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Termik santralin maksimum verimi">
+Bir elektrik santrali $T_H = 800\ \text{K}$ sıcaklıktaki buhar kazanı ile $T_C = 300\ \text{K}$ sıcaklıktaki soğutma suyu arasında çalışıyor.
+
+(a) Bu santralin ulaşabileceği en yüksek teorik (Carnot) verim yüzde kaçtır? (b) Kazandan $2000\ \text{J}$ ısı aldığında en fazla kaç Joule elektrik işi üretebilir?
+
+<Fragment slot="cozum">
+**(a) Carnot verimi:**
+$$
+\eta_{\text{maks}} = 1 - \frac{T_C}{T_H} = 1 - \frac{300}{800} = 1 - 0{,}375 = 0{,}625 = \%62{,}5
+$$
+
+**(b) Maksimum iş:**
+$$
+W_{\text{maks}} = \eta_{\text{maks}} \cdot Q_H = 0{,}625 \cdot 2000 = 1250\ \text{J}
+$$
+(Kalan $750\ \text{J}$ mecburen atık ısı olarak çevreye atılır!)
+
+**Kontrol:** $W + Q_C = 1250 + 750 = 2000\ \text{J} = Q_H$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir ısı makinesi $T_H = 500\ \text{K}$ sıcak kaynak ile $T_C = 250\ \text{K}$ soğuk kaynak arasında çalışıyor. Bu makinenin ulaşabileceği **en yüksek** verim nedir?"
+  options={["%25", "%50", "%75", "%100"]}
+  answer={1}
+  explanation="$\eta_{\text{Carnot}} = 1 - \dfrac{T_C}{T_H} = 1 - \dfrac{250}{500} = 0{,}5 = \%50$."
+/>
+
+<NumericQuestion
+  question="Bir gaz sistemine $Q = 500\ \text{J}$ ısı veriliyor ve gaz genişleyerek $W = 180\ \text{J}$ iş yapıyor. Gazın iç enerjisindeki değişim ($\Delta U$) kaç Joule'dür?"
+  answer={320}
+  unit="J"
+  hint="$\Delta U = Q - W$"
+  explanation="$\Delta U = 500 - 180 = 320\ \text{J}$."
+/>
+
+<NumericQuestion
+  question="Bir ısı makinesi sıcak kaynaktan $Q_H = 400\ \text{J}$ ısı alıp soğuk kaynağa $Q_C = 280\ \text{J}$ atık ısı bırakıyor. Makinenin verimi yüzde kaçtır? (Yalnızca yüzde sayısını gir, örn. 30)"
+  answer={30}
+  unit="%"
+  hint="Önce $W = Q_H - Q_C$, sonra $\eta = (W / Q_H) \times 100$."
+  explanation="$W = 400 - 280 = 120\ \text{J}$. Verim: $\dfrac{120}{400} \times 100 = \%30$."
+/>
+
+## Özet
+
+- 1. Yasa: $\Delta U = Q - W$ (enerji korunur).
+- 2. Yasa: Entropi azalmaz; ısının %100'ü işe çevrilemez.
+- Carnot verimi: $\eta_{\text{maks}} = 1 - T_C/T_H$ (sıcaklıklar **Kelvin**!).

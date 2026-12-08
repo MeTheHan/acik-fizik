@@ -1,0 +1,155 @@
+---
+title: Serbest Düşme ve Düşey Atış
+description: Yerçekimi etkisinde düşen ve yukarı atılan cisimler — sabit ivmeli hareketin en ünlü örneği.
+unit: kinematik
+order: 3
+duration: 15
+level: Temel
+objectives:
+  - Serbest düşmenin bir sabit ivmeli hareket olduğunu kavramak
+  - Hava direnci yokken kütlenin düşme süresini etkilemediğini açıklamak
+  - Serbest düşme ve düşey yukarı atış problemlerini çözmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ProjectileSim from '../../../components/sims/ProjectileSim.astro';
+
+## Galileo'nun büyük keşfi
+
+Aristoteles, ağır cisimlerin hafif cisimlerden daha hızlı düştüğünü düşünüyordu ve bu fikir neredeyse 2000 yıl boyunca kabul gördü. Galileo ise deneyleriyle şunu gösterdi:
+
+> Hava direnci ihmal edilirse, **bütün cisimler aynı ivmeyle düşer** — kütleleri ne olursa olsun.
+
+1971'de Apollo 15 astronotu David Scott, havasız Ay yüzeyinde bir çekiç ile bir tüyü aynı anda bıraktı. İkisi de yere **aynı anda** düştü! 🪶🔨
+
+## Yerçekimi ivmesi $g$
+
+Dünya yüzeyine yakın yerlerde serbest düşen her cisim aşağı yönde yaklaşık
+
+$$
+g \approx 9{,}8\ \text{m/s}^2
+$$
+
+büyüklüğünde sabit bir ivmeyle hızlanır. Problemlerde hesap kolaylığı için çoğu zaman $g = 10\ \text{m/s}^2$ alınır.
+
+<Callout type="not">
+$g$'nin değeri yere göre çok az değişir: ekvatorda yaklaşık $9{,}78$, kutuplarda $9{,}83\ \text{m/s}^2$'dir. Ay'da ise $g \approx 1{,}6\ \text{m/s}^2$ — Dünya'dakinin yaklaşık altıda biri.
+</Callout>
+
+## Serbest düşme denklemleri
+
+Serbest düşme, $a = g$ olan bir **sabit ivmeli harekettir**. Bu yüzden önceki dersteki denklemlerin aynısını kullanırız. Cisim durgun hâlden bırakılırsa ($v_0 = 0$) ve aşağı yönü pozitif seçersek:
+
+<Callout type="formul" title="Serbest düşme (v₀ = 0, aşağı yön +)">
+$$
+v = g t \qquad h = \tfrac{1}{2} g t^2 \qquad v^2 = 2 g h
+$$
+</Callout>
+
+Burada $h$, cismin düştüğü yüksekliktir. Dikkat et: bu denklemlerde **kütle yok**!
+
+<Example title="Çözümlü Örnek: Kuyuya düşen taş">
+Bir taş 45 m derinliğindeki bir kuyuya bırakılıyor. Hava direncini ihmal ederek ve $g = 10\ \text{m/s}^2$ alarak (a) taşın dibe ulaşma süresini, (b) dibe çarpma hızını bulunuz.
+
+<Fragment slot="cozum">
+**(a)** $h = \frac{1}{2}gt^2$ denkleminden:
+
+$$
+45 = \tfrac{1}{2}(10)t^2 \;\Rightarrow\; t^2 = 9 \;\Rightarrow\; t = 3\ \text{s}
+$$
+
+**(b)** $v = gt = 10 \cdot 3 = 30\ \text{m/s}$
+
+**Kontrol:** $v^2 = 2gh = 2 \cdot 10 \cdot 45 = 900 \Rightarrow v = 30$ m/s ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Hava direncinin olmadığı bir ortamda 1 kg'lık ve 10 kg'lık iki top aynı yükseklikten aynı anda bırakılıyor. Hangisi yere önce düşer?"
+  options={["1 kg'lık top", "10 kg'lık top", "İkisi aynı anda düşer", "Yüksekliğe bağlıdır"]}
+  answer={2}
+  explanation="Serbest düşme ivmesi $g$ kütleden bağımsızdır. Aynı $v_0$ ve aynı $h$ için düşme süresi $t = \sqrt{2h/g}$ olur; bu ifadede kütle yoktur."
+/>
+
+## Düşey yukarı atış
+
+Bir topu yukarı attığında, top yükselirken **yavaşlar**, en tepede bir an **durur** ve sonra hızlanarak **geri düşer**. Bütün bu süreçte ivme hep aynıdır: aşağı yönde $g$.
+
+Yukarı yönü pozitif seçersek $a = -g$ olur:
+
+$$
+v = v_0 - g t \qquad \Delta y = v_0 t - \tfrac{1}{2} g t^2 \qquad v^2 = v_0^2 - 2 g \Delta y
+$$
+
+En tepe noktasında $v = 0$ olduğundan:
+
+$$
+t_{\text{çıkış}} = \frac{v_0}{g} \qquad\qquad h_{maks} = \frac{v_0^2}{2g}
+$$
+
+<Callout type="dikkat" title="Sık yapılan hata">
+“En tepede hız sıfır, o hâlde ivme de sıfırdır” — **YANLIŞ!** Tepede hız sıfırdır ama ivme hâlâ $g$'dir (aşağı yönde). Eğer ivme sıfır olsaydı top orada asılı kalırdı.
+</Callout>
+
+<Callout type="ipucu" title="Simetri">
+Hava direnci yoksa hareket simetriktir: çıkış süresi iniş süresine eşittir ve top atıldığı seviyeye **aynı süratle** geri döner (yönü ters).
+</Callout>
+
+Aşağıdaki simülasyon açısı **$90^\circ$** (düz yukarı atış) olarak ayarlandı. Şunları sırayla dene:
+
+1. **$v_0 = 15\ \text{m/s}$** ile fırlat ve topun ulaştığı maksimum yüksekliğin $v_0^2/(2g)$ ile eşleştiğini kontrol et.
+2. İlk hızı **$2$ katına ($30\ \text{m/s}$)** çıkar: maksimum yükseklik kaç katına çıktı?
+3. **Ay** ve **Jüpiter** düğmeleriyle yerçekimini değiştirerek uçuş süresinin nasıl değiştiğini gözlemle!
+
+<ProjectileSim angle={90} v0={15} />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$h_{\text{maks}} = v_0^2 / (2g)$ olduğundan ilk hız $2$ katına çıktığında maksimum yükseklik tam **$4$ katına** çıkar! Ay'da yerçekimi $g$ çok küçük olduğu için top Dünya'dakinden yaklaşık $6$ kat daha yükseğe fırlar.
+</Callout>
+
+<Example title="Çözümlü Örnek: Yukarı atılan top">
+Bir top yerden 20 m/s hızla düşey yukarı atılıyor ($g = 10\ \text{m/s}^2$). (a) Top kaç saniyede tepe noktasına çıkar? (b) Maksimum yükseklik nedir? (c) Top kaç saniye havada kalır?
+
+<Fragment slot="cozum">
+**(a)** $t_{\text{çıkış}} = \dfrac{v_0}{g} = \dfrac{20}{10} = 2\ \text{s}$
+
+**(b)** $h_{maks} = \dfrac{v_0^2}{2g} = \dfrac{400}{20} = 20\ \text{m}$
+
+**(c)** Simetri nedeniyle iniş de 2 s sürer: $t_{toplam} = 2 \cdot 2 = 4\ \text{s}$
+
+Alternatif: $\Delta y = 0$ koyarak $0 = 20t - 5t^2 \Rightarrow t(20 - 5t) = 0 \Rightarrow t = 4$ s ✓
+</Fragment>
+</Example>
+
+<NumericQuestion
+  question="Bir çatıdan bırakılan bir saksı 2 saniyede yere düşüyor. Çatının yüksekliği kaç metredir? ($g = 10\ \text{m/s}^2$)"
+  answer={20}
+  unit="m"
+  hint="$h = \frac{1}{2}gt^2$"
+  explanation="$h = \frac{1}{2}(10)(2)^2 = 20$ m"
+/>
+
+<NumericQuestion
+  question="Bir ok 30 m/s hızla düşey yukarı fırlatılıyor. Okun çıkabileceği maksimum yükseklik kaç metredir? ($g = 10\ \text{m/s}^2$)"
+  answer={45}
+  unit="m"
+  hint="Tepede $v = 0$ olur. $h_{maks} = v_0^2 / 2g$"
+  explanation="$h_{maks} = \dfrac{30^2}{2 \cdot 10} = \dfrac{900}{20} = 45$ m"
+/>
+
+<Quiz
+  question="Yukarı atılan bir top tepe noktasındayken ivmesi nedir?"
+  options={["Sıfır", "g, yukarı yönde", "g, aşağı yönde", "2g, aşağı yönde"]}
+  answer={2}
+  explanation="Topun hareketi boyunca üzerine etki eden tek kuvvet yerçekimidir; bu yüzden ivme her an **aşağı yönde g**'dir — tepede de."
+/>
+
+## Özet
+
+- Hava direnci yoksa tüm cisimler aynı ivmeyle ($g$) düşer.
+- Serbest düşme ve düşey atış, $a = g$ olan sabit ivmeli hareketlerdir.
+- Tepe noktasında hız sıfırdır, ivme **sıfır değildir**.
+- Çıkış süresi $v_0/g$, maksimum yükseklik $v_0^2/2g$'dir.

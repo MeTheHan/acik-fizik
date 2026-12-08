@@ -1,0 +1,155 @@
+---
+title: Sürtünme Kuvveti ve Eğik Düzlem
+description: Statik ve kinetik sürtünme nasıl çalışır? Eğik düzlemdeki kuvvet bileşenlerini ve kayma koşulunu keşfet.
+unit: newton-yasalari
+order: 4
+duration: 20
+level: Orta
+objectives:
+  - Statik ve kinetik sürtünme arasındaki farkı açıklamak
+  - Normal kuvveti kullanarak sürtünme kuvvetini hesaplamak
+  - Eğik düzlemde ağırlığı paralel ve dik bileşenlerine ayırmak
+  - Bir bloğun eğik düzlemde kayma koşulunu belirlemek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import InclineSim from '../../../components/sims/InclineSim.astro';
+
+## Sürtünme kuvveti
+
+İki yüzey birbirine temas ederken mikroskobik girinti çıkıntılar ve moleküler bağlar nedeniyle göreli harekete karşı bir direnç oluşur. Buna **sürtünme kuvveti ($f$)** denir.
+
+Sürtünme iki farklı rejimde davranır:
+
+### 1. Statik sürtünme ($f_s$) — Cisim henüz kaymıyorken
+Ağır bir dolabı hafifçe ittiğinde kıpırdamaz. Biraz daha sert itersin, yine kıpırdamaz. Yani statik sürtünme **ihtiyaç kadar büyür**! Ama bunun bir üst sınırı vardır:
+
+$$
+f_s \le f_{s,\text{maks}} = \mu_s N
+$$
+
+Burada $\mu_s$ **statik sürtünme katsayısı**, $N$ ise yüzeyin normal kuvvetidir.
+
+### 2. Kinetik sürtünme ($f_k$) — Cisim kayıyorken
+Dolap bir kez kaymaya başladığında onu hareket ettirmek daha kolaylaşır! Kayma sırasında sürtünme neredeyse sabittir ve hareket yönüne **zıttır**:
+
+$$
+f_k = \mu_k N
+$$
+
+Genellikle $\mu_k$ değeri $\mu_s$'den biraz küçüktür: $\mu_k \lt \mu_s$. Bu yüzden dolabı **harekete geçirmek**, onu **hareket hâlinde tutmaktan** daha zordur.
+
+<Callout type="dikkat" title="Çok sık yapılan hata">
+Statik sürtünme **her zaman $\mu_s N$ değildir**! Örneğin $f_{s,\text{maks}} = 50\ \text{N}$ olan bir kutuyu $20\ \text{N}$ ile itersen sürtünme $50\ \text{N}$ olmaz — tam olarak **$20\ \text{N}$** olur (yoksa kutu seni geri iterdi!).
+</Callout>
+
+## Eğik düzlemde kuvvetler
+
+Yatayla $\theta$ açısı yapan bir rampadaki $m$ kütleli bloğu incelerken koordinat eksenlerini **eğik düzleme paralel ($x$)** ve **eğik düzleme dik ($y$)** seçmek işimizi çok kolaylaştırır.
+
+Bu eksenlerde ağırlık vektörü ($mg$) iki bileşene ayrılır:
+
+<Callout type="formul" title="Eğik düzlem bileşenleri">
+- Eğik düzleme **paralel** (aşağı doğru kaydırmak isteyen): $\quad mg \sin\theta$
+- Eğik düzleme **dik** (yüzeye bastıran): $\quad mg \cos\theta$
+- Yüzeyin normal kuvveti: $\quad N = mg \cos\theta$
+</Callout>
+
+<Callout type="ipucu" title="sin mi cos mu — karıştırmamak için">
+$\theta = 0^\circ$ (düz zemin) düşün! Düz zeminde kaydıran kuvvet $0$ olmalı ($\sin 0^\circ = 0$), normal kuvvet ise $mg$ olmalı ($\cos 0^\circ = 1$). Bu kontrolü her zaman yapabilirsin!
+</Callout>
+
+## Blok ne zaman kayar?
+
+Bloğun kayması için aşağı çeken bileşenin maksimum statik sürtünmeyi aşması gerekir:
+
+$$
+mg \sin\theta > \mu_s N = \mu_s mg \cos\theta
+$$
+
+İki taraftaki $mg$'ler sadeleşir! Yani kayıp kaymama durumu **kütleden bağımsızdır**:
+
+$$
+\tan\theta > \mu_s
+$$
+
+Eğer blok kayıyorsa ivmesi (sürtünmeli eğik düzlem):
+
+$$
+a = g(\sin\theta - \mu_k \cos\theta)
+$$
+
+Sürtünmesiz bir eğik düzlemde ($\mu = 0$) ise basitçe $a = g \sin\theta$ olur.
+
+## Simülasyonla dene
+
+Aşağıdaki simülasyonda şunları sırayla dene:
+
+1. **Sürtünme katsayısını ($\mu$)** sabit tutup **eğim açısını ($\theta$)** yavaşça artır: blok tam $\tan\theta > \mu_s$ anında kaymaya başlayacak!
+2. Şimdi **kütleyi ($m$)** iki katına çıkar: bloğun kayma durumunun ve ivmesinin **hiç değişmediğini** doğrula!
+
+<InclineSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Eğik düzlemde kaydıran kuvvet ($mg\sin\theta$) de sürtünme ($f = \mu mg\cos\theta$) de kütleyle doğru orantılıdır. Bu yüzden $m$ tamamen sadeleşir: ağır ve hafif blok aynı açıda kayar ve aynı ivmeyle ($a = g(\sin\theta - \mu_k\cos\theta)$) iner!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kritik sürtünme açısı">
+Statik sürtünme katsayısı deneysel olarak bir bloğun kaymaya başladığı kritik açı $\theta_c$ ölçülerek doğrudan bulunur: $\mu_s = \tan\theta_c$. Sürtünme kuvveti yüzey alanından (ilk yaklaşımda) bağımsız, yalnızca normal kuvvete ($N$) ve yüzey çiftine bağlıdır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Sürtünmeli rampa">
+$4\ \text{kg}$ kütleli bir blok, yatayla $37^\circ$ açı yapan bir eğik düzlemden serbest bırakılıyor. Kinetik sürtünme katsayısı $\mu_k = 0{,}25$'tir. ($\sin 37^\circ = 0{,}6$, $\cos 37^\circ = 0{,}8$, $g = 10\ \text{m/s}^2$)
+
+Bloğun ivmesini bulunuz.
+
+<Fragment slot="cozum">
+**1. Bileşenler:**
+- Eğime paralel: $mg \sin 37^\circ = 4 \cdot 10 \cdot 0{,}6 = 24\ \text{N}$
+- Eğime dik (normal kuvvet): $N = mg \cos 37^\circ = 4 \cdot 10 \cdot 0{,}8 = 32\ \text{N}$
+
+**2. Sürtünme kuvveti:**
+$$
+f_k = \mu_k N = 0{,}25 \cdot 32 = 8\ \text{N}
+$$
+
+**3. Net kuvvet ve ivme:**
+$$
+F_{net} = 24 - 8 = 16\ \text{N} \qquad \Rightarrow \qquad a = \frac{16}{4} = 4\ \text{m/s}^2
+$$
+
+**Kontrol:** $a = g(\sin 37^\circ - \mu_k \cos 37^\circ) = 10(0{,}6 - 0{,}25 \cdot 0{,}8) = 10(0{,}4) = 4\ \text{m/s}^2$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir eğik düzlem üzerindeki bloğun kütlesi iki katına çıkarılırsa (açı ve sürtünme katsayısı aynı), bloğun kayma ivmesi nasıl değişir?"
+  options={["İki katına çıkar", "Yarıya iner", "Değişmez", "Dört katına çıkar"]}
+  answer={2}
+  explanation="$a = g(\sin\theta - \mu_k \cos\theta)$ ifadesinde kütle ($m$) sadeleşir; dolayısıyla ivme **değişmez**."
+/>
+
+<NumericQuestion
+  question="Yatay zeminde duran $10\ \text{kg}$'lık bir sandık ile zemin arasında $\mu_s = 0{,}4$ ve $\mu_k = 0{,}3$'tür. Sandığı harekete geçirmek için uygulanması gereken en küçük yatay kuvvet kaç Newton'dur? ($g = 10\ \text{m/s}^2$)"
+  answer={40}
+  unit="N"
+  hint="Harekete geçirmek için maksimum statik sürtünmeyi ($f_{s,\text{maks}} = \mu_s mg$) yenmek gerekir."
+  explanation="$N = mg = 10 \cdot 10 = 100\ \text{N}$. Maksimum statik sürtünme $f_{s,\text{maks}} = 0{,}4 \cdot 100 = 40\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="Sürtünmesiz ve yatayla $30^\circ$ açı yapan bir eğik düzlemden bırakılan bir kızağın ivmesi kaç $\text{m/s}^2$'dir? ($g = 10\ \text{m/s}^2$, $\sin 30^\circ = 0{,}5$)"
+  answer={5}
+  unit="m/s²"
+  hint="Sürtünme yoksa $a = g \sin\theta$."
+  explanation="$a = 10 \cdot \sin 30^\circ = 10 \cdot 0{,}5 = 5\ \text{m/s}^2$."
+/>
+
+## Özet
+
+- Statik sürtünme: $f_s \le \mu_s N$ (durgun hâlde, ihtiyaca göre ayarlanır).
+- Kinetik sürtünme: $f_k = \mu_k N$ (hareket hâlinde, harekete zıt).
+- Eğik düzlemde: $N = mg \cos\theta$, kaydıran bileşen $mg \sin\theta$, kayma koşulu $\tan\theta > \mu_s$.

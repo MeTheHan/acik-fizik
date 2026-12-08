@@ -1,0 +1,98 @@
+---
+title: Sığaçlar (Kondansatörler) ve RC Devreleri
+description: Kamera flaşı saniyenin binde birinde dev bir ışığı nasıl patlatır? Sığa, elektrik enerjisi depolama ve RC zaman sabiti.
+unit: alternatif-akim
+order: 1
+duration: 16
+level: Orta
+objectives:
+  - Sığacın yük depolama kapasitesini ($C = q/V = \varepsilon A/d$) ve fiziksel faktörlerini açıklamak
+  - Sığaçta depolanan elektrik enerjisini ($E = \frac{1}{2}CV^2$) hesaplamak
+  - RC devresinde zaman sabiti ($\tau = RC$) ile şarj–deşarj sürecini yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CapacitorRCSim from '../../../components/sims/CapacitorRCSim.astro';
+
+## Pilden çok daha hızlı enerji boşaltan depo: Sığaç!
+
+Bir fotoğraf makinesinin flaşı ya da hastanelerdeki kalp şok cihazı (defibrilatör), saniyenin binde birinde muazzam bir elektrik darbesi vermelidir. Sıradan bir pil kimyasal tepkimeyle çalıştığı için bu kadar hızlı boşalamaz. İşte burada **sığaç (kondansatör)** devreye girer: arada yalıtkan (**dielektrik**) bulunan iki iletken plakada doğrudan elektrik alanı içinde enerji depolar!
+
+<Callout type="formul" title="Sığa, Depolanan Enerji ve RC Zaman Sabiti">
+$$
+C = \frac{q}{V} = \varepsilon \frac{A}{d} \qquad\qquad E = \frac{1}{2} C V^2 = \frac{1}{2} q V
+$$
+$$
+\tau = R \cdot C \qquad (\text{RC devresi zaman sabiti, birimi: saniye})
+$$
+Sığanın SI birimi **Farad ($\text{F} = \text{C/V}$)**'dır; günlük devrelerde genellikle $\mu\text{F}$ ($10^{-6}\ \text{F}$) veya $\text{mF}$ ($10^{-3}\ \text{F}$) kullanılır.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Sığa (C), gerilime (V) bağlı DEĞİLDİR!">
+$C = q/V$ formülüne bakıp "gerilim $2$ katına çıkarsa sığa yarıya iner" sanmak çok yaygındır — **YANLIŞ!** Bir kovanın hacmi içine koyduğun suya bağlı değildir; sığa ($C = \varepsilon A/d$) yalnızca **plaka alanına ($A$)**, **aradaki uzaklığa ($d$)** ve **yalıtkan maddeye ($\varepsilon$)** bağlıdır! Gerilim $2$ katına çıkarsa depolanan yük ($q$) de $2$ katına çıkar, $C$ sabit kalır.
+</Callout>
+
+## Simülasyonla keşfet: RC şarj ve deşarj eğrisi
+
+Aşağıda bir direnç ($R$) üzerinden $12\ \text{V}$ pile bağlanan sığacın plakalarındaki yük birikimini ve gerilim grafiğini canlı izliyorsun. Şunları sırayla dene:
+
+1. **$R = 4\ \text{k}\Omega$** ve **$C = 500\ \mu\text{F}$** iken $\tau = RC = 2{,}0\ \text{s}$ olduğuna bak; **🔋 Şarj Et** düğmesine bas ve eğrinin başta hızlı yükselip $12\ \text{V}$'a yaklaşırken yavaşladığını gör!
+2. Sığaç dolunca **⚡ Deşarj Et (Boşalt)** düğmesine bas: plakalar boşalırken depolanan enerji ($E = \frac{1}{2}CV^2$) sıfıra iner.
+3. Direnci **$R = 10\ \text{k}\Omega$** yap ve tekrar şarj et: $\tau$ büyüdüğü için sığacın dolması ne kadar uzadı?
+
+<CapacitorRCSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Sığaç sabit hızla değil, **üstel** olarak dolar ve boşalır! İlk $\tau = RC$ sürede tam gerilimin **%63**'üne ulaşır; yaklaşık $5\tau$ sürede ise pratik olarak tamamen (%99+) dolmuş olur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: RC diferansiyel denklemi">
+Kirchhoff çevre yasasından $V_0 - IR - \dfrac{q}{C} = 0 \implies R\dfrac{dq}{dt} + \dfrac{q}{C} = V_0$. Başlangıçta boş sığaç için çözüm $V_C(t) = V_0(1 - e^{-t/(RC)})$, deşarjda ise $V_C(t) = V_0 e^{-t/(RC)}$'dir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Sığaçta yük ve enerji">
+Sığası $C = 4\ \text{mF}$ ($4 \times 10^{-3}\ \text{F}$) olan bir sığaç $V = 10\ \text{V}$ gerilimle tamamen şarj ediliyor. (a) Plakalarda biriken yük ($q$) kaç mC'dur? (b) Sığaçta depolanan elektrik enerjisi ($E$) kaç Joule'dür?
+
+<Fragment slot="cozum">
+**(a)** Depolanan yük:
+$$
+q = C V = (4\ \text{mF})(10\ \text{V}) = 40\ \text{mC} = 0{,}04\ \text{C}
+$$
+**(b)** Depolanan enerji:
+$$
+E = \frac{1}{2} C V^2 = \frac{1}{2}(4 \times 10^{-3})(10)^2 = 0{,}2\ \text{J}
+$$
+**Kontrol:** $E = \dfrac{1}{2} q V = \dfrac{1}{2}(0{,}04)(10) = 0{,}2\ \text{J}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Paralel plakalı bir sığacın plakaları arasındaki uzaklık ($d$) **yarıya indirilirse** sığası ($C$) nasıl değişir?"
+  options={["Yarıya iner", "2 katına çıkar", "4 katına çıkar", "Değişmez"]}
+  answer={1}
+  explanation="$C = \varepsilon A / d$ olduğundan $d$ yarıya indiğinde sığa **$2$ katına** çıkar."
+/>
+
+<NumericQuestion
+  question="Sığası $C = 20\ \mu\text{F}$ olan bir sığacın uçlarına $V = 50\ \text{V}$ gerilim uygulandığında depolanan yük kaç $\mu\text{C}$'dur?"
+  answer={1000}
+  unit="µC"
+  hint="$q = C \cdot V$"
+  explanation="$q = 20 \cdot 50 = 1000\ \mu\text{C}$ ($1\ \text{mC}$)."
+/>
+
+<NumericQuestion
+  question="$R = 5\ \text{k}\Omega$ ($5000\ \Omega$) direnç ve $C = 400\ \mu\text{F}$ ($4 \times 10^{-4}\ \text{F}$) sığaçtan oluşan RC devresinin zaman sabiti $\tau = RC$ kaç saniyedir?"
+  answer={2}
+  unit="s"
+  hint="$\tau = 5000 \cdot 4 \times 10^{-4}$"
+  explanation="$\tau = 5000 \cdot 0{,}0004 = 2\ \text{s}$."
+/>
+
+## Özet
+
+- Sığa geometriye ve dielektriğe bağlıdır: $C = \varepsilon A / d$; yük $q = CV$, enerji $E = \frac{1}{2}CV^2$.
+- RC devresinde şarj/deşarj hızını zaman sabiti $\tau = RC$ belirler.

@@ -1,0 +1,203 @@
+---
+// Radyoaktif Bozunma ve Yarı Ömür (Monte Carlo + N(t) = N₀ (1/2)^(t/T½))
+---
+
+<af-halflife class="widget">
+  <div class="widget-header">☢️ Simülasyon: Radyoaktif Bozunma ve Yarı Ömür</div>
+  <div class="widget-body">
+    <canvas aria-label="100 kararsız çekirdeğin rastgele bozunması ve üstel bozunma eğrisi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yarı ömür T₁/₂ <output data-for="hl" data-unit="s"></output></label>
+        <input type="range" name="hl" min="1.0" max="5.0" step="0.5" value="2.0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-act="toggle">⏸ Duraklat</button>
+      <button type="button" class="btn-sm" data-act="reset">🔄 Sıfırla (100 Çekirdek)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Geçen süre t = <b data-r="t">0,0</b> s</span>
+      <span class="readout">Kalan çekirdek N = <b data-r="n">100</b> / 100</span>
+      <span class="readout">Teorik N₀(½)^(t/T½) = <b data-r="th">100,0</b></span>
+    </div>
+    <p class="sim-note">Her yeşil çekirdek tamamen <b>rastgele</b> bir anda bozunur. Tek bir çekirdeğin ne zaman bozunacağını bilemeyiz ama topluluğun yarısı her <b>T₁/₂</b> sürede bir eksilir!</p>
+  </div>
+</af-halflife>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfHalfLife extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const toggleBtn = this.querySelector<HTMLButtonElement>('[data-act="toggle"]')!;
+      const hlIn = bindRange(this, 'hl', () => reset(), 1);
+
+      let atoms: { alive: boolean; flash: number }[] = [];
+      let hist: { t: number; n: number }[] = [];
+      let simT = 0;
+      let running = true;
+      let lastTs = performance.now();
+
+      const reset = () => {
+        atoms = Array.from({ length: 100 }, () => ({ alive: true, flash: 0 }));
+        simT = 0;
+        hist = [{ t: 0, n: 100 }];
+      };
+      reset();
+
+      toggleBtn.addEventListener('click', () => {
+        running = !running;
+        toggleBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam Et';
+        lastTs = performance.now();
+      });
+      this.querySelector('[data-act="reset"]')?.addEventListener('click', () => {
+        reset();
+        running = true;
+        toggleBtn.textContent = '⏸ Duraklat';
+      });
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+        const hl = hlIn();
+        const maxT = hl * 4.5;
+
+        if (running && simT < maxT) {
+          simT += dt;
+          const lam = Math.LN2 / hl;
+          const pDecay = 1 - Math.exp(-lam * dt);
+          let alive = 0;
+          for (const a of atoms) {
+            if (a.alive) {
+              if (Math.random() < pDecay) {
+                a.alive = false;
+                a.flash = 1;
+              } else alive++;
+            } else if (a.flash > 0) {
+              a.flash = Math.max(0, a.flash - dt * 3);
+            }
+          }
+          if (hist.length === 0 || simT - hist[hist.length - 1].t > 0.08) {
+            hist.push({ t: simT, n: alive });
+          }
+        }
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sol: 10x10 çekirdek ızgarası
+        const gridSize = Math.min(H - 36, W * 0.42);
+        const gx0 = 16, gy0 = (H - gridSize) / 2;
+        const cell = gridSize / 10;
+
+        let aliveCnt = 0;
+        atoms.forEach((a, i) => {
+          if (a.alive) aliveCnt++;
+          const col = i % 10, row = Math.floor(i / 10);
+          const cx = gx0 + (col + 0.5) * cell;
+          const cy = gy0 + (row + 0.5) * cell;
+          const r = cell * 0.34;
+          ctx.beginPath();
+          ctx.arc(cx, cy, r, 0, Math.PI * 2);
+          ctx.fillStyle = a.alive ? c.success : c.border;
+          ctx.fill();
+          if (a.flash > 0) {
+            ctx.strokeStyle = c.accent;
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(cx, cy, r + (1 - a.flash) * 8, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        });
+
+        // Sağ: N(t) grafiği
+        const px0 = gx0 + gridSize + 36, py0 = 22;
+        const pw = W - px0 - 16, ph = H - 52;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.lineWidth = 1;
+        ctx.fillRect(px0, py0, pw, ph);
+        ctx.strokeRect(px0, py0, pw, ph);
+
+        const X = (t: number) => px0 + (t / maxT) * pw;
+        const Y = (n: number) => py0 + ph - (n / 100) * ph;
+
+        // Yarı ömür çizgileri
+        ctx.strokeStyle = c.border;
+        ctx.setLineDash([4, 4]);
+        for (let k = 1; k <= 4; k++) {
+          const tk = k * hl;
+          if (tk > maxT) break;
+          ctx.beginPath(); ctx.moveTo(X(tk), py0); ctx.lineTo(X(tk), py0 + ph); ctx.stroke();
+          ctx.fillStyle = c.muted; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`${k}T½`, X(tk), py0 + ph + 14);
+        }
+        ctx.setLineDash([]);
+
+        // Teorik üstel eğri
+        ctx.strokeStyle = c.primary;
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let i = 0; i <= 80; i++) {
+          const tt = (i / 80) * maxT;
+          const nn = 100 * Math.pow(0.5, tt / hl);
+          i ? ctx.lineTo(X(tt), Y(nn)) : ctx.moveTo(X(tt), Y(nn));
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Gerçekleşen bozunma eğrisi
+        ctx.strokeStyle = c.success;
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        hist.forEach((pt, i) => {
+          i ? ctx.lineTo(X(pt.t), Y(pt.n)) : ctx.moveTo(X(pt.t), Y(pt.n));
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted;
+        ctx.font = '11px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('Yeşil: Canlı çekirdekler  ·  Kesikli Mavi: Teorik N(t)', px0 + 6, py0 + 14);
+        ctx.textAlign = 'right';
+        ctx.fillText('100', px0 - 5, py0 + 8);
+        ctx.fillText('50', px0 - 5, Y(50) + 4);
+        ctx.fillText('0', px0 - 5, py0 + ph);
+
+        out('t').textContent = fmt(simT, 1);
+        out('n').textContent = String(aliveCnt);
+        out('th').textContent = fmt(100 * Math.pow(0.5, simT / hl), 1);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-halflife')) customElements.define('af-halflife', AfHalfLife);
+</script>
+
+<style>
+  af-halflife { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

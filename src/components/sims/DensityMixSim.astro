@@ -1,0 +1,117 @@
+---
+// Özkütle ve Türdeş Sıvı Karışımı: d_kar = (d₁V₁ + d₂V₂) / (V₁ + V₂)
+---
+
+<af-density class="widget">
+  <div class="widget-header">🧪 Simülasyon: Özkütle ve Sıvı Karışımı Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="İki sıvının karıştırılmasıyla oluşan karışım özkütlesi ve m-V grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>1. Sıvı (d₁ = 1,0 g/cm³) hacmi V₁ <output data-for="v1" data-unit=" cm³"></output></label>
+        <input type="range" name="v1" min="20" max="200" step="20" value="100" />
+      </div>
+      <div class="control">
+        <label>2. Sıvı (d₂ = 3,0 g/cm³) hacmi V₂ <output data-for="v2" data-unit=" cm³"></output></label>
+        <input type="range" name="v2" min="20" max="200" step="20" value="100" />
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Toplam kütle m = <b data-r="m">400</b> g</span>
+      <span class="readout">Toplam hacim V = <b data-r="v">200</b> cm³</span>
+      <span class="readout">Karışım d_kar = <b data-r="d">2,00</b> g/cm³</span>
+    </div>
+    <p class="sim-note">Karışımın özkütlesi her zaman <b>d₁ ile d₂ arasında</b> olur ve <b>hacminden fazla koyduğun sıvıya</b> daha yakın çıkar! Eşit hacimde (V₁ = V₂) tam aritmetik ortalamadır: (1 + 3)/2 = 2,0 g/cm³.</p>
+  </div>
+</af-density>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfDensity extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const v1In = bindRange(this, 'v1', () => draw(), 0);
+      const v2In = bindRange(this, 'v2', () => draw(), 0);
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const d1 = 1.0, d2 = 3.0;
+        const v1 = v1In(), v2 = v2In();
+        const m = d1 * v1 + d2 * v2;
+        const V = v1 + v2;
+        const dMix = m / V;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Sol: Karışım kabı
+        const bx = 28, bw = Math.min(130, W * 0.28), bh = H - 56, by = 28;
+        const fillH = Math.min(bh - 8, (V / 400) * (bh - 8));
+        const frac2 = v2 / V;
+        const rCol = Math.round(34 + frac2 * 190);
+        const gCol = Math.round(139 - frac2 * 60);
+        const bCol = Math.round(230 - frac2 * 140);
+
+        ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, 0.55)`;
+        ctx.fillRect(bx + 2, by + bh - fillH, bw - 4, fillH);
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); ctx.lineTo(bx + bw, by);
+        ctx.stroke();
+
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`d_kar = ${fmt(dMix, 2)}`, bx + bw / 2, by + bh - fillH / 2 + 4);
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui';
+        ctx.fillText(`V = ${V} cm³`, bx + bw / 2, by + bh + 16);
+
+        // Sağ: m–V grafiği (eğim = özkütle)
+        const px0 = bx + bw + 50, py0 = 24, pw = W - px0 - 18, ph = H - 56;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(px0, py0, pw, ph); ctx.strokeRect(px0, py0, pw, ph);
+
+        const X = (v: number) => px0 + (v / 400) * pw;
+        const Y = (mass: number) => py0 + ph - (Math.min(mass, 800) / 800) * ph;
+
+        // d1 ve d2 sınır doğruları
+        ctx.strokeStyle = '#228be6'; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(400), Y(400)); ctx.stroke();
+        ctx.strokeStyle = '#e03131';
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(266), Y(800)); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Karışım doğrusu
+        ctx.strokeStyle = c.success; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(V), Y(m)); ctx.stroke();
+        ctx.fillStyle = c.success;
+        ctx.beginPath(); ctx.arc(X(V), Y(m), 5.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui';
+        ctx.textAlign = 'left';
+        ctx.fillText('m–V Grafiği (Eğim = d)', px0 + 6, py0 + 13);
+        ctx.fillStyle = '#e03131'; ctx.fillText('d₂=3', X(245), py0 + 22);
+        ctx.fillStyle = '#228be6'; ctx.fillText('d₁=1', X(340), Y(350));
+        ctx.fillStyle = c.muted; ctx.textAlign = 'center';
+        ctx.fillText('Hacim V (cm³)', px0 + pw / 2, py0 + ph + 16);
+
+        out('m').textContent = String(Math.round(m));
+        out('v').textContent = String(Math.round(V));
+        out('d').textContent = fmt(dMix, 2);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-density')) customElements.define('af-density', AfDensity);
+</script>
+
+<style>
+  af-density { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

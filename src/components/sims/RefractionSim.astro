@@ -1,0 +1,152 @@
+---
+// Lazer Kırılma ve Tam Yansıma Laboratuvarı: Snell Yasası n1 sinθ1 = n2 sinθ2
+---
+
+<af-refract class="widget">
+  <div class="widget-header">🔦 Simülasyon: Snell Yasası ve Tam Yansıma</div>
+  <div class="widget-body">
+    <canvas aria-label="İki ortam arasında kırılan ve tam yansıyan lazer ışını"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Gelme açısı θ₁ <output data-for="th1" data-unit="°"></output></label>
+        <input type="range" name="th1" min="0" max="85" step="1" value="40" />
+      </div>
+      <div class="control">
+        <label>Üst ortam n₁ <output data-for="n1"></output></label>
+        <input type="range" name="n1" min="1" max="2.4" step="0.05" value="1" />
+      </div>
+      <div class="control">
+        <label>Alt ortam n₂ <output data-for="n2"></output></label>
+        <input type="range" name="n2" min="1" max="2.4" step="0.05" value="1.33" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-n1="1" data-n2="1.33" data-th="45">💧 Hava → Su</button>
+      <button class="btn btn-ghost" data-n1="1" data-n2="2.4" data-th="45">💎 Hava → Elmas</button>
+      <button class="btn btn-ghost" data-n1="1.5" data-n2="1" data-th="35">🔎 Cam → Hava (Kırılma)</button>
+      <button class="btn btn-ghost" data-n1="1.5" data-n2="1" data-th="55">✨ Cam → Hava (Tam Yansıma!)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Kırılma açısı θ₂ = <b data-r="th2">0</b></span>
+      <span class="readout">Sınır açısı θ<sub>sınır</sub> = <b data-r="crit">—</b></span>
+      <span class="readout" data-r="state">Normale yaklaşır</span>
+    </div>
+  </div>
+</af-refract>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfRefract extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const th1In = bindRange(this, 'th1', () => draw(), 0);
+      const n1In = bindRange(this, 'n1', () => draw(), 2);
+      const n2In = bindRange(this, 'n2', () => draw(), 2);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.56);
+
+      const medName = (n: number) =>
+        n <= 1.05 ? 'Hava' : n <= 1.38 ? 'Su' : n <= 1.65 ? 'Cam' : 'Elmas / Yoğun';
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const n1 = n1In(), n2 = n2In();
+        const th1Deg = th1In(), th1 = (th1Deg * Math.PI) / 180;
+        const cx = W / 2, cy = H / 2;
+
+        // İki ortamın arka plan tonu (yoğunluk arttıkça daha belirgin mavi)
+        const alphaOf = (n: number) => Math.max(0, (n - 1) / 1.6) * 0.28;
+        ctx.fillStyle = `rgba(59, 91, 219, ${alphaOf(n1)})`;
+        ctx.fillRect(0, 0, W, cy);
+        ctx.fillStyle = `rgba(59, 91, 219, ${alphaOf(n2)})`;
+        ctx.fillRect(0, cy, W, H - cy);
+
+        // Ayırma yüzeyi ve Normal çizgisi
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+        ctx.strokeStyle = c.muted; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(cx, 12); ctx.lineTo(cx, H - 12); ctx.stroke();
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(`Ortam 1: ${medName(n1)} (n₁ = ${fmt(n1, 2)})`, 10, 20);
+        ctx.fillText(`Ortam 2: ${medName(n2)} (n₂ = ${fmt(n2, 2)})`, 10, cy + 20);
+        ctx.fillText('Normal', cx + 6, 22);
+
+        const L = Math.min(W, H) * 0.45;
+        // Gelen ışın (sol üstten merkeze)
+        const ix = cx - L * Math.sin(th1), iy = cy - L * Math.cos(th1);
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(ix, iy); ctx.lineTo(cx, cy); ctx.stroke();
+        // Lazer kaynağı
+        ctx.fillStyle = c.text;
+        ctx.beginPath(); ctx.arc(ix, iy, 6, 0, Math.PI * 2); ctx.fill();
+
+        // Snell yasası: sin(th2) = (n1/n2) * sin(th1)
+        const sin2 = (n1 / n2) * Math.sin(th1);
+        const tir = sin2 > 1; // Tam yansıma!
+
+        // Yansıyan ışın (tam yansımada %100 parlak, normalde yarı saydam)
+        const rx = cx + L * Math.sin(th1), ry = cy - L * Math.cos(th1);
+        ctx.strokeStyle = c.danger;
+        ctx.globalAlpha = tir ? 1 : 0.3;
+        ctx.lineWidth = tir ? 3.5 : 2;
+        ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(rx, ry); ctx.stroke();
+        ctx.globalAlpha = 1;
+
+        // Kırılan ışın (tam yansıma yoksa)
+        if (!tir) {
+          const th2 = Math.asin(sin2);
+          const tx = cx + L * Math.sin(th2), ty = cy + L * Math.cos(th2);
+          ctx.strokeStyle = c.danger; ctx.lineWidth = 3;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(tx, ty); ctx.stroke();
+          // Açı yayları
+          if (th1Deg > 2) {
+            ctx.strokeStyle = c.accent; ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.arc(cx, cy, 34, -Math.PI / 2 - th1, -Math.PI / 2); ctx.stroke();
+            ctx.beginPath(); ctx.arc(cx, cy, 34, Math.PI / 2 - th2, Math.PI / 2); ctx.stroke();
+          }
+          const th2Deg = (th2 * 180) / Math.PI;
+          out('th2').textContent = fmt(th2Deg, 1) + '°';
+          out('state').textContent =
+            Math.abs(n1 - n2) < 0.01 ? '➡️ Kırılmadan geçer (n₁ = n₂)'
+              : n2 > n1 ? '↘️ Yoğun ortama geçiş: Normale YAKLAŞIR' : '↗️ Az yoğun ortama geçiş: Normalden UZAKLAŞIR';
+        } else {
+          ctx.fillStyle = c.danger; ctx.font = 'bold 13px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText('✨ %100 TAM YANSIMA! (Işık alt ortama geçemez)', cx, cy + 44);
+          out('th2').textContent = 'Yok (Tam yansıma)';
+          out('state').textContent = '✨ Tam yansıma (θ₁ > θ_sınır)';
+        }
+
+        if (n1 > n2) {
+          const crit = (Math.asin(n2 / n1) * 180) / Math.PI;
+          out('crit').textContent = fmt(crit, 1) + '°';
+        } else {
+          out('crit').textContent = 'Yok (n₁ ≤ n₂)';
+        }
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-n1]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const set = (name: string, val: string) => {
+            const inp = this.querySelector<HTMLInputElement>(`input[name="${name}"]`)!;
+            inp.value = val; inp.dispatchEvent(new Event('input'));
+          };
+          set('n1', b.dataset.n1!); set('n2', b.dataset.n2!); set('th1', b.dataset.th!);
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-refract')) customElements.define('af-refract', AfRefract);
+</script>
+
+<style>
+  af-refract { display: block; }
+</style>

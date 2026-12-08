@@ -1,0 +1,182 @@
+---
+// Fotoelektrik Olay Laboratuvarı: Foton enerjisi E = hc/λ, eşik enerjisi φ, kopan elektronlar
+---
+
+<af-photo class="widget">
+  <div class="widget-header">⚛️ Simülasyon: Fotoelektrik Olay (Einstein'ın Deneyi)</div>
+  <div class="widget-body">
+    <canvas aria-label="Metal levhaya çarpan fotonlar ve kopan elektronlar"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Dalga boyu λ (renk) <output data-for="lam" data-unit="nm"></output></label>
+        <input type="range" name="lam" min="150" max="750" step="10" value="650" />
+      </div>
+      <div class="control">
+        <label>Işık şiddeti <output data-for="int" data-unit="%"></output></label>
+        <input type="range" name="int" min="10" max="100" step="10" value="60" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-phi="2.3" data-m="Sodyum">🟨 Sodyum (φ = 2,3 eV)</button>
+      <button class="btn btn-ghost" data-phi="4.3" data-m="Çinko">⬜ Çinko (φ = 4,3 eV)</button>
+      <button class="btn btn-ghost" data-lam="680">🔴 Kırmızı (680 nm)</button>
+      <button class="btn btn-ghost" data-lam="400">🟣 Mor (400 nm)</button>
+      <button class="btn btn-ghost" data-lam="220">⚡ UV (220 nm)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Metal: <b data-r="metal">Sodyum (φ = 2,3 eV)</b></span>
+      <span class="readout">Foton E = hc/λ = <b data-r="Ef">0</b> eV</span>
+      <span class="readout">Elektron E<sub>k,maks</sub> = <b data-r="Ek">0</b> eV</span>
+      <span class="readout" data-r="state">Elektron kopmuyor!</span>
+    </div>
+  </div>
+</af-photo>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  type Photon = { x: number; y: number };
+  type Electron = { x: number; y: number; vx: number; vy: number };
+
+  class AfPhoto extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let phi = 2.3, metal = 'Sodyum', emitAcc = 0, last = performance.now();
+      let photons: Photon[] = [], electrons: Electron[] = [];
+
+      const lamIn = bindRange(this, 'lam', () => {}, 0);
+      const intIn = bindRange(this, 'int', () => {}, 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.5);
+
+      const waveColor = (nm: number) => {
+        if (nm < 380) return '#ae3ec9'; // UV (morötesi görselleştirme)
+        if (nm < 450) return '#7048e8'; // Mor
+        if (nm < 495) return '#228be6'; // Mavi
+        if (nm < 570) return '#40c057'; // Yeşil
+        if (nm < 595) return '#fab005'; // Sarı
+        if (nm < 620) return '#fd7e14'; // Turuncu
+        return '#fa5252'; // Kırmızı
+      };
+
+      const draw = (dt: number) => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const lam = lamIn(), intensity = intIn();
+        const Ef = 1240 / lam; // eV (hc ≈ 1240 eV·nm)
+        const Ek = Math.max(0, Ef - phi);
+        const col = waveColor(lam);
+
+        // Vakum tüpü arka planı
+        ctx.fillStyle = '#0d1326';
+        ctx.fillRect(0, 0, W, H);
+
+        // Sol metal levha (Katot) ve Sağ toplayıcı levha (Anot)
+        const catX = W * 0.24, anoX = W * 0.84, plateT = H * 0.18, plateB = H * 0.82;
+        ctx.fillStyle = phi < 3 ? '#fcc419' : '#adb5bd';
+        ctx.fillRect(catX - 10, plateT, 12, plateB - plateT);
+        ctx.fillStyle = '#868e96';
+        ctx.fillRect(anoX, plateT, 10, plateB - plateT);
+
+        // Lamba (sol üst)
+        ctx.fillStyle = col;
+        ctx.beginPath(); ctx.arc(34, 34, 15, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(lam < 380 ? `UV (${lam} nm)` : `${lam} nm`, 56, 38);
+
+        // Foton üretimi (şiddetle orantılı!)
+        emitAcc += dt * (intensity / 18);
+        while (emitAcc >= 1) {
+          emitAcc -= 1;
+          photons.push({ x: 42, y: 34 });
+        }
+
+        // Fotonları ilerlet (lambadan katoda doğru)
+        const nextP: Photon[] = [];
+        photons.forEach((p) => {
+          const targetY = plateT + ((p.y * 7 + p.x) % 100) / 100 * (plateB - plateT);
+          p.x += dt * W * 0.45;
+          p.y += dt * (H * 0.5 - 34) * 1.4;
+          if (p.x >= catX - 10) {
+            // Metal levhaya çarptı! Yalnızca Ef > phi ise elektron kopar!
+            if (Ek > 0.01) {
+              const spd = 90 + Math.sqrt(Ek) * 110;
+              electrons.push({
+                x: catX + 6,
+                y: Math.max(plateT + 10, Math.min(plateB - 10, p.y + (Math.random() - 0.5) * 60)),
+                vx: spd,
+                vy: (Math.random() - 0.5) * 28,
+              });
+            }
+          } else {
+            nextP.push(p);
+          }
+          void targetY;
+        });
+        photons = nextP;
+
+        // Fotonları çiz
+        ctx.fillStyle = col;
+        photons.forEach((p) => {
+          ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, Math.PI * 2); ctx.fill();
+        });
+
+        // Kopan elektronları ilerlet ve çiz
+        const nextE: Electron[] = [];
+        ctx.fillStyle = '#4dabf7';
+        electrons.forEach((e) => {
+          e.x += e.vx * dt; e.y += e.vy * dt;
+          if (e.x < anoX && e.y > plateT && e.y < plateB) {
+            nextE.push(e);
+            ctx.beginPath(); ctx.arc(e.x, e.y, 5, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#fff'; ctx.font = 'bold 9px system-ui'; ctx.textAlign = 'center';
+            ctx.fillText('−', e.x, e.y + 3);
+            ctx.fillStyle = '#4dabf7';
+          }
+        });
+        electrons = nextE;
+
+        // Alt bilgi
+        ctx.fillStyle = '#e7e9f3'; ctx.font = '12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(
+          Ek > 0.01
+            ? `⚡ E_foton (${fmt(Ef, 2)} eV) > φ (${fmt(phi, 1)} eV) → Elektronlar fırlıyor!`
+            : `⛔ E_foton (${fmt(Ef, 2)} eV) ≤ φ (${fmt(phi, 1)} eV) → Şiddet %100 olsa bile elektron kopmaz!`,
+          W / 2, H - 14,
+        );
+
+        out('metal').textContent = `${metal} (φ = ${fmt(phi, 1)} eV)`;
+        out('Ef').textContent = fmt(Ef, 2);
+        out('Ek').textContent = fmt(Ek, 2);
+        out('state').textContent = Ek > 0.01 ? '✅ Fotoelektrik akım akıyor!' : '⛔ Eşik aşılmadı — akım = 0';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        draw(dt);
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-phi]').forEach((b) =>
+        b.addEventListener('click', () => { phi = Number(b.dataset.phi); metal = b.dataset.m!; }),
+      );
+      this.querySelectorAll<HTMLButtonElement>('[data-lam]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="lam"]')!;
+          inp.value = b.dataset.lam!; inp.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-photo')) customElements.define('af-photo', AfPhoto);
+</script>
+
+<style>
+  af-photo { display: block; }
+</style>

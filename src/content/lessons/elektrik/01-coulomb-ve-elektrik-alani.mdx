@@ -1,0 +1,132 @@
+---
+title: Coulomb Yasası ve Elektrik Alanı
+description: Saçına sürttüğün balon kağıt parçalarını dokunmadan nasıl çeker? Elektrik yükleri, Coulomb kuvveti ve elektrik alanı.
+unit: elektrik
+order: 1
+duration: 16
+level: Temel
+objectives:
+  - Elektrik yüklerinin itme–çekme kurallarını ve yükün korunumunu açıklamak
+  - Coulomb Yasasını ($F = k |q_1 q_2| / r^2$) kullanarak elektrostatik kuvveti hesaplamak
+  - Elektrik alanını ($\vec{E} = \vec{F}/q_0$) ve alan çizgilerinin yönünü yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CoulombSim from '../../../components/sims/CoulombSim.astro';
+
+## Dokunmadan etki eden görünmez kuvvet
+
+Kuru bir kış gününde kazağını çıkarırken çıtırtılar duyarsın, ya da saçına sürttüğün bir balonu küçük kağıt parçalarına yaklaştırdığında kağıtlar havaya zıplayıp balona yapışır. Bu olayların arkasında doğanın en temel etkileşimlerinden biri vardır: **elektrostatik kuvvet**.
+
+Maddenin temel yapı taşları iki tür elektrik yükü taşır: **pozitif ($+$)** ve **negatif ($-$)**.
+- **Aynı işaretli** yükler birbirini **iter** ($+$ ile $+$, $-$ ile $-$).
+- **Zıt işaretli** yükler birbirini **çeker** ($+$ ile $-$).
+
+Yükün SI birimi **Coulomb (C)**'dur. Günlük olaylarda $1\ \text{C}$ çok büyük bir yüktür; bu yüzden genellikle mikrocoulomb ($1\ \mu\text{C} = 10^{-6}\ \text{C}$) kullanırız.
+
+## Coulomb Yasası
+
+İki noktasal yük ($q_1$ ve $q_2$) aralarında $r$ uzaklık varken birbirlerine eşit büyüklükte ve zıt yönlü (Newton'un 3. yasası!) şu kuvveti uygular:
+
+<Callout type="formul" title="Coulomb Yasası">
+$$
+F = k \frac{|q_1 q_2|}{r^2}
+$$
+Burada boşluk için Coulomb sabiti:
+$$
+k \approx 9 \times 10^9\ \text{N}\cdot\text{m}^2/\text{C}^2
+$$
+</Callout>
+
+Tıpkı kütle çekimi gibi bu da bir **ters kare yasasıdır**: iki yük arasındaki mesafe **$2$ katına** çıkarsa aralarındaki kuvvet **$4$ kat azalır**!
+
+## Elektrik alanı ($\vec{E}$)
+
+Bir yük, kendisine dokunmayan başka bir yükü uzaktan nasıl etkiler? Fizikçiler bunu **elektrik alanı** fikriyle açıklar: her yük, etrafındaki uzayı görünmez bir alanla doldurur; o uzaya başka bir yük konduğunda alan ona kuvvet uygular.
+
+Bir noktadaki elektrik alanı, o noktaya konulan küçük bir pozitif deneme yüküne ($+q_0$) etki eden kuvvetin yüke oranıdır:
+
+$$
+\vec{E} = \frac{\vec{F}}{q_0} \qquad \text{ve noktasal } q \text{ yükü için} \qquad E = k \frac{|q|}{r^2}
+$$
+
+- Elektrik alan çizgileri her zaman **pozitif ($+$) yüklerden dışarı doğru**, **negatif ($-$) yüklere doğru içeri** yönelir.
+
+<Callout type="dikkat" title="Sık yapılan hata: Büyük yük küçük yüke daha büyük kuvvet uygulamaz!">
+$q_1 = +10\ \mu\text{C}$ ve $q_2 = +1\ \mu\text{C}$ olsun. $q_1$'in $q_2$'ye uyguladığı kuvvet ile $q_2$'nin $q_1$'e uyguladığı kuvvet **birebir eşittir**! Çünkü Coulomb formülünde çarpım ($|q_1 q_2|$) vardır ve Newton'un 3. yasası burada da geçerlidir.
+</Callout>
+
+## Simülasyonla keşfet: Yükleri sürükle, alanı izle!
+
+Aşağıdaki laboratuvarda kırmızı ($+$) ve mavi ($-$) iki yükü fareyle/parmağınla **sürükleyebilirsin**. Arka plandaki oklar o noktadaki **elektrik alan yönünü**, turuncu oklar ise Coulomb kuvvetlerini gösterir. Şunları sırayla dene:
+
+1. **Zıt yükler (Dipol)** modunda arka plan oklarına bak: oklar kırmızı ($+$) yükten çıkıp mavi ($-$) yüke mi akıyor?
+2. **📏 Uzaklığı 2 katına çıkar** düğmesine bas ve alttaki $|F|$ değerine dikkat et: kuvvet tam **4 kat azaldı** mı?
+3. **Aynı yükler (+ / +)** seç ve iki yükü tam ortada incele: tam orta noktadaki alan okları neden neredeyse yok oluyor? 🤔
+
+<CoulombSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İki özdeş $+$ yükün tam ortasında ikisinin elektrik alanları eşit büyüklükte ve zıt yönlü olduğu için **birbirini sıfırlar** ($E_{\text{net}} = 0$)! Ayrıca yüklerin büyüklükleri farklı bile olsa iki turuncu kuvvet oku ($F_{12}$ ve $F_{21}$) her zaman eşit uzunluktadır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Süperpozisyon ve Gauss Yasası">
+Birden fazla yük varsa herhangi bir noktadaki net elektrik alanı, her yükün oluşturduğu alanların **vektörel toplamıdır** ($\vec{E}_{\text{net}} = \sum \vec{E}_i$). Simetrik yük dağılımlarında (küre, sonsuz düzlem, silindir) elektrik alanı en kolay **Gauss Yasası** ile bulunur:
+$$
+\oint \vec{E} \cdot d\vec{A} = \frac{Q_{\text{iç}}}{\varepsilon_0}
+$$
+</Callout>
+
+<Example title="Çözümlü Örnek: İki yük arasındaki kuvvet">
+Aralarında $r = 0{,}3\ \text{m}$ uzaklık bulunan $q_1 = +2\ \mu\text{C}$ ve $q_2 = -5\ \mu\text{C}$ yükleri birbirine kaç Newton kuvvet uygular? ($k = 9 \times 10^9\ \text{N}\cdot\text{m}^2/\text{C}^2$)
+
+<Fragment slot="cozum">
+**1. Birimleri SI'ya çevir:** $q_1 = 2 \times 10^{-6}\ \text{C}$, $q_2 = -5 \times 10^{-6}\ \text{C}$, $r = 0{,}3\ \text{m}$.
+
+**2. Coulomb Yasası:**
+$$
+F = k \frac{|q_1 q_2|}{r^2} = (9 \times 10^9) \frac{(2 \times 10^{-6})(5 \times 10^{-6})}{(0{,}3)^2}
+$$
+$$
+F = \frac{9 \times 10^9 \cdot 10 \times 10^{-12}}{0{,}09} = \frac{9 \times 10^{-2}}{9 \times 10^{-2}} = 1\ \text{N}
+$$
+
+Yükler zıt işaretli olduğu için kuvvet **çekme** yönündedir.
+
+**Kontrol:** $9 / 0{,}09 = 100$ ve $10^9 \cdot 10^{-11} = 10^{-2}$, çarpım $100 \cdot 10^{-2} = 1\ \text{N}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aralarında $d$ uzaklık bulunan iki noktasal yük arasındaki çekme kuvveti $36\ \text{N}$'dur. Yükler arasındaki uzaklık $3d$ yapılırsa kuvvet kaç Newton olur?"
+  options={["12 N", "9 N", "4 N", "108 N"]}
+  answer={2}
+  explanation="Coulomb yasasında $F \propto 1/r^2$ olduğundan uzaklık $3$ katına çıktığında kuvvet $3^2 = 9$ kat azalır: $36 / 9 = 4\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="$q_1 = +4\ \mu\text{C}$ ve $q_2 = +4\ \mu\text{C}$ yükleri aralarında $0{,}2\ \text{m}$ uzaklık varken birbirini kaç Newton kuvvetle iter? ($k = 9 \times 10^9\ \text{N}\cdot\text{m}^2/\text{C}^2$)"
+  answer={3.6}
+  unit="N"
+  hint="$F = 9 \times 10^9 \cdot \dfrac{16 \times 10^{-12}}{0{,}04}$"
+  explanation="$F = \dfrac{9 \times 10^9 \cdot 16 \times 10^{-12}}{0{,}04} = \dfrac{0{,}144}{0{,}04} = 3{,}6\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="$E = 500\ \text{N/C}$ büyüklüğündeki düzgün bir elektrik alanına konulan $q = 0{,}02\ \text{C}$ yüke etki eden elektriksel kuvvet kaç Newton'dur?"
+  answer={10}
+  unit="N"
+  hint="$F = q \cdot E$"
+  explanation="$F = 0{,}02 \cdot 500 = 10\ \text{N}$."
+/>
+
+## Özet
+
+| Kavram | Formül | Birim |
+|---|---|---|
+| Coulomb kuvveti | $F = k |q_1 q_2| / r^2$ | Newton ($\text{N}$) |
+| Elektrik alanı | $\vec{E} = \vec{F}/q_0$, $E = k|q|/r^2$ | $\text{N/C}$ (veya $\text{V/m}$) |
+| Alan çizgisi yönü | $+$ yükten dışa, $-$ yüke içe | Vektör |

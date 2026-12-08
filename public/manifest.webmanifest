@@ -1,0 +1,18 @@
+{
+  "name": "Açık Fizik — Ücretsiz Fizik Öğren",
+  "short_name": "Açık Fizik",
+  "description": "Lise ve üniversite öğrencileri için tamamen ücretsiz, açık kaynak fizik dersleri ve interaktif simülasyonlar.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f7f8fc",
+  "theme_color": "#3b5bdb",
+  "lang": "tr",
+  "icons": [
+    {
+      "src": "favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

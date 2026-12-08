@@ -1,0 +1,143 @@
+---
+title: Eğik Atış (İki Boyutta Hareket)
+description: Yatay ve düşey hareketin bağımsızlığı — bir topun havada neden parabol çizdiğini keşfet.
+unit: kinematik
+order: 4
+duration: 18
+level: Orta
+objectives:
+  - İlk hız vektörünü yatay ve düşey bileşenlerine ayırmak
+  - Yatay ve düşey hareketlerin birbirinden bağımsız olduğunu açıklamak
+  - Uçuş süresi, maksimum yükseklik ve menzili hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ProjectileSim from '../../../components/sims/ProjectileSim.astro';
+
+## İki bağımsız hareketin birleşimi
+
+Bir futbol topuna açılı vurduğunda havada zarif bir **parabol** çizer. İlk bakışta karmaşık görünse de eğik atış aslında çok basit bir fikre dayanır:
+
+> **Yatay hareket ile düşey hareket birbirinden tamamen bağımsızdır**; onları birbirine bağlayan tek şey **zaman ($t$)**'dir.
+
+Hava direncini ihmal ettiğimizde:
+- **Yatayda ($x$ ekseni):** Kuvvet yoktur, yani ivme sıfırdır ($a_x = 0$). Cisim **sabit hızla** gider!
+- **Düşeyde ($y$ ekseni):** Sadece yerçekimi vardır ($a_y = -g$). Cisim bildiğimiz **düşey atış** hareketini yapar!
+
+## Hızı bileşenlerine ayırmak
+
+Cisim yatayla $\theta$ açısı yaparak $v_0$ hızıyla fırlatıldığında ilk hızın iki bileşeni vardır:
+
+<Callout type="formul" title="Eğik atış temel denklemleri (yukarı yön +)">
+İlk hız bileşenleri:
+$$
+v_{0x} = v_0 \cos\theta \qquad\qquad v_{0y} = v_0 \sin\theta
+$$
+
+Herhangi bir $t$ anındaki konum ve hız:
+$$
+\begin{aligned}
+x(t) &= v_{0x}\, t & v_x(t) &= v_{0x}\ \text{(sabit!)} \\[4pt]
+y(t) &= y_0 + v_{0y}\, t - \tfrac{1}{2} g t^2 & v_y(t) &= v_{0y} - g t
+\end{aligned}
+$$
+</Callout>
+
+<Callout type="dikkat" title="En tepe noktasında hız sıfır değildir!">
+Düşey atışta tepe noktasında hız sıfırdı. Ama **eğik atışta** tepede sadece $v_y = 0$ olur; yatay hız $v_x = v_0 \cos\theta$ hâlâ vardır! Bu yüzden tepedeki hız sıfır değil, tamamen yataydır.
+</Callout>
+
+## Aynı seviyeye düşen eğik atış için özel sonuçlar
+
+Eğer cisim yerden ($y_0 = 0$) atılıp tekrar yere düşüyorsa:
+
+1. **Çıkış süresi** ($v_y = 0$ anı): $t_{\text{çıkış}} = \dfrac{v_0 \sin\theta}{g}$
+2. **Toplam uçuş süresi:** $T = \dfrac{2 v_0 \sin\theta}{g}$
+3. **Maksimum yükseklik:** $H = \dfrac{v_0^2 \sin^2\theta}{2g}$
+4. **Menzil (yatay uzaklık):** $R = v_{0x} \cdot T = \dfrac{v_0^2 \sin(2\theta)}{g}$
+
+<Callout type="ipucu" title="En uzağa hangi açıyla atılır?">
+Menzil formülündeki $\sin(2\theta)$ ifadesi en büyük değerini ($1$) $2\theta = 90^\circ$ yani **$\theta = 45^\circ$** olduğunda alır. Ayrıca toplamı $90^\circ$ olan açılar (örneğin $30^\circ$ ve $60^\circ$) aynı hızla atıldığında **aynı menzile** düşer!
+</Callout>
+
+Aşağıdaki simülasyonda şunları sırayla dene:
+
+1. Önce **$30^\circ$**, sonra **$60^\circ$** ile fırlat ve iki parabolün yere düştüğü noktaları karşılaştır!
+2. Şimdi **$45^\circ$** ile fırlat: en uzun yatay menzile ulaştığını gör.
+3. Uçuş boyunca yatay hız okunun ($v_x$) hiç değişmediğine, düşey hız okunun ($v_y$) ise tepede sıfırlanıp yön değiştirdiğine dikkat et!
+
+<ProjectileSim angle={45} v0={20} h0={0} />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Birbirini $90^\circ$'ye tamamlayan $30^\circ$ ve $60^\circ$ açıları tam **aynı yatay menzile** düşer; en büyük menzil ise $45^\circ$'de elde edilir. Tepe noktasında $v_y = 0$ olur ama $v_x$ hâlâ sıfırdan farklıdır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Yörünge denklemi">
+$x = v_{0x} t$ denkleminden $t = \dfrac{x}{v_0 \cos\theta}$ çekilip $y(t)$ içinde yerine yazılırsa zamandan bağımsız yörünge denklemi elde edilir:
+$$
+y(x) = (\tan\theta)\, x - \frac{g}{2 v_0^2 \cos^2\theta}\, x^2
+$$
+Bu denklem $x$'in ikinci dereceden fonksiyonu olduğundan yörünge her zaman bir **paraboldür**.
+</Callout>
+
+<Example title="Çözümlü Örnek: Yatayla 37° açıyla atılan top">
+Bir top yerden $50\ \text{m/s}$ hızla yatayla $37^\circ$ açı yapacak şekilde atılıyor. ($\sin 37^\circ = 0{,}6$, $\cos 37^\circ = 0{,}8$, $g = 10\ \text{m/s}^2$)
+
+(a) Topun uçuş süresini, (b) çıkabileceği maksimum yüksekliği ve (c) menzilini bulunuz.
+
+<Fragment slot="cozum">
+**1. İlk hız bileşenleri:**
+$$
+v_{0x} = 50 \cdot 0{,}8 = 40\ \text{m/s} \qquad\qquad v_{0y} = 50 \cdot 0{,}6 = 30\ \text{m/s}
+$$
+
+**(a) Uçuş süresi:** Çıkış süresi $t_{\text{ç}} = \dfrac{v_{0y}}{g} = \dfrac{30}{10} = 3\ \text{s}$. Simetri gereği toplam uçuş süresi:
+$$
+T = 2 \cdot 3 = 6\ \text{s}
+$$
+
+**(b) Maksimum yükseklik:**
+$$
+H = \frac{v_{0y}^2}{2g} = \frac{30^2}{2 \cdot 10} = 45\ \text{m}
+$$
+
+**(c) Menzil:** Yatay hız sabit olduğundan:
+$$
+R = v_{0x} \cdot T = 40 \cdot 6 = 240\ \text{m}
+$$
+**Kontrol:** $R = \dfrac{v_0^2 \sin 74^\circ}{g} = \dfrac{2500 \cdot 0{,}96}{10} = 240\ \text{m}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir masa kenarından yatay olarak fırlatılan A topu ile aynı anda, aynı yükseklikten serbest bırakılan B topu (hava direnci yok) için hangisi doğrudur?"
+  options={["B topu yere daha önce düşer", "A topu yere daha önce düşer", "İkisi yere aynı anda düşer", "Yatay hıza bağlıdır"]}
+  answer={2}
+  explanation="Yatay ve düşey hareketler bağımsızdır. İki topun da düşey ilk hızı $v_{0y} = 0$ ve düşme yüksekliği aynı olduğu için yere **aynı anda** ulaşırlar."
+/>
+
+<NumericQuestion
+  question="45 m yüksekliğindeki bir uçurumun kenarından yatay olarak $20\ \text{m/s}$ hızla fırlatılan bir taş, uçurumun dibinden kaç metre uzağa düşer? ($g = 10\ \text{m/s}^2$)"
+  answer={60}
+  unit="m"
+  hint="Önce düşey serbest düşmeden uçuş süresini ($h = \frac{1}{2}gt^2$), sonra $x = v_{0x} t$ ile yatay uzaklığı bul."
+  explanation="Düşme süresi: $45 = \frac{1}{2}(10)t^2 \Rightarrow t = 3$ s. Yatay uzaklık: $x = 20 \cdot 3 = 60$ m."
+/>
+
+<NumericQuestion
+  question="Yerden $20\ \text{m/s}$ hızla yatayla $45^\circ$ açıyla atılan bir cismin menzili kaç metredir? ($g = 10\ \text{m/s}^2$, $\sin 90^\circ = 1$)"
+  answer={40}
+  unit="m"
+  hint="$R = \dfrac{v_0^2 \sin(2\theta)}{g}$"
+  explanation="$R = \dfrac{20^2 \cdot \sin 90^\circ}{10} = \dfrac{400 \cdot 1}{10} = 40$ m."
+/>
+
+## Özet
+
+| Eksen | İvme | Hız | Konum |
+|---|---|---|---|
+| Yatay ($x$) | $a_x = 0$ | $v_x = v_0 \cos\theta$ (sabit) | $x = v_{0x} t$ |
+| Düşey ($y$) | $a_y = -g$ | $v_y = v_0 \sin\theta - gt$ | $y = y_0 + v_{0y}t - \frac{1}{2}gt^2$ |

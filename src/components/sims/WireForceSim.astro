@@ -1,0 +1,137 @@
+---
+// Paralel İki Akım Teli: Aynı yönlü akımlar çeker, zıt yönlü akımlar iter!
+---
+
+<af-wires class="widget">
+  <div class="widget-header">🔌 Simülasyon: Paralel İki Akım Teli</div>
+  <div class="widget-body">
+    <canvas aria-label="Yan yana iki akım teli, akım yönleri ve aralarındaki çekme/itme kuvvetleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>1. Tel akımı I₁ (+ yukarı, − aşağı) <output data-for="I1" data-unit="A"></output></label>
+        <input type="range" name="I1" min="-10" max="10" step="1" value="6" />
+      </div>
+      <div class="control">
+        <label>2. Tel akımı I₂ (+ yukarı, − aşağı) <output data-for="I2" data-unit="A"></output></label>
+        <input type="range" name="I2" min="-10" max="10" step="1" value="6" />
+      </div>
+      <div class="control">
+        <label>Teller arası mesafe d <output data-for="d" data-unit="cm"></output></label>
+        <input type="range" name="d" min="2" max="16" step="1" value="6" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-p="6,6,6">🧲 Aynı yönlü (Çeker!)</button>
+      <button class="btn btn-ghost" data-p="6,-6,6">💥 Zıt yönlü (İter!)</button>
+      <button class="btn btn-ghost" data-p="10,10,3">⚡ Güçlü çekme</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Birim uzunlukta kuvvet F/L = <b data-r="FL">0</b> μN/m</span>
+      <span class="readout" data-r="kind">Birbirini ÇEKER</span>
+    </div>
+  </div>
+</af-wires>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfWires extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let phase = 0, last = performance.now();
+
+      const I1In = bindRange(this, 'I1', () => {}, 0);
+      const I2In = bindRange(this, 'I2', () => {}, 0);
+      const dIn = bindRange(this, 'd', () => {}, 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const I1 = I1In(), I2 = I2In(), dCm = dIn();
+        // F/L = (μ0 / 2π) * I1 * I2 / d = 2e-7 * |I1*I2| / (dCm/100) [N/m] -> μN/m = 0.2 * |I1*I2| / (dCm/100) = 20 * |I1*I2| / dCm
+        const flMicro = (20 * Math.abs(I1 * I2)) / dCm;
+        const prod = I1 * I2;
+        const attract = prod > 0;
+        const repel = prod < 0;
+
+        const sepPx = 70 + ((dCm - 2) / 14) * (W * 0.44);
+        const x1 = W / 2 - sepPx / 2, x2 = W / 2 + sepPx / 2;
+        const top = 26, bot = H - 26, midY = H / 2;
+        // Teller kuvvete göre hafifçe içe veya dışa esner
+        const bend = prod === 0 ? 0 : (attract ? 1 : -1) * Math.min(24, Math.sqrt(flMicro) * 1.1);
+
+        const drawWire = (x: number, b: number, I: number, label: string, col: string) => {
+          ctx.strokeStyle = c.text; ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.moveTo(x, top); ctx.quadraticCurveTo(x + b, midY, x, bot); ctx.stroke();
+          // Akan akım noktaları
+          if (I !== 0) {
+            ctx.fillStyle = col;
+            const n = 7;
+            for (let i = 0; i < n; i++) {
+              const raw = (i / n + phase * Math.sign(I) * Math.min(Math.abs(I), 10) * 0.08) % 1;
+              const u = raw < 0 ? raw + 1 : raw; // 0: alt, 1: üst (+ yukarı)
+              const t = 1 - u;
+              const wx = (1 - t) * (1 - t) * x + 2 * (1 - t) * t * (x + b) + t * t * x;
+              const wy = top + t * (bot - top);
+              ctx.beginPath(); ctx.arc(wx, wy, 4.5, 0, Math.PI * 2); ctx.fill();
+            }
+          }
+          ctx.fillStyle = col; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`${label} (${I >= 0 ? '+' : ''}${I} A)`, x, top - 8);
+        };
+
+        drawWire(x1, bend, I1, 'Tel 1', c.primary);
+        drawWire(x2, -bend, I2, 'Tel 2', c.danger);
+
+        // Kuvvet okları
+        if (prod !== 0) {
+          const flen = Math.min(54, 16 + Math.sqrt(flMicro) * 2.2);
+          const dir = attract ? 1 : -1;
+          arrow(ctx, x1 + bend * 0.5, midY, x1 + bend * 0.5 + dir * flen, midY, c.accent, 'F', 2.8);
+          arrow(ctx, x2 - bend * 0.5, midY, x2 - bend * 0.5 - dir * flen, midY, c.accent, 'F', 2.8);
+        }
+
+        // Mesafe göstergesi
+        ctx.strokeStyle = c.muted; ctx.setLineDash([4, 3]); ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(x1, bot + 10); ctx.lineTo(x2, bot + 10); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`d = ${dCm} cm`, W / 2, bot + 22);
+
+        out('FL').textContent = fmt(flMicro, 1);
+        out('kind').textContent = prod === 0 ? '⚪ Akımlardan biri sıfır (F = 0)' : attract ? '🧲 Aynı yönlü akımlar → Birbirini ÇEKER' : '💥 Zıt yönlü akımlar → Birbirini İTER';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        phase = (phase + dt * 2.2) % 1000;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-p]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [i1, i2, d] = b.dataset.p!.split(',');
+          const set = (n: string, v: string) => {
+            const inp = this.querySelector<HTMLInputElement>(`input[name="${n}"]`)!;
+            inp.value = v; inp.dispatchEvent(new Event('input'));
+          };
+          set('I1', i1); set('I2', i2); set('d', d);
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-wires')) customElements.define('af-wires', AfWires);
+</script>
+
+<style>
+  af-wires { display: block; }
+</style>

@@ -1,0 +1,99 @@
+---
+title: CERN, Parçacık Hızlandırıcıları ve Higgs Bozonu
+description: Yer altında 27 km'lik halka neden inşa edildi? Proton çarpışmaları, manyetik dedektörler ve parçacıklara kütle veren Higgs alanı.
+unit: parcacik-fizigi
+order: 3
+duration: 16
+level: İleri
+objectives:
+  - Parçacık hızlandırıcılarında kinetik enerjinin ($E = mc^2$) yeni ağır parçacıklara nasıl dönüştüğünü açıklamak
+  - Dedektördeki manyetik alanın yüklü parçacıkları nasıl ayırdığını ve fotonların neden düz gittiğini yorumlamak
+  - Higgs alanının ve 2012'de keşfedilen Higgs bozonunun Standart Model'deki rolünü kavramak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ColliderSim from '../../../components/sims/ColliderSim.astro';
+
+## Enerjiden madde yaratmak: CERN Büyük Hadron Çarpıştırıcısı
+
+İsviçre–Fransa sınırında yerin $100\ \text{metre}$ altında **$27\ \text{km}$** çevreli dev bir süperiletken halka vardır: **CERN LHC (Büyük Hadron Çarpıştırıcısı)**. Bu halkada protonlar ışık hızının **$\%99{,}9999991$**'ine kadar hızlandırılıp kafa kafaya çarpıştırılır!
+
+Neden? Einstein'ın **$E = mc^2$** yasası gereği iki protonun devasa kinetik enerjisi çarpışma anında saf enerjiye ve oradan **yeni, çok daha ağır parçacıklara** (üst kuark, $W/Z$ bozonları, **Higgs bozonu**) dönüşür!
+
+<Callout type="formul" title="Higgs Alanı ve Çarpışma Enerjisi">
+- Zıt yönlerden her biri $E_{\text{demet}}$ enerjili iki proton çarpıştığında toplam kütle merkezi enerjisi:
+$$
+\sqrt{s} = 2 \, E_{\text{demet}}
+$$
+- **Higgs Mekanizması:** Tüm evreni dolduran **Higgs alanı**, içinden geçen temel parçacıklarla etkileşerek onlara **kütle** kazandırır! Foton Higgs alanıyla etkileşmediği için **kütlesizdir** ($m_\gamma = 0$), üst kuark çok güçlü etkileştiği için çok ağırdır!
+- **Higgs Bozonu ($H^0$):** Higgs alanının kuantum titreşimidir; kütlesi **$m_H \approx 125\ \text{GeV}/c^2$**'dir (4 Temmuz 2012'de ATLAS ve CMS deneyleriyle keşfedildi!).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Higgs bozonu atomların kütlesinin TAMAMINI vermez!">
+Higgs alanı elektronlara ve kuarklara kütlelerini verir. Ancak bir protonun ($938\ \text{MeV}$) kütlesinin yalnızca ~%1'i içindeki 3 kuarkın Higgs kütlesidir; kalan **~%99'u** kuarkları bir arada tutan gluonların ve kinetik enerjinin ($m = E/c^2$) katkısıdır!
+</Callout>
+
+## Simülasyonla keşfet: CERN dedektöründe Higgs avı
+
+Aşağıda ATLAS/CMS benzeri silindirik bir parçacık dedektörünün kesitini görüyorsun. Şunları dene:
+
+1. **💥 Protonları Çarpıştır!** düğmesine birkaç kez bas: manyetik alanda mavi (`−`) ve kırmızı (`+`) yüklü parçacıkların zıt yönlere bükülen kıvrık izler çizdiğini izle!
+2. **✨ Higgs Olayı ($H \to \gamma\gamma$)** düğmesine bas: zıt yönlere fırlayan iki parlak, **dümdüz sarı foton ($\gamma$)** izini yakala — yüksüz fotonlar manyetik alanda hiç sapmadan doğrudan kalorimetreye çarpar!
+
+<ColliderSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Dedektörde izlerin **bükülme yönü** parçacığın elektrik yükünün işaretini ($+$ veya $-$), **bükülme yarıçapı** ($r = p / |q|B$) ise momentumunu verir! Yüksüz fotonlar ise dümdüz ilerler ve toplam enerjileri kalorimetrede ölçülür.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Değişmez kütle (Invariant Mass)">
+Higgs bozonu $10^{-22}\ \text{s}$ içinde bozunduğu için doğrudan görülmez; bozunma ürünlerinin (örneğin iki fotonun) dört-momentumları toplanarak **değişmez kütle** $M^2 c^4 = (E_1 + E_2)^2 - (\vec{p}_1 + \vec{p}_2)^2 c^2$ hesaplanır. Binlerce olayın histogramında tam **$125\ \text{GeV}$** noktasında keskin bir tepe (rezonans) belirir!
+</Callout>
+
+<Example title="Çözümlü Örnek: LHC çarpışma enerjisi">
+CERN LHC'de zıt yönlerden her biri $6{,}5\ \text{TeV}$ enerjili iki proton kafa kafaya çarpıştırılıyor. (a) Toplam çarpışma enerjisi $\sqrt{s}$ kaç $\text{TeV}$'dir? (b) Bu enerji kütlesi $125\ \text{GeV}$ ($0{,}125\ \text{TeV}$) olan kaç adet Higgs bozonunun durgun enerjisine denktir?
+
+<Fragment slot="cozum">
+**(a)** Toplam kütle merkezi enerjisi:
+$$
+\sqrt{s} = 2 \cdot 6{,}5 = 13\ \text{TeV}
+$$
+**(b)** Higgs bozonu sayısı ($1\ \text{TeV} = 1000\ \text{GeV}$):
+$$
+N = \frac{13\ \text{TeV}}{0{,}125\ \text{TeV}} = 104\ \text{adet}
+$$
+**Kontrol:** $104 \cdot 0{,}125 = 13\ \text{TeV}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Standart Model'de temel parçacıklara (elektron, kuark, W/Z) **kütle** kazandıran alan ve 2012'de CERN'de keşfedilen parçacığı hangisidir?"
+  options={["Gluon alanı", "Higgs alanı / Higgs bozonu", "Foton alanı", "Nötrino alanı"]}
+  answer={1}
+  explanation="Evreni dolduran **Higgs alanı** temel parçacıklarla etkileşerek onlara kütle kazandırır; bu alanın uyarılmış parçacığı olan **Higgs bozonu** ($125\ \text{GeV}$) 2012'de CERN'de keşfedildi."
+/>
+
+<NumericQuestion
+  question="Bir çarpıştırıcıda zıt yönlerden her biri $7\ \text{TeV}$ enerjili iki proton kafa kafaya çarpıştırılıyor. Toplam kütle merkezi enerjisi $\sqrt{s}$ kaç TeV olur?"
+  answer={14}
+  unit="TeV"
+  hint="$\sqrt{s} = 2 \cdot E_{\text{demet}}$"
+  explanation="$\sqrt{s} = 2 \cdot 7 = 14\ \text{TeV}$."
+/>
+
+<NumericQuestion
+  question="Kütlesi $125\ \text{GeV}/c^2$ olan bir Higgs bozonu durgun hâlde iki eşit enerjili fotona ($H \to \gamma\gamma$) bozunduğunda her bir fotonun enerjisi kaç GeV olur?"
+  answer={62.5}
+  unit="GeV"
+  hint="Enerji korunumu: $125 / 2$."
+  explanation="Her foton $E_\gamma = 125 / 2 = 62{,}5\ \text{GeV}$ enerji taşır."
+/>
+
+## Özet
+
+- Parçacık çarpıştırıcıları kinetik enerjiyi $E = mc^2$ ile yeni ağır parçacıklara dönüştürür.
+- Dedektördeki manyetik alan yüklü parçacıkları büker; yüksüz fotonlar düz gider.
+- **Higgs bozonu** ($125\ \text{GeV}$), temel parçacıklara kütle kazandıran Higgs alanının kanıtıdır.

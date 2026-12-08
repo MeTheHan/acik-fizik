@@ -1,0 +1,152 @@
+---
+// Canlı Dalga Laboratuvarı: Genlik A, Frekans f, Hız v, Dalga boyu λ ve yerinde titreşen kırmızı boncuk
+---
+
+<af-wave class="widget">
+  <div class="widget-header">🌊 Simülasyon: Dalga Laboratuvarı</div>
+  <div class="widget-body">
+    <canvas aria-label="İpte ilerleyen enine dalga, dalga boyu ve yerinde titreşen boncuk"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Genlik A <output data-for="A" data-unit="m"></output></label>
+        <input type="range" name="A" min="0.2" max="1.5" step="0.1" value="1" />
+      </div>
+      <div class="control">
+        <label>Frekans f <output data-for="f" data-unit="Hz"></output></label>
+        <input type="range" name="f" min="0.25" max="2.5" step="0.05" value="1" />
+      </div>
+      <div class="control">
+        <label>Dalga hızı v <output data-for="v" data-unit="m/s"></output></label>
+        <input type="range" name="v" min="1" max="6" step="0.5" value="3" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">⏸ Duraklat</button>
+      <button class="btn btn-ghost" data-f="2" data-v="3">⚡ Yüksek frekans</button>
+      <button class="btn btn-ghost" data-f="0.5" data-v="3">🐢 Düşük frekans</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Dalga boyu λ = v/f = <b data-r="lam">0</b> m</span>
+      <span class="readout">Periyot T = 1/f = <b data-r="T">0</b> s</span>
+      <span class="readout">Boncuk konumu y = <b data-r="yb">0</b> m</span>
+    </div>
+    <p class="sim-note">Kırmızı boncuğa odaklan: dalga <b>sağa ilerlerken</b> boncuk sağa gitmiyor — sadece <b>yukarı ve aşağı</b> titreşiyor!</p>
+  </div>
+</af-wave>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfWave extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let t = 0, running = true, last = performance.now();
+      const AIn = bindRange(this, 'A', () => draw(), 1);
+      const fIn = bindRange(this, 'f', () => draw(), 2);
+      const vIn = bindRange(this, 'v', () => draw(), 1);
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.46);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const A = AIn(), f = fIn(), v = vIn();
+        const lam = v / f, T = 1 / f;
+        const XMAX = 10; // 10 m genişlik
+        const pad = 26, midY = H * 0.52;
+        const sx = (m: number) => pad + (m / XMAX) * (W - 2 * pad);
+        const sy = (m: number) => midY - m * (H * 0.24);
+
+        // Denge çizgisi
+        ctx.strokeStyle = c.border; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(pad, midY); ctx.lineTo(W - pad, midY); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Metre cetveli
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        for (let m = 0; m <= XMAX; m += 2) ctx.fillText(m + ' m', sx(m), H - 8);
+
+        // Dalga eğrisi: y(x,t) = A sin(2π(x/λ - f t))
+        const yAt = (x: number) => A * Math.sin(2 * Math.PI * (x / lam - f * t));
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let i = 0; i <= 160; i++) {
+          const x = (i / 160) * XMAX;
+          const px = sx(x), py = sy(yAt(x));
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke();
+
+        // İki ardışık tepe arası λ ölçüm oku
+        const kCrest = Math.ceil(f * t - 0.25);
+        let c1 = (kCrest + 0.25) * lam;
+        while (c1 < 0.2) c1 += lam;
+        const c2 = c1 + lam;
+        if (c2 <= XMAX - 0.1) {
+          const cy = sy(A) - 16;
+          ctx.strokeStyle = c.accent; ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(sx(c1), cy); ctx.lineTo(sx(c2), cy);
+          ctx.moveTo(sx(c1), cy - 5); ctx.lineTo(sx(c1), cy + 5);
+          ctx.moveTo(sx(c2), cy - 5); ctx.lineTo(sx(c2), cy + 5);
+          ctx.stroke();
+          ctx.fillStyle = c.accent; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`λ = ${fmt(lam, 2)} m`, (sx(c1) + sx(c2)) / 2, cy - 6);
+        }
+
+        // Genlik (A) işareti (ilk tepe üzerinde)
+        if (c1 <= XMAX - 0.2) {
+          arrow(ctx, sx(c1), midY, sx(c1), sy(A), c.success, 'A', 2);
+        }
+
+        // Yerinde sadece yukarı-aşağı titreşen kırmızı boncuk (x = 4 m)
+        const bx = 4, by = yAt(bx);
+        ctx.strokeStyle = c.danger; ctx.globalAlpha = 0.25; ctx.setLineDash([3, 3]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(sx(bx), sy(1.6)); ctx.lineTo(sx(bx), sy(-1.6)); ctx.stroke();
+        ctx.setLineDash([]); ctx.globalAlpha = 1;
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.arc(sx(bx), sy(by), 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+
+        out('lam').textContent = fmt(lam, 2);
+        out('T').textContent = fmt(T, 2);
+        out('yb').textContent = fmt(by, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (running) t += dt;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      playBtn.addEventListener('click', () => {
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-f]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const fi = this.querySelector<HTMLInputElement>('input[name="f"]')!;
+          const vi = this.querySelector<HTMLInputElement>('input[name="v"]')!;
+          fi.value = b.dataset.f!; vi.value = b.dataset.v!;
+          fi.dispatchEvent(new Event('input')); vi.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-wave')) customElements.define('af-wave', AfWave);
+</script>
+
+<style>
+  af-wave { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

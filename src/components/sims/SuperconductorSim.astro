@@ -1,0 +1,162 @@
+---
+// Süperiletkenlik: R = 0 Geçişi (T_c = 92 K, YBCO) ve Meissner Manyetik Levitasyonu
+---
+
+<af-superc class="widget">
+  <div class="widget-header">🧲 Simülasyon: Süperiletkenlik ve Meissner Levitasyonu (T_c = 92 K)</div>
+  <div class="widget-body">
+    <canvas aria-label="Kritik sıcaklığın altında mıknatısın havada asılı kalması ve R-T direnç grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Sıcaklık T <output data-for="T" data-unit=" K"></output></label>
+        <input type="range" name="T" min="20" max="150" step="2" value="120" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-t="77">❄️ Sıvı Azotla Soğut (77 K)</button>
+      <button type="button" class="btn-sm" data-t="130">🔥 Isıt (130 K — Normal)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sıcaklık T = <b data-r="T">120</b> K (T_c = 92 K)</span>
+      <span class="readout">Direnç R = <b data-r="R">1,40</b> Ω</span>
+      <span class="readout">Durum: <b data-r="st">Normal İletken</b></span>
+    </div>
+    <p class="sim-note"><b>Sıvı Azotla Soğut (77 K)</b> düğmesine bas: sıcaklık <b>T_c = 92 K</b> altına indiği anda direnç <b>tam 0,00 Ω</b> olur, manyetik alan çizgileri dışarı itilir (<b>Meissner Etkisi</b>) ve mıknatıs havada süzülür!</p>
+  </div>
+</af-superc>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfSuperC extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const TIn = bindRange(this, 'T', () => {}, 0);
+      const TSlider = this.querySelector<HTMLInputElement>('input[name="T"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-t]').forEach((b) =>
+        b.addEventListener('click', () => {
+          TSlider.value = b.dataset.t!;
+          TSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      let hover = 0;
+      let t = 0;
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        t += 0.06;
+
+        const T = TIn();
+        const Tc = 92;
+        const isSC = T <= Tc;
+        const targetHover = isSC ? 36 : 0;
+        hover += (targetHover - hover) * 0.12;
+        const bob = isSC ? Math.sin(t) * 2.5 : 0;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Sol: Süperiletken disk + Mıknatıs
+        const lx = 14, lw = W * 0.44;
+        const cx = lx + lw / 2;
+        const puckY = H - 46;
+
+        // Manyetik alan çizgileri (süperiletken ise dışarı bükülür!)
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 1.4; ctx.globalAlpha = 0.6;
+        const magY = puckY - 26 - hover + bob;
+        for (const side of [-1, 1]) {
+          ctx.beginPath();
+          ctx.moveTo(cx + side * 14, magY);
+          if (isSC) {
+            ctx.bezierCurveTo(cx + side * 56, magY + 6, cx + side * 60, puckY - 12, cx + side * 46, puckY - 4);
+          } else {
+            ctx.bezierCurveTo(cx + side * 46, magY + 12, cx + side * 38, puckY + 16, cx + side * 12, puckY + 12);
+          }
+          ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+
+        // YBCO süperiletken diski
+        ctx.fillStyle = isSC ? '#1864ab' : '#495057';
+        ctx.fillRect(cx - 48, puckY, 96, 18);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('YBCO (T_c=92 K)', cx, puckY + 13);
+
+        // Mıknatıs (N / S)
+        ctx.fillStyle = '#e03131'; ctx.fillRect(cx - 26, magY - 11, 26, 22);
+        ctx.fillStyle = '#1971c2'; ctx.fillRect(cx, magY - 11, 26, 22);
+        ctx.fillStyle = '#fff'; ctx.font = 'bold 11px system-ui';
+        ctx.fillText('N', cx - 13, magY + 4);
+        ctx.fillText('S', cx + 13, magY + 4);
+
+        ctx.fillStyle = isSC ? c.success : c.muted; ctx.font = 'bold 11px system-ui';
+        ctx.fillText(isSC ? '❄️ Meissner Levitasyonu!' : 'Alan içeri giriyor (Normal)', cx, 24);
+
+        // Sağ: R(T) Grafiği
+        const px0 = lx + lw + 36, py0 = 24, pw = W - px0 - 16, ph = H - 54;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(px0, py0, pw, ph); ctx.strokeRect(px0, py0, pw, ph);
+
+        const X = (temp: number) => px0 + ((temp - 20) / 130) * pw;
+        const Y = (r: number) => py0 + ph - 6 - (r / 2.2) * (ph - 16);
+        const Rval = (temp: number) => (temp <= Tc ? 0 : 0.8 + (temp - Tc) * 0.02);
+
+        // Tc dikey çizgisi
+        ctx.strokeStyle = c.danger; ctx.setLineDash([4, 4]);
+        ctx.beginPath(); ctx.moveTo(X(Tc), py0); ctx.lineTo(X(Tc), py0 + ph); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // R(T) eğrisi
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        ctx.moveTo(X(20), Y(0));
+        ctx.lineTo(X(Tc), Y(0));
+        ctx.lineTo(X(Tc), Y(0.8));
+        ctx.lineTo(X(150), Y(Rval(150)));
+        ctx.stroke();
+
+        // Mevcut nokta
+        const Rnow = Rval(T);
+        ctx.fillStyle = isSC ? c.success : c.danger;
+        ctx.beginPath(); ctx.arc(X(T), Y(Rnow), 5.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui';
+        ctx.textAlign = 'left'; ctx.fillText('Direnç R(T)', px0 + 6, py0 + 13);
+        ctx.textAlign = 'center'; ctx.fillText('T_c = 92 K', X(Tc), py0 + ph + 14);
+        ctx.textAlign = 'right'; ctx.fillText('0 Ω', px0 - 5, Y(0) + 3);
+
+        out('T').textContent = String(Math.round(T));
+        out('R').textContent = fmt(Rnow, 2);
+        out('st').textContent = isSC ? '❄️ Süperiletken (R = 0!)' : 'Normal İletken';
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-superc')) customElements.define('af-superc', AfSuperC);
+</script>
+
+<style>
+  af-superc { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

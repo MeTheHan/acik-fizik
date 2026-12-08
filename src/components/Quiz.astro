@@ -1,0 +1,178 @@
+---
+import { mathHtml } from '../utils/math';
+
+interface Props {
+  question: string;
+  options: string[];
+  /** Doğru seçeneğin sırası (0'dan başlar) */
+  answer: number;
+  explanation?: string;
+}
+const { question, options, answer, explanation } = Astro.props;
+const letters = 'ABCDEFGH';
+---
+
+<af-quiz class="quiz" data-answer={answer}>
+  <div class="quiz-head">🧠 Kendini Dene</div>
+  <div class="quiz-body">
+    <p class="quiz-q" set:html={mathHtml(question)} />
+    <div class="quiz-options" role="radiogroup">
+      {
+        options.map((opt, i) => (
+          <button type="button" class="quiz-opt" data-index={i} role="radio" aria-checked="false">
+            <span class="quiz-letter">{letters[i]}</span>
+            <span set:html={mathHtml(opt)} />
+          </button>
+        ))
+      }
+    </div>
+    <div class="quiz-feedback" hidden aria-live="polite">
+      <strong class="quiz-verdict"></strong>
+      {explanation && <div class="quiz-expl" set:html={mathHtml(explanation)} />}
+    </div>
+    <button type="button" class="btn btn-ghost quiz-retry" hidden>Tekrar dene</button>
+  </div>
+</af-quiz>
+
+<script>
+  class AfQuiz extends HTMLElement {
+    connectedCallback() {
+      const answer = Number(this.dataset.answer);
+      const opts = [...this.querySelectorAll<HTMLButtonElement>('.quiz-opt')];
+      const fb = this.querySelector<HTMLElement>('.quiz-feedback')!;
+      const verdict = this.querySelector<HTMLElement>('.quiz-verdict')!;
+      const expl = this.querySelector<HTMLElement>('.quiz-expl');
+      const retry = this.querySelector<HTMLButtonElement>('.quiz-retry')!;
+
+      opts.forEach((btn) =>
+        btn.addEventListener('click', () => {
+          if (this.dataset.done) return;
+          const i = Number(btn.dataset.index);
+          const correct = i === answer;
+          btn.classList.add(correct ? 'correct' : 'wrong');
+          btn.setAttribute('aria-checked', 'true');
+          fb.hidden = false;
+          fb.className = 'quiz-feedback ' + (correct ? 'ok' : 'no');
+          if (correct) {
+            verdict.textContent = '✅ Doğru! Harika iş.';
+            this.dataset.done = '1';
+            opts.forEach((o) => (o.disabled = true));
+            if (expl) expl.hidden = false;
+            retry.hidden = true;
+            this.dispatchEvent(new CustomEvent('af-correct', { bubbles: true }));
+          } else {
+            verdict.textContent = '❌ Henüz değil. Bir daha düşün!';
+            if (expl) expl.hidden = true;
+            opts.forEach((o) => (o.disabled = true));
+            retry.hidden = false;
+          }
+        }),
+      );
+      retry.addEventListener('click', () => {
+        opts.forEach((o) => {
+          o.disabled = false;
+          o.classList.remove('wrong');
+          o.setAttribute('aria-checked', 'false');
+        });
+        fb.hidden = true;
+        retry.hidden = true;
+      });
+    }
+  }
+  if (!customElements.get('af-quiz')) customElements.define('af-quiz', AfQuiz);
+</script>
+
+<style>
+  .quiz {
+    display: block;
+    margin: 1.8em 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .quiz-head {
+    padding: 0.6em 1.1em;
+    font-weight: 700;
+    background: var(--primary-soft);
+    color: var(--primary);
+    border-bottom: 1px solid var(--border);
+  }
+  .quiz-body {
+    padding: 0.4em 1.1em 1.1em;
+  }
+  .quiz-q {
+    font-weight: 600;
+  }
+  .quiz-options {
+    display: grid;
+    gap: 0.5em;
+  }
+  .quiz-opt {
+    display: flex;
+    align-items: center;
+    gap: 0.75em;
+    text-align: left;
+    width: 100%;
+    padding: 0.65em 0.9em;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    background: var(--surface);
+    color: var(--text);
+    font: inherit;
+    cursor: pointer;
+    transition: border-color 0.15s, background 0.15s;
+  }
+  .quiz-opt:hover:not(:disabled) {
+    border-color: var(--primary);
+    background: var(--primary-soft);
+  }
+  .quiz-opt:disabled {
+    cursor: default;
+  }
+  .quiz-letter {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--surface-2);
+    font-weight: 700;
+    font-size: 0.85rem;
+  }
+  .quiz-opt.correct {
+    border-color: var(--success);
+    background: var(--success-soft);
+  }
+  .quiz-opt.correct .quiz-letter {
+    background: var(--success);
+    color: #fff;
+  }
+  .quiz-opt.wrong {
+    border-color: var(--danger);
+    background: var(--danger-soft);
+  }
+  .quiz-opt.wrong .quiz-letter {
+    background: var(--danger);
+    color: #fff;
+  }
+  .quiz-feedback {
+    margin-top: 0.9em;
+    padding: 0.7em 0.9em;
+    border-radius: 10px;
+  }
+  .quiz-feedback.ok {
+    background: var(--success-soft);
+  }
+  .quiz-feedback.no {
+    background: var(--danger-soft);
+  }
+  .quiz-expl {
+    margin-top: 0.4em;
+  }
+  .quiz-retry {
+    margin-top: 0.8em;
+  }
+</style>

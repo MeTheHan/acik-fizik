@@ -1,0 +1,128 @@
+---
+title: Merkezcil Kuvvet ve Virajlar
+description: Virajda araba neden savrulur? Merkezcil kuvvetin sırrı, güvenli viraj hızı ve "merkezkaç kuvveti" yanılgısı.
+unit: dairesel-hareket
+order: 2
+duration: 16
+level: Orta
+objectives:
+  - Merkezcil kuvvetin yeni bir kuvvet türü değil, merkeze yönelik net kuvvet olduğunu açıklamak
+  - $F_m = m v^2 / r$ ile dairesel hareket problemleri çözmek
+  - Yatay virajda maksimum güvenli hızı ($v_{\text{maks}} = \sqrt{\mu g r}$) hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TurnSim from '../../../components/sims/TurnSim.astro';
+
+## Viraj dönerken seni kapıya doğru iten nedir?
+
+Araba keskin bir viraja sola doğru girdiğinde kendini sağ kapıya doğru savruluyormuş gibi hissedersin. Günlük hayatta buna çoğu kişi “merkezkaç kuvveti” der.
+
+Peki dışarıdan bakan bir gözlemciye göre seni sağa iten gerçek bir kuvvet var mı? **Hayır!** Vücudun eylemsizliği yüzünden **düz gitmek ister**, araba ise altından **sola döner**! Seni virajla birlikte döndüren gerçek kuvvet, koltuğun ve kapının seni **merkeze (sola) doğru** itmesidir.
+
+## Merkezcil kuvvet ($F_m$)
+
+Newton'un 2. yasası ($\vec{F}_{net} = m\vec{a}$) her yerde olduğu gibi dairesel harekette de geçerlidir. Merkezcil ivme $a_m = v^2/r$ olduğuna göre, bir cismi $r$ yarıçaplı çemberde tutmak için **merkeze doğru** gereken net kuvvet:
+
+<Callout type="formul" title="Merkezcil Kuvvet">
+$$
+F_m = m a_m = \frac{m v^2}{r} = m \omega^2 r
+$$
+</Callout>
+
+<Callout type="dikkat" title="Merkezcil kuvvet yeni bir kuvvet değildir!">
+Serbest cisim diyagramına (SCD) ayrıca “merkezcil kuvvet” diye fazladan bir ok **çizilmez**! Merkezcil kuvvet, cisme etki eden **gerçek kuvvetlerin** merkeze doğru olan bileşkesine verdiğimiz **görev adıdır**:
+- İpe bağlı taşta → **ip gerilmesi ($T$)**
+- Yatay virajdaki arabada → **statik sürtünme kuvveti ($f_s$)**
+- Dünya etrafındaki uyduda → **kütle çekim kuvveti ($F_g$)**
+</Callout>
+
+## Yatay virajda güvenli hız sınırı
+
+Düz bir virajda arabayı çemberde tutan tek kuvvet, lastikler ile asfalt arasındaki **statik sürtünmedir** ($f_s \le \mu_s N = \mu_s m g$). Arabanın savrulmadan dönebilmesi için gereken merkezcil kuvvet, maksimum sürtünmeyi aşmamalıdır:
+
+$$
+\frac{m v^2}{r} \le \mu_s m g
+$$
+
+İki taraftaki $m$'ler sadeleşir (kamyon da bisiklet de aynı lastik-yol $\mu_s$ değerinde aynı hız sınırına sahiptir!):
+
+<Callout type="formul" title="Yatay Virajda Maksimum Güvenli Hız">
+$$
+v_{\text{maks}} = \sqrt{\mu_s g r}
+$$
+</Callout>
+
+## Simülasyonla keşfet: Virajda savrulma testi
+
+Aşağıdaki pistte bir yarış arabası viraja giriyor. Sağdaki **Tutunma** çubuğu, gereken merkezcil ivmeyi ($v^2/r$) yolun verebileceği maksimum sürtünme ivmesiyle ($\mu g$) karşılaştırır. Şunları sırayla dene:
+
+1. **Kuru asfalt ($\mu = 0{,}8$)**, $r = 50\ \text{m}$ ve $v = 18\ \text{m/s}$ ile **Viraja gir!** Araba güvenle dönüyor — yeşil $f_s$ okunun hep merkeze baktığına dikkat et.
+2. Şimdi hızı değiştirmeden **Islak yol ($\mu = 0{,}4$)** seç ve tekrar gir. $v_{\text{maks}}$ kaça düştü? Araba ne yapıyor?
+3. **Buzlu yol ($\mu = 0{,}15$)** seç ve hızı güvenli sınırın hemen altına çek. Buzda viraj alabilmek için hızın ne kadar düşmesi gerektiğini gör! 🤔
+
+<TurnSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Hız, $v_{\text{maks}} = \sqrt{\mu g r}$ sınırını geçtiği anda lastiklerin sürtünmesi merkezcil kuvveti sağlamaya yetmez ve araba **teğet doğrultusunda** pistten dışarı savrulur. Ayrıca yarıçap ($r$) küçüldükçe (daha keskin viraj) güvenli hız da küçülür.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Eğimli viraj">
+Otoyollarda ve yarış pistlerinde virajlar içe doğru $\theta$ açısıyla **eğimli** yapılır. Bu sayede normal kuvvetin yatay bileşeni ($N\sin\theta$) merkezcil kuvveti sağlar ve sürtünme olmasa bile araç şu ideal hızda güvenle döner:
+$$
+\tan\theta = \frac{v^2}{g r} \qquad \Rightarrow \qquad v_{\text{ideal}} = \sqrt{g r \tan\theta}
+$$
+</Callout>
+
+<Example title="Çözümlü Örnek: Yağmurlu günde viraj">
+Yarıçapı $r = 40\ \text{m}$ olan yatay bir virajda ıslak asfalt ile lastikler arasındaki statik sürtünme katsayısı $\mu_s = 0{,}4$'tür ($g = 10\ \text{m/s}^2$).
+
+Bu virajı savrulmadan dönebilecek en büyük hız kaç m/s (ve kaç km/sa)'tir?
+
+<Fragment slot="cozum">
+Maksimum güvenli hız formülünden:
+$$
+v_{\text{maks}} = \sqrt{\mu_s g r} = \sqrt{0{,}4 \cdot 10 \cdot 40} = \sqrt{160} \approx 12{,}65\ \text{m/s}
+$$
+
+km/sa cinsinden ($3{,}6$ ile çarp):
+$$
+12{,}65 \cdot 3{,}6 \approx 45{,}5\ \text{km/sa}
+$$
+
+**Kontrol:** $a_m = v^2 / r = 160 / 40 = 4\ \text{m/s}^2$ ve $\mu_s g = 0{,}4 \cdot 10 = 4\ \text{m/s}^2$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Yatay bir virajı güvenle dönen bir otomobili dairesel yörüngede tutan merkezcil kuvveti hangi kuvvet sağlar?"
+  options={["Arabanın ağırlığı", "Lastikler ile yol arasındaki statik sürtünme kuvveti", "Yolun normal kuvveti", "Motorun ileri itme kuvveti"]}
+  answer={1}
+  explanation="Yatay yolda ağırlık ve normal kuvvet düşeydedir. Virajın merkezine doğru etki edip arabayı döndüren kuvvet, lastikler ile yol arasındaki **statik sürtünme kuvvetidir**."
+/>
+
+<NumericQuestion
+  question="$2\ \text{kg}$ kütleli bir taş, $1\ \text{m}$ uzunluğundaki bir iple yatay sürtünmesiz düzlemde $5\ \text{m/s}$ hızla döndürülüyor. İpteki gerilme kuvveti kaç Newton'dur?"
+  answer={50}
+  unit="N"
+  hint="İp gerilmesi merkezcil kuvveti sağlar: $T = m v^2 / r$."
+  explanation="$T = \dfrac{2 \cdot 5^2}{1} = 50\ \text{N}$."
+/>
+
+<NumericQuestion
+  question="Yarıçapı $90\ \text{m}$ olan yatay bir virajda $\mu_s = 0{,}4$ ise aracın savrulmadan dönebileceği en büyük hız kaç m/s'dir? ($g = 10\ \text{m/s}^2$)"
+  answer={19}
+  unit="m/s"
+  tolerance={0.03}
+  hint="$v_{\text{maks}} = \sqrt{\mu_s g r}$"
+  explanation="$v_{\text{maks}} = \sqrt{0{,}4 \cdot 10 \cdot 90} = \sqrt{360} \approx 18{,}97 \approx 19\ \text{m/s}$."
+/>
+
+## Özet
+
+- Merkezcil kuvvet $F_m = m v^2 / r$, merkeze doğru olan **net kuvvettir** (ayrı bir kuvvet türü değildir).
+- Yatay virajda maksimum güvenli hız: $v_{\text{maks}} = \sqrt{\mu_s g r}$ (kütleden bağımsız!).
+- Sürtünme yetmezse cisim merkezden dışarı değil, **teğet yönde** savrulur.

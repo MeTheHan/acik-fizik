@@ -1,0 +1,175 @@
+---
+// Canlı Ohm Yasası Devresi: Pil + Direnç + Ampul + Akan yükler + V-I grafiği
+---
+
+<af-ohm class="widget">
+  <div class="widget-header">💡 Simülasyon: Canlı Ohm Yasası Devresi</div>
+  <div class="widget-body">
+    <canvas aria-label="Pil, direnç ve ampulden oluşan elektrik devresi ve V-I grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Pil gerilimi V <output data-for="V" data-unit="V"></output></label>
+        <input type="range" name="V" min="0" max="24" step="1" value="12" />
+      </div>
+      <div class="control">
+        <label>Direnç R <output data-for="R" data-unit="Ω"></output></label>
+        <input type="range" name="R" min="2" max="24" step="1" value="6" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-ghost" data-v="12" data-r="4">🔆 Parlak (12 V, 4 Ω)</button>
+      <button class="btn btn-ghost" data-v="12" data-r="20">🕯️ Loş (12 V, 20 Ω)</button>
+      <button class="btn btn-ghost" data-v="24" data-r="2">🔥 Çok yüksek akım!</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Akım I = V/R = <b data-r="I">0</b> A</span>
+      <span class="readout">Güç P = V·I = <b data-r="P">0</b> W</span>
+      <span class="readout" data-r="warn">Normal çalışma</span>
+    </div>
+  </div>
+</af-ohm>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfOhm extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let phase = 0, last = performance.now();
+
+      const VIn = bindRange(this, 'V', () => {}, 0);
+      const RIn = bindRange(this, 'R', () => {}, 0);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const V = VIn(), R = RIn();
+        const I = V / R, P = V * I;
+
+        // Sol panel: Devre şeması
+        const cx0 = 36, cy0 = 34, cw = W * 0.5 - 46, ch = H - 68;
+        const xL = cx0, xR = cx0 + cw, yT = cy0, yB = cy0 + ch;
+
+        // Tel çerçevesi
+        ctx.strokeStyle = c.text; ctx.lineWidth = 3;
+        ctx.strokeRect(xL, yT, cw, ch);
+
+        // Akan akım noktaları (saat yönünde: + uçtan çıkar)
+        const perim = 2 * (cw + ch);
+        const count = 16;
+        ctx.fillStyle = I > 6 ? c.danger : c.primary;
+        for (let k = 0; k < count; k++) {
+          const s = ((k / count + phase) % 1) * perim;
+          let px = xL, py = yT;
+          if (s < cw) { px = xL + s; py = yT; }
+          else if (s < cw + ch) { px = xR; py = yT + (s - cw); }
+          else if (s < 2 * cw + ch) { px = xR - (s - cw - ch); py = yB; }
+          else { px = xL; py = yB - (s - 2 * cw - ch); }
+          ctx.beginPath(); ctx.arc(px, py, 4, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // Pil (sol kenar ortası)
+        const midY = yT + ch / 2;
+        ctx.fillStyle = c.bg; ctx.fillRect(xL - 14, midY - 18, 28, 36);
+        ctx.strokeStyle = c.danger; ctx.lineWidth = 3.5;
+        ctx.beginPath(); ctx.moveTo(xL - 14, midY - 8); ctx.lineTo(xL + 14, midY - 8); ctx.stroke(); // + uzun
+        ctx.strokeStyle = c.text; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(xL - 8, midY + 8); ctx.lineTo(xL + 8, midY + 8); ctx.stroke(); // - kısa
+        ctx.fillStyle = c.danger; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText(`+ ${V} V`, xL - 16, midY - 4);
+
+        // Direnç (üst kenar ortası — zikzak)
+        const midX = xL + cw / 2;
+        ctx.fillStyle = c.bg; ctx.fillRect(midX - 32, yT - 12, 64, 24);
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(midX - 32, yT);
+        for (let i = 0; i < 6; i++) ctx.lineTo(midX - 26 + i * 10, yT + (i % 2 ? 9 : -9));
+        ctx.lineTo(midX + 32, yT); ctx.stroke();
+        ctx.fillStyle = c.accent; ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`R = ${R} Ω`, midX, yT - 15);
+
+        // Ampul (sağ kenar ortası — parlaklık P'ye göre)
+        const glow = Math.min(1, P / 60);
+        if (glow > 0.02) {
+          const g = ctx.createRadialGradient(xR, midY, 4, xR, midY, 16 + glow * 34);
+          g.addColorStop(0, `rgba(255, 212, 59, ${0.4 + glow * 0.55})`);
+          g.addColorStop(1, 'rgba(255, 212, 59, 0)');
+          ctx.fillStyle = g;
+          ctx.beginPath(); ctx.arc(xR, midY, 16 + glow * 34, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = glow > 0.05 ? `rgba(255, 224, 102, ${0.35 + glow * 0.65})` : c.surface;
+        ctx.strokeStyle = c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(xR, midY, 16, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.text; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`${fmt(P, 0)} W`, xR, midY + 30);
+
+        // Ampermetre (alt kenar ortası)
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.primary; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(midX, yB, 17, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = c.primary; ctx.font = 'bold 11px system-ui';
+        ctx.fillText(`${fmt(I, 1)}A`, midX, yB + 4);
+
+        // Sağ panel: Canlı V–I grafiği (eğim = 1/R)
+        const gx = W * 0.58, gy = 28, gw = W - gx - 16, gh = H - 62;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+        const VMAX = 24, IMAX = 12;
+        const X = (v: number) => gx + (v / VMAX) * gw;
+        const Y = (i: number) => gy + gh - (Math.min(i, IMAX) / IMAX) * gh;
+
+        // Direnç doğrusu I = V / R
+        const vEnd = Math.min(VMAX, IMAX * R);
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(X(0), Y(0)); ctx.lineTo(X(vEnd), Y(vEnd / R)); ctx.stroke();
+
+        // Çalışma noktası
+        ctx.setLineDash([4, 3]); ctx.strokeStyle = c.muted; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(X(V), Y(0)); ctx.lineTo(X(V), Y(I)); ctx.lineTo(X(0), Y(I)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.arc(X(V), Y(I), 6, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui';
+        ctx.textAlign = 'left'; ctx.fillText('I (A) – V (V) · eğim = 1/R', gx + 6, gy + 14);
+        ctx.textAlign = 'right';
+        ctx.fillText('12 A', gx - 4, gy + 8); ctx.fillText('0', gx - 4, gy + gh);
+        ctx.textAlign = 'center';
+        ctx.fillText('0 V', X(0), gy + gh + 15); ctx.fillText('12 V', X(12), gy + gh + 15); ctx.fillText('24 V', X(24), gy + gh + 15);
+
+        out('I').textContent = fmt(I, 2);
+        out('P').textContent = fmt(P, 1);
+        out('warn').textContent = I > 6 ? '🔥 Aşırı akım! Sigorta atar!' : I === 0 ? '⚪ Akım yok (V = 0)' : '✅ Normal çalışma';
+      };
+
+      const loop = (now: number) => {
+        if (!this.isConnected) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const I = VIn() / RIn();
+        phase = (phase + dt * Math.min(I, 10) * 0.08) % 1;
+        draw();
+        requestAnimationFrame(loop);
+      };
+
+      this.querySelectorAll<HTMLButtonElement>('[data-v]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const iv = this.querySelector<HTMLInputElement>('input[name="V"]')!;
+          const ir = this.querySelector<HTMLInputElement>('input[name="R"]')!;
+          iv.value = b.dataset.v!; ir.value = b.dataset.r!;
+          iv.dispatchEvent(new Event('input')); ir.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      requestAnimationFrame(loop);
+    }
+  }
+  if (!customElements.get('af-ohm')) customElements.define('af-ohm', AfOhm);
+</script>
+
+<style>
+  af-ohm { display: block; }
+</style>

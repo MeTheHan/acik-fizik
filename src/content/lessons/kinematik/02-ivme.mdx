@@ -1,0 +1,151 @@
+---
+title: İvme ve Sabit İvmeli Hareket
+description: Hız değiştiğinde ne olur? İvme kavramı ve sabit ivmeli hareketin dört temel denklemi.
+unit: kinematik
+order: 2
+duration: 18
+level: Temel
+objectives:
+  - İvmeyi hızın değişim oranı olarak tanımlamak
+  - Hızlanma ve yavaşlamayı ivme ile hızın yönüne göre yorumlamak
+  - Sabit ivmeli hareket denklemlerini problemlerde kullanmak
+  - v–t grafiğinden ivme ve yer değiştirme bulmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import MotionSim from '../../../components/sims/MotionSim.astro';
+
+## İvme nedir?
+
+Kırmızı ışıkta duran bir araba yeşil yanınca hızlanır; bir topu havaya attığında yavaşlar. Hızın **değiştiği** her durumda bir **ivme** vardır.
+
+**Ortalama ivme**, hızdaki değişimin geçen süreye oranıdır:
+
+$$
+\bar{a} = \frac{\Delta v}{\Delta t} = \frac{v_{son} - v_{ilk}}{\Delta t}
+$$
+
+Birimi $\text{m/s}^2$'dir. “$3\ \text{m/s}^2$ ivme” demek, cismin hızının **her saniye 3 m/s değiştiği** anlamına gelir.
+
+<Callout type="dikkat" title="Sık yapılan hata: Negatif ivme = yavaşlama değildir!">
+İvme bir vektördür ve işareti sadece **yönünü** gösterir. Cismin hızlanıp yavaşladığını anlamak için hız ve ivmenin yönlerini karşılaştır:
+
+- $v$ ve $a$ **aynı yönde** (aynı işaretli) → cisim **hızlanır**
+- $v$ ve $a$ **zıt yönde** (zıt işaretli) → cisim **yavaşlar**
+
+Örneğin $v = -10$ m/s ve $a = -2\ \text{m/s}^2$ ise cisim negatif yönde **hızlanmaktadır**.
+</Callout>
+
+<Quiz
+  question="Bir cismin hızı $v = +8$ m/s ve ivmesi $a = -3\ \text{m/s}^2$ ise cisim o anda ne yapıyor?"
+  options={["Pozitif yönde hızlanıyor", "Pozitif yönde yavaşlıyor", "Negatif yönde hızlanıyor", "Duruyor"]}
+  answer={1}
+  explanation="Hız pozitif, ivme negatif: zıt yönlü oldukları için cisim **yavaşlıyor** ama hâlâ pozitif yönde gidiyor."
+/>
+
+## Sabit ivmeli hareketin denklemleri
+
+İvme sabit olduğunda hareketi tamamen anlatan dört güçlü denklemimiz var. Burada $v_0$ başlangıç hızı, $v$ son hız, $a$ ivme, $t$ süre ve $\Delta x$ yer değiştirmedir.
+
+<Callout type="formul" title="Sabit ivmeli hareket (a = sabit)">
+$$
+\begin{aligned}
+&(1)\quad v = v_0 + a t \\[4pt]
+&(2)\quad \Delta x = v_0 t + \tfrac{1}{2} a t^2 \\[4pt]
+&(3)\quad v^2 = v_0^2 + 2 a \Delta x \\[4pt]
+&(4)\quad \Delta x = \frac{v_0 + v}{2}\, t
+\end{aligned}
+$$
+</Callout>
+
+Her denklemde beş değişkenden ($v_0, v, a, t, \Delta x$) biri eksiktir. **Problemde verilmeyen ve sorulmayan** değişkeni içermeyen denklemi seç — o kadar!
+
+| Denklem | İçermediği değişken |
+|---|---|
+| (1) $v = v_0 + at$ | $\Delta x$ |
+| (2) $\Delta x = v_0 t + \frac{1}{2}at^2$ | $v$ |
+| (3) $v^2 = v_0^2 + 2a\Delta x$ | $t$ |
+| (4) $\Delta x = \frac{v_0+v}{2}t$ | $a$ |
+
+<Callout type="not" title="Bu denklemler nereden geliyor?">
+İvme sabitse hız zamanla doğrusal değişir: $v = v_0 + at$ (ivmenin tanımı). Yer değiştirme $v$–$t$ grafiğinin **altında kalan alandır**. Bu alan bir yamuktur: $\Delta x = \frac{v_0 + v}{2}t$. Buraya $v = v_0 + at$ yazarsan (2)'yi, $t$'yi yok edersen (3)'ü elde edersin. Kalkülüs ile: $x(t) = \int v\,dt = x_0 + v_0 t + \frac{1}{2}at^2$.
+</Callout>
+
+## Grafiklerle düşünmek
+
+- **$x$–$t$ grafiği:** Sabit ivmede bir **paraboldür**. Eğimi (teğet) anlık hızı verir.
+- **$v$–$t$ grafiği:** Bir **doğrudur**. Eğimi ivmeyi, altında kalan alan yer değiştirmeyi verir.
+- **$a$–$t$ grafiği:** Yatay bir doğrudur. Altında kalan alan hız değişimini verir.
+
+Aşağıdaki simülasyonda şunları sırayla dene:
+
+1. Önce $v_0 = 0$, $a = 2\ \text{m/s}^2$ yap: $v$–$t$ grafiğinin düz bir doğru, $x$–$t$ grafiğinin ise yukarı bükülen bir parabol çizdiğini izle.
+2. Şimdi **$v_0 = 10\ \text{m/s}$** ve **$a = -2\ \text{m/s}^2$** seç: araba kaçıncı saniyede anlık durup ($v = 0$) geri dönmeye başlıyor?
+
+<MotionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$v_0 = 10\ \text{m/s}$ ve $a = -2\ \text{m/s}^2$ iken hız her saniye $2\ \text{m/s}$ azalır ve tam **$t = 5\ \text{s}$** anında $v = 0$ olur ($v$–$t$ doğrusu yatay ekseni keser). Ardından araba negatif yönde hızlanarak geri döner!
+</Callout>
+
+<Example title="Çözümlü Örnek: Fren mesafesi">
+72 km/sa hızla giden bir otomobilin sürücüsü frene basıyor ve araç $5\ \text{m/s}^2$ büyüklüğünde sabit ivmeyle yavaşlıyor. (a) Araç kaç metrede durur? (b) Durması ne kadar sürer?
+
+<Fragment slot="cozum">
+**Verilenler** (hareket yönü $+$): $v_0 = 72\ \text{km/sa} = 20\ \text{m/s}$, $v = 0$ (duruyor), $a = -5\ \text{m/s}^2$ (yavaşlıyor, ters yön).
+
+**(a)** Süre verilmemiş ve sorulmamış → $t$ içermeyen (3) numaralı denklem:
+
+$$
+v^2 = v_0^2 + 2a\Delta x \;\Rightarrow\; 0 = 20^2 + 2(-5)\Delta x \;\Rightarrow\; \Delta x = \frac{400}{10} = 40\ \text{m}
+$$
+
+**(b)** (1) numaralı denklem:
+
+$$
+0 = 20 + (-5)t \;\Rightarrow\; t = 4\ \text{s}
+$$
+
+**Kontrol:** (4) ile $\Delta x = \frac{20 + 0}{2}\cdot 4 = 40$ m ✓
+</Fragment>
+</Example>
+
+<Callout type="ipucu" title="Problem çözme stratejisi">
+1. Bir şekil çiz ve pozitif yönü seç.
+2. Bilinenleri ve bilinmeyeni listele; birimleri SI'ya çevir.
+3. İşaretlere dikkat et (yavaşlıyorsa $a$, $v$'ye zıt işaretli).
+4. Eksik değişkeni içermeyen denklemi seç ve çöz.
+5. Sonucun mantıklı olup olmadığını kontrol et.
+</Callout>
+
+<NumericQuestion
+  question="Durgun hâlden harekete başlayan bir araba $2\ \text{m/s}^2$ sabit ivmeyle 10 s hızlanıyor. Bu sürede kaç metre yol alır?"
+  answer={100}
+  unit="m"
+  hint="$v_0 = 0$ ve $\Delta x = v_0 t + \frac{1}{2}at^2$"
+  explanation="$\Delta x = 0 + \frac{1}{2}(2)(10)^2 = 100$ m"
+/>
+
+<NumericQuestion
+  question="Bir uçağın kalkış için 60 m/s hıza ulaşması gerekiyor. Pist 900 m uzunluğunda ise uçağın en az kaç $\text{m/s}^2$ ivmeyle hızlanması gerekir? (Uçak durgun hâlden başlıyor.)"
+  answer={2}
+  unit="m/s²"
+  hint="Süre verilmemiş — $t$ içermeyen denklemi kullan."
+  explanation="$v^2 = v_0^2 + 2a\Delta x \Rightarrow 3600 = 0 + 2a(900) \Rightarrow a = 2\ \text{m/s}^2$"
+/>
+
+<Quiz
+  question="Bir $v$–$t$ grafiğinin altında kalan alan neyi verir?"
+  options={["İvmeyi", "Yer değiştirmeyi", "Ortalama süratı", "Kuvveti"]}
+  answer={1}
+  explanation="$v$–$t$ grafiğinin altındaki alan (eksenin altındaki kısımlar negatif sayılarak) **yer değiştirmeyi** verir. Eğimi ise ivmeyi verir."
+/>
+
+## Özet
+
+- Ortalama ivme: $\bar{a} = \Delta v / \Delta t$; hız ile ivme aynı işaretliyse hızlanma, zıt işaretliyse yavaşlama olur.
+- $v$–$t$ grafiğinin eğimi ivmeyi, altındaki alan yer değiştirmeyi verir.
+- Sabit ivmeli harekette $v = v_0 + at$, $\Delta x = v_0 t + \frac{1}{2}at^2$ ve $v^2 = v_0^2 + 2a\Delta x$ geçerlidir.

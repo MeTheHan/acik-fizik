@@ -1,0 +1,166 @@
+---
+// Enerji Bant Teorisi: İletken, Yarı İletken (Si) ve Yalıtkan — Termal Uyarma
+---
+
+<af-bandgap class="widget">
+  <div class="widget-header">⚡ Simülasyon: Enerji Bant Teorisi (İletken · Yarı İletken · Yalıtkan)</div>
+  <div class="widget-body">
+    <canvas aria-label="Valans bandı, yasak enerji aralığı ve iletim bandına sıçrayan elektronlar"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yasak aralık E_g <output data-for="eg" data-unit=" eV"></output></label>
+        <input type="range" name="eg" min="0" max="5.5" step="0.1" value="1.1" />
+      </div>
+      <div class="control">
+        <label>Sıcaklık T <output data-for="T" data-unit=" K"></output></label>
+        <input type="range" name="T" min="100" max="800" step="20" value="300" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-eg="0.0">⚡ Bakır (İletken, 0 eV)</button>
+      <button type="button" class="btn-sm" data-eg="1.1">💻 Silisyum (Yarı İletken, 1,1 eV)</button>
+      <button type="button" class="btn-sm" data-eg="5.5">💎 Elmas (Yalıtkan, 5,5 eV)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Malzeme sınıfı: <b data-r="cls">Yarı İletken</b></span>
+      <span class="readout">İletim elektronları: <b data-r="ne">4</b></span>
+      <span class="readout">İletkenlik: <b data-r="cond">Orta</b></span>
+    </div>
+    <p class="sim-note"><b>Silisyum (1,1 eV)</b> seçiliyken sıcaklığı <b>300 K → 700 K</b> artır: daha fazla elektron yasak aralığı atlayıp üstteki <b>İletim Bandına</b> geçer! Metallerin aksine yarı iletkenler <b>ısındıkça daha iyi iletir</b>.</p>
+  </div>
+</af-bandgap>
+
+<script>
+  import { fitCanvas, themeColors, bindRange } from '../../scripts/canvas';
+
+  class AfBandGap extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const egIn = bindRange(this, 'eg', () => {}, 1);
+      const TIn = bindRange(this, 'T', () => {}, 0);
+      const egSlider = this.querySelector<HTMLInputElement>('input[name="eg"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-eg]').forEach((b) =>
+        b.addEventListener('click', () => {
+          egSlider.value = b.dataset.eg!;
+          egSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+
+      const particles = Array.from({ length: 18 }, (_, i) => ({
+        x: (i + 0.5) / 18,
+        vx: 0.14 + (i % 3) * 0.04,
+        phase: i * 1.7,
+      }));
+      let t = 0;
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        t += 0.03;
+
+        const eg = egIn();
+        const T = TIn();
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Bant geometrisi
+        const bx = 56, bw = W - 82;
+        const gapPx = Math.min(H * 0.42, eg * 18);
+        const midY = H * 0.5;
+        const condBot = midY - gapPx / 2;
+        const valTop = midY + gapPx / 2;
+        const bandH = Math.max(36, (H - gapPx - 44) / 2);
+
+        // İletim bandı (üst)
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.14)';
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 1.6;
+        ctx.fillRect(bx, condBot - bandH, bw, bandH);
+        ctx.strokeRect(bx, condBot - bandH, bw, bandH);
+
+        // Valans bandı (alt)
+        ctx.fillStyle = 'rgba(12, 166, 120, 0.16)';
+        ctx.strokeStyle = c.success; ctx.lineWidth = 1.6;
+        ctx.fillRect(bx, valTop, bw, bandH);
+        ctx.strokeRect(bx, valTop, bw, bandH);
+
+        // Yasak aralık etiketi
+        if (gapPx > 14) {
+          ctx.fillStyle = c.danger; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`Yasak Enerji Aralığı: E_g = ${eg.toFixed(1).replace('.', ',')} eV`, bx + bw / 2, midY + 4);
+        } else {
+          ctx.fillStyle = c.primary; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText('Bantlar Çakışık (E_g = 0 → Serbest Elektron Denizi!)', bx + bw / 2, midY + 4);
+        }
+
+        // Kaç elektron iletim bandında? (Boltzmann benzeri görsel model)
+        let nCond = 0;
+        if (eg < 0.15) nCond = 14;
+        else if (eg > 3.5) nCond = 0;
+        else {
+          const factor = Math.exp((-eg * 480) / T);
+          nCond = Math.min(14, Math.round(factor * 28));
+        }
+
+        particles.forEach((p, idx) => {
+          const inCond = idx < nCond;
+          if (inCond) {
+            p.x = (p.x + p.vx * 0.015) % 1;
+            const px = bx + 12 + p.x * (bw - 24);
+            const py = condBot - bandH * 0.5 + Math.sin(t * 2 + p.phase) * (bandH * 0.24);
+            ctx.fillStyle = c.primary;
+            ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2); ctx.fill();
+            // Valans bandında geride kalan pozitif oyuk (+)
+            const hx = bx + 12 + ((1 - p.x) * (bw - 24));
+            const hy = valTop + bandH * 0.35;
+            ctx.strokeStyle = c.danger; ctx.lineWidth = 1.8;
+            ctx.beginPath(); ctx.arc(hx, hy, 5, 0, Math.PI * 2); ctx.stroke();
+          } else {
+            const px = bx + 14 + ((idx + 0.5) / particles.length) * (bw - 28);
+            const py = valTop + bandH * 0.62 + Math.sin(t + p.phase) * 3;
+            ctx.fillStyle = c.success;
+            ctx.beginPath(); ctx.arc(px, py, 4.5, 0, Math.PI * 2); ctx.fill();
+          }
+        });
+
+        // Sol etiketler
+        ctx.fillStyle = c.text; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText('İletim', bx - 8, condBot - bandH / 2 + 4);
+        ctx.fillText('Valans', bx - 8, valTop + bandH / 2 + 4);
+
+        const cls = eg < 0.15 ? 'İletken (Metal)' : eg <= 3.0 ? 'Yarı İletken' : 'Yalıtkan';
+        const cond = nCond >= 10 ? 'Çok Yüksek' : nCond >= 3 ? 'Orta (Ayarlanabilir)' : nCond >= 1 ? 'Düşük' : 'Yok (Yalıtkan)';
+        out('cls').textContent = cls;
+        out('ne').textContent = String(nCond);
+        out('cond').textContent = cond;
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-bandgap')) customElements.define('af-bandgap', AfBandGap);
+</script>
+
+<style>
+  af-bandgap { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

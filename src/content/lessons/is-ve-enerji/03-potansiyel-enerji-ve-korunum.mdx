@@ -1,0 +1,143 @@
+---
+title: Potansiyel Enerji ve Enerjinin Korunumu
+description: Depolanmış enerji nasıl harekete dönüşür? Yerçekimi ve yay potansiyel enerjisi ile evrenin en güçlü yasalarından biri.
+unit: is-ve-enerji
+order: 3
+duration: 20
+level: Orta
+objectives:
+  - Yerçekimi potansiyel enerjisini ($E_p = mgh$) ve referans seviyesini kavramak
+  - Esneklik (yay) potansiyel enerjisini ($E_{yay} = \frac{1}{2}kx^2$) hesaplamak
+  - Mekanik enerjinin korunumu ilkesini problemlerde uygulamak
+  - Sürtünme varken mekanik enerjinin ısıya dönüşümünü analiz etmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EnergySim from '../../../components/sims/EnergySim.astro';
+import SpringSim from '../../../components/sims/SpringSim.astro';
+
+## Potansiyel enerji: Depolanmış enerji
+
+Bir kitabı yerden rafa kaldırdığında yerçekimine karşı iş yaparsın. Kitap rafta dururken hareket etmiyor, yani kinetik enerjisi sıfır — ama o iş boşa gitmedi! Kitap–Dünya sisteminde **potansiyel enerji** olarak depolandı. Kitap raftan düşerse bu enerji anında kinetik enerjiye dönüşür.
+
+### 1. Yerçekimi potansiyel enerjisi ($E_p$)
+Seçilen bir $h = 0$ referans seviyesinden $h$ kadar yüksekteki $m$ kütleli cismin yerçekimi potansiyel enerjisi:
+
+$$
+E_p = m g h
+$$
+
+<Callout type="ipucu" title="Referans seviyesi (h = 0) senin seçimin">
+Fizikte önemli olan potansiyel enerjinin mutlak değeri değil, **farkıdır** ($\Delta E_p = mg\Delta h$). Bu yüzden $h = 0$ seviyesini genellikle hareketin **en alt noktası** olarak seçmek hesapları çok kolaylaştırır.
+</Callout>
+
+### 2. Esneklik (yay) potansiyel enerjisi ($E_{yay}$)
+Yay sabiti $k$ (birimi $\text{N/m}$) olan bir yay, denge konumundan $x$ kadar uzatıldığında veya sıkıştırıldığında depolanan enerji:
+
+$$
+E_{yay} = \frac{1}{2} k x^2
+$$
+
+## Mekanik enerjinin korunumu
+
+Aslında bu ilkeyi görmek için formüllere ihtiyaç yok. Aşağıdaki yay simülasyonunda şunları dene:
+
+1. Bloğu sürükleyerek yayı sıkıştır ve bırak: $E_{yay}$ ile $E_k$ sürekli yer değiştirirken **Toplam** çubuğunun sabit kaldığını gör!
+2. Sürtünmeyi aç: toplam enerji yine sabit ama giderek daha büyük bir kısmı **ısıya** dönüşüyor.
+
+<SpringSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Sürtünmesiz ortamda kinetik ve potansiyel enerji birbirine dönüşürken toplam mekanik enerji hiç azalmaz! Sürtünme eklendiğinde kaybolan mekanik enerji yok olmaz, doğrudan **ısıya** dönüşür.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Sürtünme varken enerji YOK OLMAZ!">
+Sürtünmeli bir sistemde azalan şey yalnızca **mekanik enerjidir** ($E_k + E_p$). Evrendeki **toplam enerji** daima korunur; kayıp mekanik enerji sürtünen yüzeylerin ısınmasına ($E_{\text{ısı}}$) gider!
+</Callout>
+
+Bir sistemin **mekanik enerjisi**, kinetik ve potansiyel enerjilerinin toplamıdır:
+
+$$
+E_{mek} = E_k + E_p
+$$
+
+Eğer sisteme sürtünme veya hava direnci gibi **korunumlu olmayan** kuvvetler etki etmiyorsa, toplam mekanik enerji **her an sabit kalır**!
+
+<Callout type="formul" title="Mekanik Enerjinin Korunumu (sürtünmesiz)">
+$$
+E_{k,1} + E_{p,1} = E_{k,2} + E_{p,2}
+$$
+Sürtünme varsa, kaybolan mekanik enerji **ısıya ($E_{\text{ısı}}$)** dönüşür; ama **toplam enerji** yine korunur:
+$$
+E_{k,1} + E_{p,1} = E_{k,2} + E_{p,2} + E_{\text{ısı}}
+$$
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Korunumlu kuvvetler">
+Yaptığı iş yalnızca başlangıç ve bitiş noktalarına bağlı olan (yoldan bağımsız) kuvvetlere **korunumlu kuvvet** denir (yerçekimi, yay, elektrostatik kuvvet). Her korunumlu kuvvet için bir $U(x)$ potansiyel enerji fonksiyonu tanımlanabilir ve aralarındaki ilişki:
+$$
+F_x = -\frac{dU}{dx}
+$$
+Sürtünme ise yola bağlıdır; bu yüzden potansiyel enerjisi tanımlanamaz.
+</Callout>
+
+## Sarkaçta gözlemle
+
+Aşağıdaki sarkaç simülasyonunda önce **hava direncini 0** tut ve sarkacı bırak. Sağdaki çubuk grafikte $E_k$ ve $E_p$ sürekli birbirine dönüşürken **Toplam** çubuğunun hiç kıpırdamadığını gör! Sonra hava direncini biraz artır ve mekanik enerjinin nasıl **Isı**ya dönüştüğünü izle.
+
+<EnergySim />
+
+<Example title="Çözümlü Örnek: Roller coaster (hız treni)">
+Sürtünmesiz bir rayda durgun hâlden $h_1 = 25\ \text{m}$ yükseklikten bırakılan bir vagon, $h_2 = 5\ \text{m}$ yükseklikteki bir tepeden geçerken hızı kaç m/s olur? ($g = 10\ \text{m/s}^2$)
+
+<Fragment slot="cozum">
+Sürtünme olmadığı için mekanik enerji korunur ($v_1 = 0$):
+$$
+0 + m g h_1 = \frac{1}{2} m v_2^2 + m g h_2
+$$
+
+Dikkat et: Her terimdeki kütle ($m$) sadeleşir! (Vagonun dolu ya da boş olması hızı değiştirmez.)
+$$
+g(h_1 - h_2) = \frac{1}{2} v_2^2
+$$
+$$
+10 \cdot (25 - 5) = \frac{1}{2} v_2^2 \;\Rightarrow\; 200 = \frac{1}{2} v_2^2 \;\Rightarrow\; v_2^2 = 400 \;\Rightarrow\; v_2 = 20\ \text{m/s}
+$$
+**Kontrol:** $\frac{1}{2}(20)^2 + 10(5) = 200 + 50 = 250 = 10(25)$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aynı yükseklikteki iki sürtünmesiz kaydıraktan biri düz, diğeri kıvrımlıdır. İki çocuk tepeden durgun hâlde bırakılıyor. En alta vardıklarında süratleri nasıl karşılaştırılır?"
+  options={["Düz kaydıraktaki daha hızlıdır", "Kıvrımlı kaydıraktaki daha hızlıdır", "İkisinin de sürati aynıdır", "Çocukların kütlesine bağlıdır"]}
+  answer={2}
+  explanation="Sürtünme yoksa enerji korunumu $mgh = \frac{1}{2}mv^2 \Rightarrow v = \sqrt{2gh}$ verir. Sürat yalnızca **yükseklik farkına** bağlıdır; yolun şeklinden ve kütleden bağımsızdır!"
+/>
+
+<NumericQuestion
+  question="Yerden $20\ \text{m}$ yükseklikten serbest bırakılan bir top yere çarptığı anda hızı kaç m/s olur? (Hava direnci yok, $g = 10\ \text{m/s}^2$)"
+  answer={20}
+  unit="m/s"
+  hint="$mgh = \frac{1}{2}mv^2 \Rightarrow v = \sqrt{2gh}$"
+  explanation="$v = \sqrt{2 \cdot 10 \cdot 20} = \sqrt{400} = 20\ \text{m/s}$."
+/>
+
+<NumericQuestion
+  question="Yay sabiti $k = 200\ \text{N/m}$ olan bir yay $0{,}2\ \text{m}$ sıkıştırılıyor. Yayda depolanan esneklik potansiyel enerjisi kaç Joule'dür?"
+  answer={4}
+  unit="J"
+  hint="$E_{yay} = \frac{1}{2}kx^2$"
+  explanation="$E_{yay} = \frac{1}{2}(200)(0{,}2)^2 = 100 \cdot 0{,}04 = 4\ \text{J}$."
+/>
+
+## Özet
+
+| Enerji Türü | Formül | Bağlı Olduğu Büyüklükler |
+|---|---|---|
+| Kinetik enerji | $E_k = \frac{1}{2}mv^2$ | Kütle ve hız |
+| Yerçekimi potansiyel | $E_p = mgh$ | Kütle, $g$ ve yükseklik |
+| Yay potansiyel | $E_{yay} = \frac{1}{2}kx^2$ | Yay sabiti ve uzama/sıkışma |
+| Korunum (sürtünmesiz) | $E_{k,1} + E_{p,1} = E_{k,2} + E_{p,2}$ | Toplam mekanik enerji sabit |

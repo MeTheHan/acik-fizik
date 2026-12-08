@@ -1,0 +1,169 @@
+---
+// Düzgün dairesel hareket + İpi Kes! (teğet hareket ve merkezcil ivme)
+---
+
+<af-circular class="widget">
+  <div class="widget-header">🎡 Simülasyon: Dairesel Hareket ve İp Kopması</div>
+  <div class="widget-body">
+    <canvas aria-label="İpe bağlı dönen top, hız ve merkezcil ivme vektörleri"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yarıçap r <output data-for="r" data-unit="m"></output></label>
+        <input type="range" name="r" min="1" max="5" step="0.2" value="3" />
+      </div>
+      <div class="control">
+        <label>Periyot T <output data-for="T" data-unit="s"></output></label>
+        <input type="range" name="T" min="1" max="6" step="0.2" value="3" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="play">▶ Başlat</button>
+      <button class="btn btn-outline" data-act="cut">✂️ İpi kes!</button>
+      <button class="btn btn-ghost" data-act="reset">↺ Sıfırla</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Frekans f = <b data-r="f">0</b> Hz</span>
+      <span class="readout">Açısal hız ω = <b data-r="w">0</b> rad/s</span>
+      <span class="readout">Çizgisel hız v = <b data-r="v">0</b> m/s</span>
+      <span class="readout">Merkezcil ivme a<sub>m</sub> = <b data-r="a">0</b> m/s²</span>
+    </div>
+    <p class="sim-note">Top dönerken <b>✂️ İpi kes!</b> düğmesine bas: top merkezden dışarı mı fırlıyor, yoksa tam o andaki <b>teğet yönünde</b> düz mü gidiyor?</p>
+  </div>
+</af-circular>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfCircular extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let ang = 0, x = 3, y = 0, vx = 0, vy = 0;
+      let cut = false, running = false, last = 0;
+      let trail: { x: number; y: number }[] = [];
+      let cutPt: { x: number; y: number } | null = null;
+
+      const playBtn = this.querySelector<HTMLButtonElement>('[data-act="play"]')!;
+      const reset = () => {
+        ang = 0; cut = false; cutPt = null; trail = [];
+        x = rIn(); y = 0;
+        const w = (2 * Math.PI) / TIn();
+        vx = 0; vy = w * rIn();
+        draw();
+      };
+
+      const rIn = bindRange(this, 'r', () => { if (!cut) reset(); else draw(); }, 1);
+      const TIn = bindRange(this, 'T', () => { if (!cut) reset(); else draw(); }, 1);
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.54);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const r = rIn(), T = TIn();
+        const f = 1 / T, w = (2 * Math.PI) / T, v = w * r, am = (v * v) / r;
+        const cx = W / 2, cy = H / 2;
+        const S = (Math.min(W, H) * 0.38) / 5; // 5 m maks yarıçap ekrana sığsın
+        const X = (mx: number) => cx + mx * S;
+        const Y = (my: number) => cy - my * S;
+
+        // Referans çemberi
+        ctx.strokeStyle = c.border; ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.arc(cx, cy, r * S, 0, Math.PI * 2); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Merkez pimi
+        ctx.fillStyle = c.text;
+        ctx.beginPath(); ctx.arc(cx, cy, 5, 0, Math.PI * 2); ctx.fill();
+
+        // İp (kesilmediyse)
+        if (!cut) {
+          ctx.strokeStyle = c.muted; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(X(x), Y(y)); ctx.stroke();
+        } else if (cutPt) {
+          ctx.fillStyle = c.danger; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText('✂️ kopma anı', X(cutPt.x), Y(cutPt.y) - 14);
+          ctx.beginPath(); ctx.arc(X(cutPt.x), Y(cutPt.y), 4, 0, Math.PI * 2); ctx.fill();
+        }
+
+        // İz
+        if (trail.length > 1) {
+          ctx.strokeStyle = cut ? c.accent : c.primary;
+          ctx.globalAlpha = 0.55; ctx.lineWidth = 2.2;
+          ctx.beginPath();
+          trail.forEach((p, i) => (i ? ctx.lineTo(X(p.x), Y(p.y)) : ctx.moveTo(X(p.x), Y(p.y))));
+          ctx.stroke(); ctx.globalAlpha = 1;
+        }
+
+        // Top
+        ctx.fillStyle = c.primary;
+        ctx.beginPath(); ctx.arc(X(x), Y(y), 11, 0, Math.PI * 2); ctx.fill();
+
+        // Hız vektörü (teğet) ve merkezcil ivme (merkeze doğru)
+        const vk = Math.min(8, 55 / Math.max(v, 1));
+        arrow(ctx, X(x), Y(y), X(x) + vx * vk, Y(y) - vy * vk, c.success, 'v', 2.5);
+        if (!cut) {
+          const ax = -am * Math.cos(ang), ay = -am * Math.sin(ang);
+          const ak = Math.min(6, 52 / Math.max(am, 1));
+          arrow(ctx, X(x), Y(y), X(x) + ax * ak, Y(y) - ay * ak, c.danger, 'aₘ', 2.5);
+        }
+
+        // Açıklama etiketi
+        ctx.fillStyle = c.muted; ctx.font = '12px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText(cut ? 'İp koptu → net kuvvet = 0 → teğet yönde sabit hız!' : 'v ⊥ aₘ (hız çembere teğet, ivme merkeze doğru)', 10, 18);
+
+        out('f').textContent = fmt(f, 2);
+        out('w').textContent = fmt(w, 2);
+        out('v').textContent = fmt(v, 2);
+        out('a').textContent = cut ? '0' : fmt(am, 2);
+      };
+
+      const loop = (now: number) => {
+        if (!running) return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        const r = rIn(), w = (2 * Math.PI) / TIn();
+        if (!cut) {
+          ang += w * dt;
+          x = r * Math.cos(ang);
+          y = r * Math.sin(ang);
+          vx = -w * r * Math.sin(ang);
+          vy = w * r * Math.cos(ang);
+        } else {
+          x += vx * dt;
+          y += vy * dt;
+        }
+        trail.push({ x, y });
+        if (trail.length > 140) trail.shift();
+        draw();
+        if (cut && Math.hypot(x, y) > 14) { running = false; playBtn.textContent = '▶ Başlat'; return; }
+        requestAnimationFrame(loop);
+      };
+
+      playBtn.addEventListener('click', () => {
+        if (cut && Math.hypot(x, y) > 10) reset();
+        running = !running;
+        playBtn.textContent = running ? '⏸ Duraklat' : '▶ Devam';
+        last = performance.now();
+        if (running) requestAnimationFrame(loop);
+      });
+      this.querySelector('[data-act="cut"]')!.addEventListener('click', () => {
+        if (!running) { running = true; playBtn.textContent = '⏸ Duraklat'; last = performance.now(); requestAnimationFrame(loop); }
+        if (!cut) { cut = true; cutPt = { x, y }; trail = [{ x, y }]; }
+      });
+      this.querySelector('[data-act="reset"]')!.addEventListener('click', () => {
+        running = false; playBtn.textContent = '▶ Başlat'; reset();
+      });
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.54); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      reset();
+    }
+  }
+  if (!customElements.get('af-circular')) customElements.define('af-circular', AfCircular);
+</script>
+
+<style>
+  af-circular { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

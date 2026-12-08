@@ -1,0 +1,94 @@
+---
+title: Elektromanyetik Dalgalar ve Maxwell Spektrumu
+description: Wi-Fi, mikrodalga, görünür ışık ve X-ışınları aslında aynı şey midir? Maxwell birleşimi, E ⊥ B dalgası ve spektrum.
+unit: alternatif-akim
+order: 3
+duration: 16
+level: Orta
+objectives:
+  - Elektromanyetik dalgaların ivmeli yüklerden doğduğunu ve enine ($\vec{E} \perp \vec{B} \perp \vec{c}$) olduğunu açıklamak
+  - Tüm elektromanyetik dalgaların boşlukta $c = \lambda f = 3 \times 10^8\ \text{m/s}$ hızla yayıldığını hesaplamak
+  - Elektromanyetik spektrumu (Radyo → Gama) dalga boyu, frekans ve enerjiye göre sıralamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import EMSpectrumSim from '../../../components/sims/EMSpectrumSim.astro';
+
+## Radyo, Wi-Fi, güneş ışığı ve röntgen: Aynı ailenin üyeleri!
+
+1864'te James Clerk Maxwell elektrik ve manyetizma yasalarını dört denklemde birleştirdiğinde olağanüstü bir şey keşfetti: değişen bir elektrik alanı manyetik alan, değişen bir manyetik alan ise elektrik alanı doğuruyor — böylece ikisi birbirini besleyerek **hiçbir ortama ihtiyaç duymadan** uzay boşluğunda yayılan bir **elektromanyetik (EM) dalga** oluşturuyordu! Maxwell bu dalganın hızını hesapladığında çıkan sayı tam olarak **ışık hızı $c \approx 3{,}00 \times 10^8\ \text{m/s}$** oldu!
+
+<Callout type="formul" title="Elektromanyetik Dalgaların Temel Özellikleri">
+$$
+c = \lambda f = \frac{1}{\sqrt{\mu_0 \varepsilon_0}} \approx 3{,}00 \times 10^8\ \text{m/s}, \qquad E = c B
+$$
+- **İvmeli yükler** tarafından oluşturulurlar ve **enine** dalgalardır ($\vec{E} \perp \vec{B} \perp \vec{c}$).
+- **Yüksüzdürler:** Elektrik ve manyetik alandan sapmazlar.
+- **Enerji sırası** (frekans arttıkça $E = hf$ artar, $\lambda$ kısalır):
+  **Radyo $\to$ Mikrodalga $\to$ Kızılötesi $\to$ Görünür Işık $\to$ Morötesi $\to$ X-Işını $\to$ Gama**
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Gama ışını radyo dalgasından daha HIZLI gitmez!">
+Gama ışınlarının frekansı ve foton enerjisi ($E = hf$) radyo dalgalarından trilyonlarca kat büyüktür; ancak boşluktaki yayılma hızları **birebir aynıdır**: ikisi de tam olarak **$c = 3 \times 10^8\ \text{m/s}$** hızla gider!
+</Callout>
+
+## Simülasyonla keşfet: E ⊥ B dalgası ve tam spektrum
+
+Aşağıda birbirine dik salınan mavi **Elektrik alanı ($\vec{E}$)** ile kırmızı **Manyetik alanı ($\vec{B}$)** ve altta tam elektromanyetik spektrumu görüyorsun. Şunları sırayla dene:
+
+1. **📻 Radyo** düğmesine bas: dalga boyunun metreler uzunluğunda ($\lambda \sim 3\ \text{m}$) olduğunu gör.
+2. **🌈 Görünür Işık** düğmesine bas: insan gözünün algılayabildiği bölgenin koca spektrumun ne kadar incecik bir şeridi olduğunu fark et!
+3. **🩻 X-Işını** ve **☢️ Gama** düğmelerine bas: dalgalar hızla sıkışıp dalga boyu pikometre ($10^{-12}\ \text{m}$) ölçeğine inerken frekans ve foton enerjisi devasa büyür!
+
+<EMSpectrumSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Spektrum boyunca soldan sağa gittikçe frekans ($f$) ve enerji ($hf$) büyür, dalga boyu ($\lambda = c/f$) ise ters orantılı olarak küçülür. Tüm bölgelerde $\vec{E}$ ve $\vec{B}$ aynı fazda ve birbirine dik salınır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Poynting vektörü ve ışık basıncı">
+Bir elektromanyetik dalganın birim alandan birim zamanda taşıdığı enerji akısı (şiddeti) **Poynting vektörü** $\vec{S} = \dfrac{1}{\mu_0}(\vec{E} \times \vec{B})$ ile verilir. Dalga momentum da taşır ($p = E/c$) ve çarptığı yüzeylere **ışınım basıncı** uygular — güneş yelkenli uzay araçları bu ilkeyle hızlanır!
+</Callout>
+
+<Example title="Çözümlü Örnek: FM radyo dalgasının boyu">
+Frekansı $f = 100\ \text{MHz}$ ($10^8\ \text{Hz}$) olan bir FM radyo istasyonunun yaydığı elektromanyetik dalganın boşluktaki dalga boyu ($\lambda$) kaç metredir? ($c = 3 \times 10^8\ \text{m/s}$)
+
+<Fragment slot="cozum">
+$c = \lambda f$ bağıntısından:
+$$
+\lambda = \frac{c}{f} = \frac{3 \times 10^8}{10^8} = 3\ \text{m}
+$$
+**Kontrol:** $\lambda \cdot f = 3 \cdot 10^8 = 3 \times 10^8\ \text{m/s} = c$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Elektromanyetik dalgalarla ilgili aşağıdaki ifadelerden hangisi **yanlıştır**?"
+  options={["Enine dalgalardır (E ⊥ B ⊥ yayılma yönü)", "Yayılmaları için hava gibi maddesel bir ortama ihtiyaç duyarlar", "Boşlukta hepsi aynı c hızıyla yayılır", "Yüksüz olduklarından elektrik ve manyetik alanda sapmazlar"]}
+  answer={1}
+  explanation="Ses dalgalarının aksine elektromanyetik dalgalar **maddesel ortama ihtiyaç duymaz**; Güneş ışığı ve yıldız ışığı uzay boşluğundan bu sayede bize ulaşır!"
+/>
+
+<NumericQuestion
+  question="Frekansı $f = 150\ \text{MHz}$ ($1{,}5 \times 10^8\ \text{Hz}$) olan bir radyo dalgasının boşluktaki dalga boyu kaç metredir? ($c = 3 \times 10^8\ \text{m/s}$)"
+  answer={2}
+  unit="m"
+  hint="$\lambda = c / f$"
+  explanation="$\lambda = (3 \times 10^8) / (1{,}5 \times 10^8) = 2\ \text{m}$."
+/>
+
+<NumericQuestion
+  question="Dalga boyu $\lambda = 0{,}1\ \text{m}$ ($10\ \text{cm}$) olan bir mikrodalganın frekansı kaç $\text{GHz}$'dir? ($c = 3 \times 10^8\ \text{m/s}$, $1\ \text{GHz} = 10^9\ \text{Hz}$)"
+  answer={3}
+  unit="GHz"
+  hint="$f = c / \lambda$, sonra $10^9$'a bölerek GHz'ye çevir."
+  explanation="$f = (3 \times 10^8) / 0{,}1 = 3 \times 10^9\ \text{Hz} = 3\ \text{GHz}$."
+/>
+
+## Özet
+
+- İvmeli yüklerin ürettiği EM dalgalar eninedir ($\vec{E} \perp \vec{B} \perp \vec{c}$) ve boşlukta $c = \lambda f = 3 \times 10^8\ \text{m/s}$ ile yayılır.
+- Spektrum sırası (artarak enerji): Radyo, Mikrodalga, Kızılötesi, Görünür, Morötesi, X-Işını, Gama.

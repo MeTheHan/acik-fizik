@@ -1,0 +1,178 @@
+---
+// Kuark & Hadron Oluşturucu: Proton (uud), Nötron (udd), Delta++ (uuu) ve Pion+ (u d̄)
+---
+
+<af-quarks class="widget">
+  <div class="widget-header">🧬 Simülasyon: Kuark & Hadron Oluşturucu (Standart Model)</div>
+  <div class="widget-body">
+    <canvas aria-label="Gluonlarla bağlı dönen kuarklar ve oluşan hadronun toplam yükü"></canvas>
+    <div class="btn-row">
+      <button type="button" class="btn-sm active" data-h="proton">➕ Proton (uud)</button>
+      <button type="button" class="btn-sm" data-h="neutron">⚪ Nötron (udd)</button>
+      <button type="button" class="btn-sm" data-h="delta">⚡ Delta++ (uuu)</button>
+      <button type="button" class="btn-sm" data-h="pion">✨ Pion+ (u d̄ — Mezon)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Parçacık: <b data-r="name">Proton (Baryon)</b></span>
+      <span class="readout">Kuark yükleri: <b data-r="eq">+⅔ + ⅔ − ⅓</b></span>
+      <span class="readout">Toplam yük Q = <b data-r="q">+1 e</b></span>
+    </div>
+    <p class="sim-note"><b>Yukarı (u) kuarkın</b> yükü <b>+⅔ e</b>, <b>aşağı (d) kuarkın</b> yükü <b>−⅓ e</b>'dir. 3 kuark birleşip <b>Baryon</b> (proton, nötron), 1 kuark + 1 antikuark birleşip <b>Mezon</b> (pion) oluşturur!</p>
+  </div>
+</af-quarks>
+
+<script>
+  import { fitCanvas, themeColors } from '../../scripts/canvas';
+
+  const hadrons = {
+    proton: {
+      name: 'Proton (Baryon, B = +1)',
+      eq: '+⅔ + ⅔ − ⅓',
+      q: '+1 e',
+      quarks: [
+        { lbl: 'u', sub: '+⅔', col: '#e03131' },
+        { lbl: 'u', sub: '+⅔', col: '#2b8a3e' },
+        { lbl: 'd', sub: '−⅓', col: '#1971c2' },
+      ],
+    },
+    neutron: {
+      name: 'Nötron (Baryon, B = +1)',
+      eq: '+⅔ − ⅓ − ⅓',
+      q: '0 e (Nötr)',
+      quarks: [
+        { lbl: 'u', sub: '+⅔', col: '#e03131' },
+        { lbl: 'd', sub: '−⅓', col: '#2b8a3e' },
+        { lbl: 'd', sub: '−⅓', col: '#1971c2' },
+      ],
+    },
+    delta: {
+      name: 'Delta++ (Baryon, B = +1)',
+      eq: '+⅔ + ⅔ + ⅔',
+      q: '+2 e',
+      quarks: [
+        { lbl: 'u', sub: '+⅔', col: '#e03131' },
+        { lbl: 'u', sub: '+⅔', col: '#2b8a3e' },
+        { lbl: 'u', sub: '+⅔', col: '#1971c2' },
+      ],
+    },
+    pion: {
+      name: 'Pion+ (Mezon, B = 0)',
+      eq: '+⅔ + ⅓',
+      q: '+1 e',
+      quarks: [
+        { lbl: 'u', sub: '+⅔', col: '#e03131' },
+        { lbl: 'd̄', sub: '+⅓', col: '#22b8cf' },
+      ],
+    },
+  };
+
+  class AfQuarks extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cur: keyof typeof hadrons = 'proton';
+
+      const btns = [...this.querySelectorAll<HTMLButtonElement>('[data-h]')];
+      btns.forEach((b) =>
+        b.addEventListener('click', () => {
+          cur = b.dataset.h as keyof typeof hadrons;
+          btns.forEach((x) => x.classList.toggle('active', x === b));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.46);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.46); }).observe(canvas);
+      let ang = 0;
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        ang += 0.024;
+
+        const h = hadrons[cur];
+        const cx = W / 2, cy = H / 2;
+        const bagR = Math.min(W, H) * 0.38;
+
+        ctx.fillStyle = c.surface; ctx.fillRect(0, 0, W, H);
+
+        // Renk hapsi (confinement) küresi
+        const grad = ctx.createRadialGradient(cx, cy, bagR * 0.2, cx, cy, bagR);
+        grad.addColorStop(0, 'rgba(132, 94, 247, 0.16)');
+        grad.addColorStop(1, 'rgba(132, 94, 247, 0.03)');
+        ctx.fillStyle = grad;
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 2; ctx.setLineDash([6, 4]);
+        ctx.beginPath(); ctx.arc(cx, cy, bagR, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Kuark konumları
+        const pts = h.quarks.map((q, i) => {
+          const a = ang + (i * Math.PI * 2) / h.quarks.length;
+          const orbR = bagR * 0.52;
+          return { ...q, x: cx + Math.cos(a) * orbR, y: cy + Math.sin(a) * orbR };
+        });
+
+        // Gluon yay bağları
+        ctx.strokeStyle = c.accent; ctx.lineWidth = 2;
+        for (let i = 0; i < pts.length; i++) {
+          const p1 = pts[i], p2 = pts[(i + 1) % pts.length];
+          if (pts.length === 2 && i === 1) break;
+          ctx.beginPath();
+          const steps = 16;
+          for (let s = 0; s <= steps; s++) {
+            const u = s / steps;
+            const mx = p1.x + (p2.x - p1.x) * u;
+            const my = p1.y + (p2.y - p1.y) * u;
+            const nx = -(p2.y - p1.y) / (Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1);
+            const ny = (p2.x - p1.x) / (Math.hypot(p2.x - p1.x, p2.y - p1.y) || 1);
+            const wig = Math.sin(u * Math.PI * 6 + ang * 4) * 5;
+            s ? ctx.lineTo(mx + nx * wig, my + ny * wig) : ctx.moveTo(mx, my);
+          }
+          ctx.stroke();
+        }
+
+        // Kuark küreleri
+        for (const p of pts) {
+          ctx.fillStyle = p.col;
+          ctx.beginPath(); ctx.arc(p.x, p.y, 18, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#fff'; ctx.font = 'bold 14px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(p.lbl, p.x, p.y + 2);
+          ctx.font = 'bold 9px system-ui';
+          ctx.fillText(p.sub, p.x, p.y + 13);
+        }
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Turuncu dalgalı bağlar: Gluonlar (Güçlü Kuvvet)', 12, 16);
+        ctx.textAlign = 'right';
+        ctx.fillText('Kırmızı + Yeşil + Mavi = Renksiz (Beyaz) Hadron', W - 12, H - 10);
+
+        out('name').textContent = h.name;
+        out('eq').textContent = h.eq;
+        out('q').textContent = h.q;
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-quarks')) customElements.define('af-quarks', AfQuarks);
+</script>
+
+<style>
+  af-quarks { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover, .btn-sm.active { border-color: var(--primary); color: var(--primary); }
+  .btn-sm.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

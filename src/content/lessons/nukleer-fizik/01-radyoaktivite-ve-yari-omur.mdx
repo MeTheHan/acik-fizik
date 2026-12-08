@@ -1,0 +1,99 @@
+---
+title: Radyoaktif Bozunma ve Yarı Ömür
+description: Karbon-14 ile fosillerin yaşı nasıl ölçülür? Alfa, beta, gama bozunmaları ve üstel yarı ömür yasası.
+unit: nukleer-fizik
+order: 1
+duration: 16
+level: İleri
+objectives:
+  - Alfa ($\alpha$), beta ($\beta$) ve gama ($\gamma$) ışımalarının çekirdekte yaptığı değişimleri ayırt etmek
+  - Yarı ömür yasası ($N(t) = N_0 (1/2)^{t/T_{1/2}}$) ile kalan çekirdek sayısını hesaplamak
+  - Radyoaktif bozunmanın tekil çekirdek için rastgele, topluluk için öngörülebilir olduğunu açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import HalfLifeSim from '../../../components/sims/HalfLifeSim.astro';
+
+## Arkeologlar 10.000 yıllık kemiğin yaşını nasıl bilir?
+
+Canlı organizmalar nefes alıp beslendikçe atmosferdeki radyoaktif **Karbon-14 ($^{14}\text{C}$)** izotopunu vücutlarına alır. Canlı öldüğünde yeni $^{14}\text{C}$ alımı durur ve vücuttaki $^{14}\text{C}$ çekirdekleri her $5730\ \text{yılda}$ bir **yarı yarıya** azalarak Azot-14'e dönüşür! Kalan oranı ölçerek binlerce yıl önceki ölüm tarihini hesaplayabiliriz.
+
+Kararsız çekirdekler kararlı hâle geçmek için üç temel ışıma yapar:
+- **Alfa ($\alpha$) bozunması:** Çekirdek bir $^4_2\text{He}$ parçacığı fırlatır ($Z \to Z-2$, $A \to A-4$).
+- **Beta ($\beta^-$) bozunması:** Bir nötron protona dönüşür ve elektron ($e^-$) ile antinötrino salar ($Z \to Z+1$, $A$ değişmez).
+- **Gama ($\gamma$) ışıması:** Uyarılmış çekirdek yüksek enerjili bir foton yayarak rahatlar ($Z$ ve $A$ **değişmez**!).
+
+<Callout type="formul" title="Radyoaktif Bozunma ve Yarı Ömür Yasası">
+$$
+N(t) = N_0 \left(\frac{1}{2}\right)^{t / T_{1/2}} = N_0 e^{-\lambda t} \qquad \left(T_{1/2} = \frac{\ln 2}{\lambda} \approx \frac{0{,}693}{\lambda}\right)
+$$
+Her bir $T_{1/2}$ süresi geçtiğinde kalan çekirdek sayısı tam **yarıya** iner: $100\% \to 50\% \to 25\% \to 12{,}5\% \dots$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: İki yarı ömürde tamamı bitmez!">
+Bir maddenin yarısı $1$ yarı ömürde bozunuyorsa, $2$ yarı ömürde **tamamı değil**, kalan yarının da yarısı bozunur — yani başlangıçtaki miktarın **$1/4$'ü ($\%25$)** hâlâ bozunmadan durur!
+</Callout>
+
+## Simülasyonla keşfet: 100 çekirdeğin rastgele bozunması
+
+Solda $100$ kararsız yeşil çekirdek, sağda ise kalan çekirdek sayısının canlı grafiği var. Şunları dene:
+
+1. **Yarı ömür $T_{1/2} = 2{,}0\ \text{s}$** iken simülasyonu izle: $t = 2\ \text{s}$'de yaklaşık $50$, $t = 4\ \text{s}$'de yaklaşık $25$ çekirdek kaldığını gör.
+2. **Sıfırla** düğmesine birkaç kez bas: her denemede hangi çekirdeğin önce patlayacağı tamamen rastgele değiştiği hâlde yeşil eğrinin hep mavi teorik eğriyi takip ettiğini fark et!
+
+<HalfLifeSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Tek bir çekirdeğin ne zaman bozunacağı kuantum mekaniği gereği tamamen rastgeledir; ancak çekirdek sayısı büyüdükçe topluluk kusursuz bir üstel bozunma ($N_0 (1/2)^{t/T_{1/2}}$) sergiler.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Bozunma hızı (Aktivite)">
+Bozunma hızı (aktivite) $A(t) = \left|\dfrac{dN}{dt}\right| = \lambda N(t) = A_0 e^{-\lambda t}$ ile verilir; SI birimi **Becquerel** ($1\ \text{Bq} = 1\ \text{bozunma/s}$)'dir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Radyoaktif örnekte kalan kütle">
+Başlangıç kütlesi $m_0 = 800\ \text{g}$ ve yarı ömrü $T_{1/2} = 4\ \text{gün}$ olan radyoaktif bir izotoptan $t = 12\ \text{gün}$ sonra kaç gram kalır?
+
+<Fragment slot="cozum">
+Geçen yarı ömür sayısını bulalım:
+$$
+n = \frac{t}{T_{1/2}} = \frac{12}{4} = 3\ \text{yarı ömür}
+$$
+Kalan kütle:
+$$
+m = m_0 \left(\frac{1}{2}\right)^3 = 800 \cdot \frac{1}{8} = 100\ \text{g}
+$$
+**Kontrol:** $800\ \text{g} \xrightarrow{4\text{ gün}} 400\ \text{g} \xrightarrow{8\text{ gün}} 200\ \text{g} \xrightarrow{12\text{ gün}} 100\ \text{g}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Alfa ($\alpha$), Beta ($\beta^-$) ve Gama ($\gamma$) ışımalarından hangisinde çekirdeğin proton sayısı ($Z$) ve kütle numarası ($A$) **değişmez**?"
+  options={["Yalnızca Alfa (α)", "Yalnızca Beta (β⁻)", "Yalnızca Gama (γ)", "Hepsinde değişir"]}
+  answer={2}
+  explanation="Gama ($\gamma$) ışıması yüksek enerjili bir fotondur; yüksüz ve kütlesiz olduğundan çekirdeğin proton ve nötron sayısını değiştirmez."
+/>
+
+<NumericQuestion
+  question="Başlangıçta $N_0 = 640$ radyoaktif çekirdek içeren bir örneğin yarı ömrü $T_{1/2} = 5\ \text{yıl}$dır. $15\ \text{yıl}$ sonra kaç çekirdek kalır?"
+  answer={80}
+  unit="çekirdek"
+  hint="$15 / 5 = 3$ yarı ömür: $640 \cdot (1/2)^3$."
+  explanation="$N = 640 / 2^3 = 640 / 8 = 80$ çekirdek."
+/>
+
+<NumericQuestion
+  question="Bir radyoaktif maddenin başlangıçtaki miktarının $1/16$'sına düşmesi için kaç yarı ömür geçmelidir?"
+  answer={4}
+  unit="yarı ömür"
+  hint="$(1/2)^n = 1/16 = (1/2)^4$"
+  explanation="$2^4 = 16$ olduğundan tam **$4$ yarı ömür** geçmelidir."
+/>
+
+## Özet
+
+- $\alpha$ bozunmasında $Z$ iki, $A$ dört azalır; $\beta^-$ bozunmasında $Z$ bir artar; $\gamma$ ışımasında $Z$ ve $A$ değişmez.
+- Yarı ömür yasası: $N(t) = N_0 (1/2)^{t/T_{1/2}}$.

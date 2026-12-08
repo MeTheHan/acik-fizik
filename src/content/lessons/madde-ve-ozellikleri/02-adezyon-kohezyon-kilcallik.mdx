@@ -1,0 +1,94 @@
+---
+title: Adezyon, Kohezyon, Yüzey Gerilimi ve Kılcallık
+description: Böcekler suyun üzerinde nasıl yürür, kağıt havlu suyu nasıl emer? Moleküller arası çekim kuvvetleri ve kılcallık.
+unit: madde-ve-ozellikleri
+order: 2
+duration: 14
+level: Temel
+objectives:
+  - Adezyon (yapışma) ve kohezyon (tutunma) kuvvetlerini günlük örneklerle ayırt etmek
+  - Yüzey geriliminin nedenini ve sıcaklıkla/deterjanla nasıl değiştiğini açıklamak
+  - Kılcal boruda sıvının yükselme/alçalma şartını ve boru yarıçapına ($h \propto 1/r$) bağlılığını yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import CapillarySim from '../../../components/sims/CapillarySim.astro';
+
+## Su neden camı ıslatır, cıva neden küre olup yuvarlanır?
+
+Maddelerin molekülleri arasında iki elektriksel çekim kuvveti yarışır:
+- **Kohezyon (Birbirini tutma):** Aynı cins moleküllerin birbirini çekmesidir. Su damlasının küresel kalmasını ve su yüzeyinin gergin bir zar gibi davranmasını (**yüzey gerilimi**) sağlar!
+- **Adezyon (Yapışma):** Farklı cins moleküllerin birbirini çekmesidir (yağmur damlasının cama yapışması, boyanın duvara tutunması).
+
+<Callout type="formul" title="Kılcallık ve Menisküs Kuralları">
+- **Adezyon > Kohezyon (Su–Cam):** Sıvı camı ıslatır, yüzey **içbükey (çukur)** olur ve ince boruda **yükselir**!
+- **Kohezyon > Adezyon (Cıva–Cam):** Sıvı camı ıslatmaz, yüzey **dışbükey (tümsek)** olur ve ince boruda **alçalır**!
+- Yükselme/alçalma miktarı borunun yarıçapıyla **ters orantılıdır**:
+$$
+h \propto \frac{1}{r}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Deterjan yüzey gerilimini ARTIRMAZ, AZALTIR!">
+Suya sabun veya deterjan eklemek ve suyu **ısıtmak**, su molekülleri arasındaki kohezyonu zayıflatır ve **yüzey gerilimini azaltır**! Çamaşırların sıcak ve deterjanlı suda daha iyi temizlenmesinin sebebi, suyun kumaş gözeneklerine kolayca sızabilmesidir.
+</Callout>
+
+## Simülasyonla keşfet: Su mu yükselir, cıva mı?
+
+Aşağıda bir sıvı kabına daldırılmış cam borunun yarıçapını ($r$) değiştirebilirsin. Şunları sırayla dene:
+
+1. **💧 Su** seçiliyken yarıçapı **$r = 3{,}0\ \text{mm}$**'den **$r = 0{,}5\ \text{mm}$**'ye indir: boru inceldikçe suyun nasıl hızla yukarı tırmandığını ($h \propto 1/r$) ve ucunun içbükey (çukur) olduğunu gör!
+2. **🪞 Cıva** düğmesine bas: cıva borunun içinde **alçalır** ve yüzeyi dışbükey (tümsek) olur!
+
+<CapillarySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Boru yarıçapı yarıya indiğinde sıvının yükselme veya alçalma miktarı ($|h|$) tam **iki katına** çıkar! Kılcallık olayı yerçekimine karşı çalışabildiği için kağıt havlu suyu emer ve dev ağaçlar suyu tepelerine taşır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Jurin Yasası">
+Yüzey gerilimi katsayısı $\gamma$, temas açısı $\theta$, sıvı yoğunluğu $\rho$ ve boru yarıçapı $r$ olan bir kılcal borudaki denge yüksekliği **Jurin Yasası** ile verilir: $h = \dfrac{2\gamma\cos\theta}{\rho g r}$. $\theta < 90^\circ$ için $\cos\theta > 0$ (yükselme), $\theta > 90^\circ$ için $\cos\theta < 0$ (alçalma) elde edilir.
+</Callout>
+
+<Example title="Çözümlü Örnek: İnce boruda kılcal yükselme">
+Yarıçapı $r_1 = 1{,}0\ \text{mm}$ olan bir cam boru suya daldırıldığında su boruda $h_1 = 15\ \text{mm}$ yükseliyor. Aynı suya yarıçapı $r_2 = 0{,}5\ \text{mm}$ olan bir cam boru daldırılırsa su kaç mm yükselir?
+
+<Fragment slot="cozum">
+Kılcallıkta $h \propto 1/r$ olduğundan $h_1 r_1 = h_2 r_2$:
+$$
+15 \cdot 1{,}0 = h_2 \cdot 0{,}5 \qquad \Rightarrow \qquad h_2 = \frac{15}{0{,}5} = 30\ \text{mm}
+$$
+**Kontrol:** Yarıçap yarıya indiği için yükseklik $2$ katına çıktı ($30\ \text{mm}$) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir cam boru içine konulan sıvının yüzeyi **dışbükey (tümsek)** görünüyorsa ve boruda **alçalıyorsa** aşağıdakilerden hangisi doğrudur?"
+  options={["Adezyon > Kohezyon (sıvı camı ıslatır)", "Kohezyon > Adezyon (sıvı camı ıslatmaz)", "Sıvı mutlaka sudur", "Yüzey gerilimi sıfırdır"]}
+  answer={1}
+  explanation="Cıva gibi **Kohezyon > Adezyon** olan sıvılar camı ıslatmaz, tümsek yüzey oluşturur ve kılcal boruda alçalır."
+/>
+
+<NumericQuestion
+  question="Yarıçapı $r = 2\ \text{mm}$ olan cam boruda $10\ \text{mm}$ yükselen bir sıvı, yarıçapı $r = 0{,}5\ \text{mm}$ olan özdeş cam boruda kaç mm yükselir?"
+  answer={40}
+  unit="mm"
+  hint="$h_1 r_1 = h_2 r_2$"
+  explanation="$h_2 = 10 \cdot (2 / 0{,}5) = 40\ \text{mm}$."
+/>
+
+<NumericQuestion
+  question="Yüzey gerilimi katsayısı $\gamma = 0{,}07\ \text{N/m}$ olan su yüzeyinde $L = 0{,}1\ \text{m}$ uzunluğundaki ince bir tele tek taraftan etki eden yüzey gerilimi kuvveti ($F = \gamma L$) kaç mN'dur? ($1\ \text{N} = 1000\ \text{mN}$)"
+  answer={7}
+  unit="mN"
+  hint="$F = 0{,}07 \cdot 0{,}1\ \text{N}$, sonra $1000$ ile çarp."
+  explanation="$F = 0{,}007\ \text{N} = 7\ \text{mN}$."
+/>
+
+## Özet
+
+- **Kohezyon:** Aynı cins moleküllerin çekimi (yüzey gerilimi). **Adezyon:** Farklı cinslerin yapışması.
+- Kılcallıkta $h \propto 1/r$: boru inceldikçe etki büyür.

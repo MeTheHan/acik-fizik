@@ -1,0 +1,148 @@
+---
+title: Konum, Yer Değiştirme ve Hız
+description: Hareketi tanımlamanın ilk adımı — bir cismin nerede olduğunu, ne kadar yer değiştirdiğini ve ne kadar hızlı gittiğini anlatmak.
+unit: kinematik
+order: 1
+duration: 12
+level: Temel
+objectives:
+  - Konum, alınan yol ve yer değiştirme arasındaki farkı açıklamak
+  - Skaler ve vektörel büyüklükleri ayırt etmek
+  - Ortalama sürat ile ortalama hızı hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+
+## Hareketi tanımlamak için bir referans gerekir
+
+“Okul evimin 2 km doğusunda” dediğinde aslında üç şey söylüyorsun: bir **başlangıç noktası** (evin), bir **mesafe** (2 km) ve bir **yön** (doğu). Fizikte bir cismin yerini belirtmek için de aynen böyle bir **referans noktası** (orijin) ve bir **yön** seçeriz.
+
+Bir doğru üzerinde hareket eden bir cismin **konumu** $x$, orijine göre nerede olduğunu gösterir. Orijinin sağı genellikle pozitif ($+$), solu negatif ($-$) kabul edilir.
+
+<Callout type="not">
+Orijini nereye koyacağın tamamen senin seçimin! Fizik yasaları seçtiğin referans noktasına göre değişmez; sadece sayılar değişir. Problemi en kolay hâle getiren seçimi yap.
+</Callout>
+
+## Alınan yol mu, yer değiştirme mi?
+
+Bu ikisi günlük hayatta karıştırılır ama fizikte çok farklıdır:
+
+- **Alınan yol** (mesafe): Cismin izlediği yolun toplam uzunluğu. Yönü yoktur, her zaman pozitiftir. → **Skaler** büyüklük.
+- **Yer değiştirme** $\Delta x$: Son konum ile ilk konum arasındaki fark. Yönü vardır. → **Vektörel** büyüklük.
+
+$$
+\Delta x = x_{son} - x_{ilk}
+$$
+
+Örneğin bir koşucu 400 m'lik pistte tam bir tur atarsa **alınan yol 400 m**, ama başladığı yere döndüğü için **yer değiştirmesi 0** olur!
+
+<Callout type="dikkat" title="Sık yapılan hata: Alınan yol ile yer değiştirme aynı değildir!">
+Dairesel bir pistte tam bir tur atan koşucunun aldığı yol $400\ \text{m}$'dir, ama başladığı noktaya döndüğü için **yer değiştirmesi $0\ \text{m}$** ve **ortalama hızı $0\ \text{m/s}$**'dir!
+</Callout>
+
+<Callout type="ipucu" title="Skaler mi, vektör mü?">
+Bir büyüklüğü tam olarak anlatmak için yön de söylemen gerekiyorsa o bir **vektördür** (yer değiştirme, hız, ivme, kuvvet). Sadece sayı ve birim yetiyorsa **skalerdir** (kütle, zaman, sıcaklık, alınan yol, sürat).
+</Callout>
+
+<Quiz
+  question="Bir öğrenci evinden çıkıp 300 m doğudaki markete gidiyor, sonra 100 m batıdaki kırtasiyeye yürüyor. Yer değiştirmesi nedir?"
+  options={["400 m doğu", "200 m doğu", "200 m batı", "100 m batı"]}
+  answer={1}
+  explanation="Doğuyu pozitif alırsak: $\Delta x = +300 - 100 = +200$ m, yani 200 m doğu. Alınan yol ise $300 + 100 = 400$ m'dir."
+/>
+
+## Sürat ve hız
+
+Ne kadar hızlı gittiğimizi anlatmak için de benzer bir ayrım var:
+
+<Callout type="formul" title="Yer Değiştirme, Ortalama Sürat ve Ortalama Hız">
+$$
+\Delta x = x_{\text{son}} - x_{\text{ilk}}, \qquad \text{ortalama sürat} = \frac{\text{alınan yol}}{\Delta t}, \qquad \bar{v} = \frac{\Delta x}{\Delta t}
+$$
+SI birim dönüşümü: $1\ \text{m/s} = 3{,}6\ \text{km/sa} \implies 72\ \text{km/sa} = 20\ \text{m/s}$.
+</Callout>
+
+<Example title="Çözümlü Örnek: Okul yolu">
+Ayşe evinden okuluna doğru 600 m'yi 5 dakikada yürüyor, sonra unuttuğu kitabı almak için 200 m geri dönüyor ve bu da 3 dakika sürüyor. Ayşe'nin bu 8 dakikalık hareketteki ortalama süratini ve ortalama hızını bulunuz.
+
+<Fragment slot="cozum">
+**1. Birimleri SI'ya çevir:** $\Delta t = 8\ \text{dk} = 480\ \text{s}$
+
+**2. Alınan yol:** $600 + 200 = 800$ m
+
+**3. Yer değiştirme** (okul yönü $+$): $\Delta x = +600 - 200 = +400$ m
+
+**4. Hesapla:**
+
+$$
+\text{ortalama sürat} = \frac{800}{480} \approx 1{,}67\ \text{m/s}
+\qquad
+\bar{v} = \frac{+400}{480} \approx +0{,}83\ \text{m/s}
+$$
+
+Ortalama hız, okul yönünde yaklaşık 0,83 m/s'dir. Geri dönüş yaptığı için hızın büyüklüğü süratten küçük çıktı. ✓
+</Fragment>
+</Example>
+
+## Anlık hız
+
+Ortalama hız tüm yolculuğun özetidir; ama arabanın hız göstergesi **o andaki** hızı gösterir. **Anlık hız**, zaman aralığını çok çok küçük aldığımızda ortalama hızın yaklaştığı değerdir:
+
+$$
+v = \lim_{\Delta t \to 0} \frac{\Delta x}{\Delta t} = \frac{dx}{dt}
+$$
+
+<Callout type="not" title="Üniversite öğrencileri için">
+Anlık hız, konumun zamana göre **türevidir**. Grafikte ise $x$–$t$ eğrisine o noktada çizilen **teğetin eğimidir**. Lise öğrencileri için: $x$–$t$ grafiğinin eğimi hızı verir — bu fikir yeterlidir!
+</Callout>
+
+## Konum–zaman grafiği
+
+Sabit hızla giden bir cismin $x$–$t$ grafiği bir **doğrudur** ve bu doğrunun **eğimi hızı** verir:
+
+- Eğim pozitif → cisim $+$ yönde gidiyor
+- Eğim negatif → cisim $-$ yönde gidiyor
+- Eğim sıfır (yatay doğru) → cisim duruyor
+
+Aşağıdaki simülasyonda şunları sırayla dene:
+
+1. **İvme ($a$)** değerini **$0\ \text{m/s}^2$** yap ve başlangıç hızını $v_0 = 5\ \text{m/s}$ seç.
+2. Başlat'a bas ve $x$–$t$ grafiğinin dümdüz bir doğru çizdiğini gör.
+3. Şimdi başlangıç hızını $v_0 = 10\ \text{m/s}$ yap: $x$–$t$ doğrusunun **eğimi** nasıl değişti?
+
+import MotionSim from '../../../components/sims/MotionSim.astro';
+
+<MotionSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+İvme sıfırken hız sabit kalır ve $x$–$t$ grafiği düz bir doğru olur. Hız büyüdükçe bu doğrunun eğimi dikleşir; çünkü $x$–$t$ grafiğinin eğimi doğrudan **hızı** verir!
+</Callout>
+
+<NumericQuestion
+  question="Bir otomobil 90 km/sa sabit hızla gidiyor. Bu hız kaç m/s'dir?"
+  answer={25}
+  unit="m/s"
+  hint="km/sa'i m/s'ye çevirmek için 3,6'ya böl."
+  explanation="$90 / 3{,}6 = 25$ m/s"
+/>
+
+<NumericQuestion
+  question="Bir bisikletli $t = 2$ s anında $x = 10$ m'de, $t = 6$ s anında $x = 34$ m'de bulunuyor. Bu aralıktaki ortalama hızı kaç m/s'dir?"
+  answer={6}
+  unit="m/s"
+  hint="$\bar{v} = \Delta x / \Delta t$"
+  explanation="$\bar{v} = \dfrac{34 - 10}{6 - 2} = \dfrac{24}{4} = 6$ m/s"
+/>
+
+## Özet
+
+| Büyüklük | Tür | Tanım | Birim |
+|---|---|---|---|
+| Alınan yol | Skaler | İzlenen yolun uzunluğu | m |
+| Yer değiştirme $\Delta x$ | Vektör | $x_{son} - x_{ilk}$ | m |
+| Ortalama sürat | Skaler | yol / süre | m/s |
+| Ortalama hız $\bar{v}$ | Vektör | $\Delta x / \Delta t$ | m/s |
+| Anlık hız $v$ | Vektör | $x$–$t$ grafiğinin eğimi | m/s |

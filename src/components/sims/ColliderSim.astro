@@ -1,0 +1,154 @@
+---
+// CERN LHC Parçacık Çarpıştırıcı Dedektörü ve Higgs Bozonu (H → γγ) İmzası
+---
+
+<af-collider class="widget">
+  <div class="widget-header">💥 Simülasyon: CERN LHC Dedektörü ve Higgs Bozonu Olayı</div>
+  <div class="widget-body">
+    <canvas aria-label="CERN parçacık dedektöründe manyetik alanda bükülen parçacık izleri ve Higgs bozunumu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Çarpışma enerjisi √s <output data-for="E" data-unit=" TeV"></output></label>
+        <input type="range" name="E" min="1" max="14" step="1" value="13" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-act="boom">💥 Protonları Çarpıştır!</button>
+      <button type="button" class="btn-sm" data-act="higgs">✨ Higgs Olayı (H → γγ)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Enerji √s = <b data-r="E">13</b> TeV</span>
+      <span class="readout">Parçacık izi: <b data-r="trk">18</b></span>
+      <span class="readout">Tespit: <b data-r="ev">Higgs Adayı (125 GeV)</b></span>
+    </div>
+    <p class="sim-note">Dedektördeki güçlü manyetik alan <b>+</b> ve <b>−</b> yüklü parçacıkları zıt yönlere büker (kıvrık mavi/kırmızı izler). Yüksüz <b>fotonlar (γ)</b> ise dümdüz sarı çizgiyle kalorimetreye çarpar — 2012'de Higgs bozonu işte bu çift foton imzasıyla keşfedildi!</p>
+  </div>
+</af-collider>
+
+<script>
+  import { fitCanvas, themeColors, bindRange } from '../../scripts/canvas';
+
+  type Track = { ang: number; curv: number; len: number; col: string; isPhoton?: boolean };
+
+  class AfCollider extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const EIn = bindRange(this, 'E', () => {}, 0);
+
+      let tracks: Track[] = [];
+      let prog = 0;
+      let eventName = 'Standart Proton Çarpışması';
+
+      const trigger = (forceHiggs: boolean) => {
+        const E = EIn();
+        const count = Math.min(28, 8 + Math.round(E * 1.4));
+        tracks = [];
+        for (let i = 0; i < count; i++) {
+          const sign = Math.random() < 0.5 ? 1 : -1;
+          tracks.push({
+            ang: Math.random() * Math.PI * 2,
+            curv: sign * (0.25 + Math.random() * 0.7),
+            len: 0.55 + Math.random() * 0.42,
+            col: sign > 0 ? '#ff6b6b' : '#4dabf7',
+          });
+        }
+        const isHiggs = forceHiggs || (E >= 8 && Math.random() < 0.45);
+        if (isHiggs) {
+          const a0 = Math.random() * Math.PI;
+          tracks.push({ ang: a0, curv: 0, len: 0.88, col: '#ffd43b', isPhoton: true });
+          tracks.push({ ang: a0 + Math.PI + (Math.random() - 0.5) * 0.35, curv: 0, len: 0.88, col: '#ffd43b', isPhoton: true });
+          eventName = '✨ Higgs Bozonu (H → γγ, 125 GeV)!';
+        } else {
+          eventName = 'Kuark–Gluon Jet Çarpışması';
+        }
+        prog = 0;
+      };
+
+      this.querySelector('[data-act="boom"]')?.addEventListener('click', () => trigger(false));
+      this.querySelector('[data-act="higgs"]')?.addEventListener('click', () => trigger(true));
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      trigger(true);
+
+      const tick = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+        prog = Math.min(1, prog + 0.045);
+
+        ctx.fillStyle = '#0b1020';
+        ctx.fillRect(0, 0, W, H);
+
+        const cx = W / 2, cy = H / 2;
+        const maxR = Math.min(W, H) * 0.44;
+
+        // Dedektör katmanları (İzleyici, ECAL, HCAL, Müon)
+        const rings = [
+          { r: maxR, col: 'rgba(148,163,184,0.14)', lbl: 'Müon Dedektörü' },
+          { r: maxR * 0.74, col: 'rgba(59,130,246,0.14)', lbl: 'Kalorimetre' },
+          { r: maxR * 0.46, col: 'rgba(16,185,129,0.12)', lbl: 'İzleyici (B alanı)' },
+        ];
+        for (const rg of rings) {
+          ctx.fillStyle = rg.col;
+          ctx.strokeStyle = 'rgba(203,213,225,0.22)';
+          ctx.lineWidth = 1;
+          ctx.beginPath(); ctx.arc(cx, cy, rg.r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        }
+
+        // Parçacık izleri
+        for (const tr of tracks) {
+          ctx.strokeStyle = tr.col;
+          ctx.lineWidth = tr.isPhoton ? 3 : 1.6;
+          if (tr.isPhoton) ctx.setLineDash([5, 3]);
+          ctx.beginPath();
+          const steps = 22;
+          for (let s = 0; s <= steps; s++) {
+            const u = (s / steps) * prog;
+            const r = u * tr.len * maxR;
+            const a = tr.ang + tr.curv * u * u;
+            const px = cx + Math.cos(a) * r;
+            const py = cy + Math.sin(a) * r;
+            s ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+          ctx.setLineDash([]);
+        }
+
+        // Çarpışma parlaması
+        ctx.fillStyle = '#fff';
+        ctx.beginPath(); ctx.arc(cx, cy, 4 + (1 - prog) * 8, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '11px system-ui'; ctx.textAlign = 'left';
+        ctx.fillText('Kıvrık Mavi/Kırmızı: Yüklü parçacıklar · Düz Sarı: Foton (γ)', 12, 16);
+
+        out('E').textContent = String(Math.round(EIn()));
+        out('trk').textContent = String(tracks.length);
+        out('ev').textContent = eventName;
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-collider')) customElements.define('af-collider', AfCollider);
+</script>
+
+<style>
+  af-collider { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

@@ -1,0 +1,136 @@
+---
+title: Seri ve Paralel Devreler
+description: Evindeki bir ampul patlayınca diğer odaların ışıkları neden sönmez? Seri ve paralel bağlantıların matematiği.
+unit: elektrik
+order: 3
+duration: 18
+level: Orta
+objectives:
+  - Seri bağlı dirençlerde eşdeğer direnci ($R_{\text{eş}} = R_1 + R_2$) ve gerilim paylaşımını hesaplamak
+  - Paralel bağlı dirençlerde eşdeğer direnci ($1/R_{\text{eş}} = 1/R_1 + 1/R_2$) ve akım bölünmesini hesaplamak
+  - Evlerdeki elektrik tesisatının neden paralel bağlandığını açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import SeriesParallelSim from '../../../components/sims/SeriesParallelSim.astro';
+
+## Eski yılbaşı ışıkları neden tek bir ampulde sönerdi?
+
+Eski tip yılbaşı ışıklarında tek bir küçük ampul yandığında bütün dizinin birden karardığını görmüşsündür. Ama evinin mutfağındaki lamba patladığında salondaki televizyon ve buzdolabı çalışmaya devam eder!
+
+Bu iki devrenin arasındaki fark, elemanların **seri** mi yoksa **paralel** mi bağlandığıdır.
+
+## 1. Seri bağlantı (Tek yol)
+
+Dirençler uç uca, **tek bir yol** üzerinde bağlanır:
+- **Akım her yerde aynıdır:** $I_{\text{top}} = I_1 = I_2$
+- **Gerilim paylaşılır:** $V_{\text{top}} = V_1 + V_2$ (büyük dirence büyük gerilim düşer)
+- **Eşdeğer direnç artar:**
+
+<Callout type="formul" title="Seri Bağlı Dirençler">
+$$
+R_{\text{eş}} = R_1 + R_2 + \dots
+$$
+</Callout>
+
+## 2. Paralel bağlantı (Çoklu şerit)
+
+Dirençlerin ikişer ucu aynı düğümlere bağlanır — tıpkı otobandaki yan yana şeritler gibi!
+- **Her koldaki gerilim aynıdır:** $V_1 = V_2 = V_{\text{pil}}$
+- **Ana kol akımı kollara bölünür:** $I_{\text{top}} = I_1 + I_2$ (küçük dirençli koldan **daha büyük akım** geçer!)
+- **Eşdeğer direnç KÜÇÜLÜR!** (Yeni bir şerit açmak trafiği rahatlatır):
+
+<Callout type="formul" title="Paralel Bağlı Dirençler">
+$$
+\frac{1}{R_{\text{eş}}} = \frac{1}{R_1} + \frac{1}{R_2} + \dots
+$$
+İki direnç için pratik kısa yol:
+$$
+R_{\text{eş}} = \frac{R_1 \cdot R_2}{R_1 + R_2}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Paralel direnç eklemek toplam direnci artırmaz!">
+Paralel bir devreye yeni bir direnç eklediğinde eşdeğer direnç **her zaman azalır** ($R_{\text{eş}}$, en küçük dirençten bile daha küçüktür!). Bu yüzden aynı uzatma kablosuna çok fazla cihaz (paralel) takarsan ana koldan geçen toplam akım aşırı yükselir ve sigorta atar!
+</Callout>
+
+## Simülasyonla keşfet: 1. Ampulü patlat!
+
+Aşağıdaki devrede aynı iki ampulü ($R_1 = 6\ \Omega$, $R_2 = 6\ \Omega$, $12\ \text{V}$) tek tıkla **Seri** veya **Paralel** bağlayabilirsin. Şunları sırayla dene:
+
+1. **🔗 Seri bağla** seçiliyken ampullerin parlaklığına ve $R_{\text{eş}}$ değerine ($12\ \Omega$) bak. Şimdi **💥 1. Ampulü patlat!** düğmesine bas — 2. ampule ne oldu?
+2. 1. ampulü tamir et, şimdi **⚡ Paralel bağla** düğmesine bas. Aynı piller ve aynı ampullerle **parlaklık neden katbekat arttı**? $R_{\text{eş}}$ kaça düştü?
+3. Paralel moddayken tekrar **💥 1. Ampulü patlat!** düğmesine bas. 2. ampulün akımı ve parlaklığı değişti mi? 🤔
+
+<SeriesParallelSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Paralel devrede her ampul doğrudan $12\ \text{V}$ gerilim alır (seride ise $6\ \text{V} + 6\ \text{V}$ paylaşmışlardı!), bu yüzden paralel bağlı ampuller çok daha parlak yanar — ama pil de daha hızlı biter çünkü ana kol akımı $4$ kat büyüktür! Ayrıca paralelde 1. ampul patlasa bile 2. ampul kendi bağımsız yolundan yanmaya devam eder. Ev tesisatının paralel olmasının sebebi işte budur.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kirchhoff Yasaları">
+Karmaşık (ne saf seri ne saf paralel) devreler **Kirchhoff'un iki yasası** ile çözülür:
+1. **Düğüm (Akım) Yasası (yükün korunumu):** Bir düğüme giren akımların toplamı çıkanlara eşittir: $\sum I_{\text{giren}} = \sum I_{\text{çıkan}}$.
+2. **İlmek (Gerilim) Yasası (enerjinin korunumu):** Kapalı bir ilmek boyunca potansiyel değişimlerinin toplamı sıfırdır: $\sum \Delta V = 0$.
+</Callout>
+
+<Example title="Çözümlü Örnek: Paralel bağlı iki direnç">
+$R_1 = 6\ \Omega$ ve $R_2 = 3\ \Omega$ dirençleri $12\ \text{V}$'luk bir pile **paralel** bağlanıyor.
+
+(a) Eşdeğer direnci ($R_{\text{eş}}$), (b) her koldan geçen akımları ($I_1, I_2$) ve (c) ana kol akımını ($I_{\text{top}}$) bulunuz.
+
+<Fragment slot="cozum">
+**(a) Eşdeğer direnç:**
+$$
+R_{\text{eş}} = \frac{R_1 \cdot R_2}{R_1 + R_2} = \frac{6 \cdot 3}{6 + 3} = \frac{18}{9} = 2\ \Omega
+$$
+(Dikkat: $2\ \Omega$, en küçük direnç olan $3\ \Omega$'dan bile küçük!)
+
+**(b) Kol akımları** (her kolda $V = 12\ \text{V}$):
+$$
+I_1 = \frac{12}{6} = 2\ \text{A} \qquad\qquad I_2 = \frac{12}{3} = 4\ \text{A}
+$$
+
+**(c) Ana kol akımı:**
+$$
+I_{\text{top}} = I_1 + I_2 = 2 + 4 = 6\ \text{A}
+$$
+
+**Kontrol:** Ohm yasasıyla $I_{\text{top}} = V / R_{\text{eş}} = 12 / 2 = 6\ \text{A}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Evdeki aynı üçlü prize paralel olarak çalışan bir fırın ve bir ütüye ek olarak bir elektrikli ısıtıcı daha takıldığında, prizin ana kablosundaki eşdeğer direnç ve toplam akım nasıl değişir?"
+  options={["Eşdeğer direnç artar, akım azalır", "Eşdeğer direnç azalır, akım artar", "İkisi de değişmez", "Eşdeğer direnç artar, akım artar"]}
+  answer={1}
+  explanation="Paralel yeni bir kol eklemek **eşdeğer direnci azaltır**, dolayısıyla ana koldan çekilen **toplam akımı artırır** (aşırı yüklenmede sigortanın atma sebebi budur)."
+/>
+
+<NumericQuestion
+  question="$4\ \Omega$ ve $8\ \Omega$ değerindeki iki direnç $24\ \text{V}$'luk bir pile **seri** bağlanıyor. Devreden geçen akım kaç Amper'dir?"
+  answer={2}
+  unit="A"
+  hint="Seride $R_{\text{eş}} = R_1 + R_2$, sonra $I = V / R_{\text{eş}}$."
+  explanation="$R_{\text{eş}} = 4 + 8 = 12\ \Omega \Rightarrow I = \dfrac{24}{12} = 2\ \text{A}$."
+/>
+
+<NumericQuestion
+  question="$12\ \Omega$ ve $4\ \Omega$ değerindeki iki direnç birbirine **paralel** bağlanıyor. Eşdeğer direnç kaç Ohm'dur?"
+  answer={3}
+  unit="Ω"
+  hint="$R_{\text{eş}} = \dfrac{R_1 \cdot R_2}{R_1 + R_2}$"
+  explanation="$R_{\text{eş}} = \dfrac{12 \cdot 4}{12 + 4} = \dfrac{48}{16} = 3\ \Omega$."
+/>
+
+## Özet
+
+| Özellik | Seri Bağlantı | Paralel Bağlantı |
+|---|---|---|
+| Akım | Her elemanda eşit ($I_1 = I_2$) | Kollara bölünür ($I_{\text{top}} = I_1 + I_2$) |
+| Gerilim | Paylaşılır ($V_{\text{top}} = V_1 + V_2$) | Her kolda eşit ($V_1 = V_2 = V$) |
+| Eşdeğer direnç | $R_1 + R_2$ (artar) | $\frac{R_1 R_2}{R_1 + R_2}$ (azalır) |
+| Biri bozulursa | Hepsi söner | Diğerleri çalışmaya devam eder |

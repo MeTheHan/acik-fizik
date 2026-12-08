@@ -1,0 +1,163 @@
+---
+import { url } from '../utils/paths';
+const indexUrl = url('/search-index.json');
+---
+
+<dialog id="af-search-dialog" class="search-dialog" data-index={indexUrl} aria-label="Site içi arama">
+  <div class="search-box">
+    <div class="search-head">
+      <span aria-hidden="true">🔍</span>
+      <input id="af-search-input" type="search" placeholder="Ders, formül veya simülasyon ara… (ör. Snell, Carnot, Ohm)" autocomplete="off" />
+      <kbd>ESC</kbd>
+    </div>
+    <ul id="af-search-results" class="search-results"></ul>
+    <div class="search-foot">İpucu: Herhangi bir sayfada <kbd>Ctrl</kbd>+<kbd>K</kbd> ile açabilirsin.</div>
+  </div>
+</dialog>
+
+<script>
+  type Item = { kind: string; icon: string; title: string; desc: string; href: string };
+  const dialog = document.getElementById('af-search-dialog') as HTMLDialogElement | null;
+  const input = document.getElementById('af-search-input') as HTMLInputElement | null;
+  const list = document.getElementById('af-search-results') as HTMLUListElement | null;
+  let cache: Item[] | null = null;
+
+  const norm = (s: string) =>
+    s.toLocaleLowerCase('tr-TR').normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/ı/g, 'i');
+
+  const load = async () => {
+    if (cache) return cache;
+    const res = await fetch(dialog!.dataset.index!);
+    cache = await res.json();
+    return cache!;
+  };
+
+  const render = (items: Item[], q: string) => {
+    if (!list) return;
+    if (!items.length) {
+      list.innerHTML = `<li class="empty">“${q.replace(/</g, '&lt;')}” için sonuç bulunamadı.</li>`;
+      return;
+    }
+    list.innerHTML = items
+      .slice(0, 12)
+      .map(
+        (it) =>
+          `<li><a href="${it.href}"><span class="s-icon">${it.icon}</span><span class="s-body"><strong>${it.title}</strong><small>${it.desc}</small></span><span class="badge">${it.kind}</span></a></li>`,
+      )
+      .join('');
+  };
+
+  const openSearch = async () => {
+    if (!dialog || !input) return;
+    dialog.showModal();
+    input.value = '';
+    input.focus();
+    const items = await load();
+    render(items.slice(0, 8), '');
+  };
+
+  document.querySelectorAll('[data-open-search]').forEach((b) => b.addEventListener('click', openSearch));
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+      e.preventDefault();
+      if (dialog?.open) dialog.close();
+      else openSearch();
+    }
+  });
+  dialog?.addEventListener('click', (e) => {
+    if (e.target === dialog) dialog.close();
+  });
+  input?.addEventListener('input', async () => {
+    const q = input.value.trim();
+    const items = await load();
+    if (!q) { render(items.slice(0, 8), ''); return; }
+    const nq = norm(q);
+    const hits = items.filter((it) => norm(it.title + ' ' + it.desc + ' ' + it.kind).includes(nq));
+    render(hits, q);
+  });
+</script>
+
+<style>
+  .search-dialog {
+    padding: 0;
+    border: none;
+    border-radius: 16px;
+    background: transparent;
+    width: min(620px, 92vw);
+    margin-top: 10vh;
+    overflow: visible;
+  }
+  .search-dialog::backdrop {
+    background: rgba(10, 15, 30, 0.55);
+    backdrop-filter: blur(4px);
+  }
+  .search-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+  }
+  .search-head {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8rem 1rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .search-head input {
+    flex: 1;
+    border: none;
+    background: transparent;
+    color: var(--text);
+    font: inherit;
+    font-size: 1rem;
+    outline: none;
+  }
+  kbd {
+    font-size: 0.72rem;
+    padding: 0.15em 0.45em;
+    border-radius: 6px;
+    border: 1px solid var(--border);
+    background: var(--surface-2);
+    color: var(--text-muted);
+  }
+  .search-results {
+    list-style: none;
+    margin: 0;
+    padding: 0.4rem;
+    max-height: 55vh;
+    overflow: auto;
+    display: grid;
+    gap: 2px;
+  }
+  .search-results :global(a) {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    color: var(--text);
+  }
+  .search-results :global(a:hover) {
+    background: var(--primary-soft);
+    text-decoration: none;
+  }
+  .search-results :global(.s-icon) { font-size: 1.35rem; flex: none; }
+  .search-results :global(.s-body) { flex: 1; display: flex; flex-direction: column; min-width: 0; }
+  .search-results :global(.s-body small) {
+    color: var(--text-muted);
+    font-size: 0.82rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .search-results :global(.empty) { padding: 1.2rem; text-align: center; color: var(--text-muted); }
+  .search-foot {
+    padding: 0.55rem 1rem;
+    border-top: 1px solid var(--border);
+    background: var(--surface-2);
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+</style>

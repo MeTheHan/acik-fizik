@@ -1,0 +1,135 @@
+---
+title: Kinetik Enerji ve İş–Enerji Teoremi
+description: Hareketin enerjisi nedir? Neden hız iki katına çıktığında fren mesafesi dört katına çıkar?
+unit: is-ve-enerji
+order: 2
+duration: 15
+level: Temel
+objectives:
+  - Kinetik enerjiyi ($E_k = \frac{1}{2}mv^2$) hesaplamak
+  - İş–enerji teoremini ($W_{net} = \Delta E_k$) kullanarak hız ve mesafe problemleri çözmek
+  - Hız ile durma mesafesi arasındaki karesel ilişkiyi açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BrakingSim from '../../../components/sims/BrakingSim.astro';
+
+## Hareketin enerjisi: Kinetik enerji
+
+Hareket eden her cisim iş yapabilme kapasitesine sahiptir — hareketli bir çekiç çiviyi tahtaya çakar, rüzgâr türbin kanatlarını döndürür. Cismin **hareketinden dolayı** sahip olduğu enerjiye **kinetik enerji ($E_k$)** denir:
+
+<Callout type="formul" title="Kinetik Enerji">
+$$
+E_k = \frac{1}{2} m v^2
+$$
+- Skaler bir büyüklüktür ve **asla negatif olamaz** ($E_k \ge 0$).
+- Birimi **Joule (J)**'dür ($1\ \text{J} = 1\ \text{kg}\cdot\text{m}^2/\text{s}^2$).
+</Callout>
+
+Dikkat et: Kinetik enerji kütle ile doğru, **hızın karesiyle** doğru orantılıdır! Yani hızın $2$ katına çıkarsa kinetik enerjin **$4$ katına**, hızın $3$ katına çıkarsa kinetik enerjin **$9$ katına** çıkar!
+
+## İş–Enerji Teoremi
+
+Sabit bir $F_{net}$ kuvveti $m$ kütleli bir cismi $d$ yolu boyunca ivmelendirsin. Kinematikten $v^2 - v_0^2 = 2ad$ ve Newton'un 2. yasasından $a = F_{net}/m$ olduğunu biliyoruz. Yerine yazarsak:
+
+$$
+v^2 - v_0^2 = 2 \frac{F_{net}}{m} d \qquad \Rightarrow \qquad F_{net} d = \frac{1}{2} m v^2 - \frac{1}{2} m v_0^2
+$$
+
+Sol taraf tam olarak **net iş ($W_{net}$)**, sağ taraf ise **kinetik enerjideki değişim ($\Delta E_k$)**'dir!
+
+<Callout type="formul" title="İş–Enerji Teoremi">
+Bir cisim üzerine yapılan **net iş**, cismin kinetik enerjisindeki değişime eşittir:
+$$
+W_{net} = \Delta E_k = E_{k,\text{son}} - E_{k,\text{ilk}} = \frac{1}{2}mv^2 - \frac{1}{2}mv_0^2
+$$
+</Callout>
+
+Bu teorem sadece sabit kuvvette değil, **değişken kuvvetlerde ve eğri yörüngelerde de** geçerlidir!
+
+<Callout type="not" title="Üniversite öğrencileri için: Teoremin genel ispatı">
+$$
+W_{net} = \int_{x_1}^{x_2} m\frac{dv}{dt}\,dx = \int_{v_1}^{v_2} m v\,dv = \frac{1}{2}mv_2^2 - \frac{1}{2}mv_1^2 = \Delta E_k
+$$
+Burada $dx = v\,dt$ dönüşümü kullanılmıştır. Bu sonuç zamanı hiç hesaplamadan hız değişimini bulmamızı sağlar.
+</Callout>
+
+## Trafik güvenliği: Neden hız sınırları hayati?
+
+Bir arabanın frenleri yaklaşık sabit bir $f$ sürtünme kuvveti uygular. Araba durana kadar frenlerin yaptığı negatif iş, arabanın tüm kinetik enerjisini sıfırlamalıdır:
+
+$$
+-f \cdot d_{fren} = 0 - \frac{1}{2} m v^2 \qquad \Rightarrow \qquad d_{fren} = \frac{m v^2}{2 f}
+$$
+
+Yani hızını $50\ \text{km/sa}$'ten $100\ \text{km/sa}$'e (iki katına) çıkardığında fren mesafen iki katına değil, **DÖRT katına** çıkar!
+
+Buna inanmıyor musun? Aşağıda iki araç aynı anda frene basıyor. Şunları sırayla dene:
+
+1. Mavi araç $50\ \text{km/sa}$, kırmızı araç $100\ \text{km/sa}$ (iki katı) hızdayken **Fren!** düğmesine bas ve durma mesafelerini karşılaştır!
+2. Yolu **ıslak** ve **buzlu** yaparak sürtünme azaldığında fren mesafesinin nasıl uzadığını izle.
+
+<BrakingSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Hız $2$ katına çıktığında kinetik enerji ($E_k = \frac{1}{2}mv^2$) tam **$4$ katına** çıkar; bu yüzden aynı fren kuvvetiyle durma mesafesi $2$ değil, tam **$4$ katına** çıkar!
+</Callout>
+
+<Callout type="dikkat" title="Gerçek hayatta daha da uzun!">
+Bu simülasyon yalnızca **fren mesafesini** gösterir. Gerçekte sürücünün tehlikeyi görüp frene basması yaklaşık 1 saniye sürer (**tepki süresi**). 100 km/sa hızda araç bu 1 saniyede frene hiç basılmadan yaklaşık 28 metre daha yol alır!
+</Callout>
+
+<Example title="Çözümlü Örnek: Sürtünmeli zeminde duran kutu">
+$2\ \text{kg}$ kütleli bir kutu yatay zeminde $10\ \text{m/s}$ hızla fırlatılıyor. Kutu ile zemin arasındaki sabit sürtünme kuvveti $5\ \text{N}$ olduğuna göre kutu kaç metre kaydıktan sonra durur?
+
+<Fragment slot="cozum">
+**1. İlk ve son kinetik enerji:**
+$$
+E_{k,\text{ilk}} = \frac{1}{2}(2)(10)^2 = 100\ \text{J}, \qquad E_{k,\text{son}} = 0\ \text{J}
+$$
+
+**2. Net iş:** Yatayda tek kuvvet sürtünmedir ve harekete zıttır:
+$$
+W_{net} = -f \cdot d = -5d
+$$
+
+**3. İş–enerji teoremi ($W_{net} = \Delta E_k$):**
+$$
+-5d = 0 - 100 \qquad \Rightarrow \qquad d = \frac{100}{5} = 20\ \text{m}
+$$
+
+Ne ivme ne de zaman hesaplamadan tek adımda çözdük! **Kontrol:** $5\ \text{N} \cdot 20\ \text{m} = 100\ \text{J} = E_{k,\text{ilk}}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir cismin hızı $3$ katına çıkarılırsa kinetik enerjisi kaç katına çıkar?"
+  options={["3 katına", "6 katına", "9 katına", "Değişmez"]}
+  answer={2}
+  explanation="$E_k = \frac{1}{2}mv^2$ olduğundan $v \to 3v$ yapıldığında $(3v)^2 = 9v^2$ olur; kinetik enerji **$9$ katına** çıkar."
+/>
+
+<NumericQuestion
+  question="$4\ \text{kg}$ kütleli bir top $5\ \text{m/s}$ hızla hareket ediyor. Topun kinetik enerjisi kaç Joule'dür?"
+  answer={50}
+  unit="J"
+  hint="$E_k = \frac{1}{2}mv^2$"
+  explanation="$E_k = \frac{1}{2}(4)(5)^2 = 2 \cdot 25 = 50\ \text{J}$."
+/>
+
+<NumericQuestion
+  question="Durgun hâldeki $3\ \text{kg}$ kütleli bir cisme sürtünmesiz ortamda $54\ \text{J}$ net iş yapılıyor. Cismin son hızı kaç m/s olur?"
+  answer={6}
+  unit="m/s"
+  hint="$W_{net} = \frac{1}{2}mv^2 - 0$"
+  explanation="$54 = \frac{1}{2}(3)v^2 \Rightarrow v^2 = 36 \Rightarrow v = 6\ \text{m/s}$."
+/>
+
+## Özet
+
+- Kinetik enerji: $E_k = \frac{1}{2}mv^2$ (daima $\ge 0$, skaler, Joule).
+- İş–enerji teoremi: $W_{net} = \Delta E_k$.
+- Net iş pozitifse cisim hızlanır, negatifse yavaşlar, sıfırsa hızı değişmez.

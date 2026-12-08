@@ -1,0 +1,59 @@
+---
+interface Props {
+  title?: string;
+}
+const { title = 'Çözümlü Örnek' } = Astro.props;
+const hasSolution = Astro.slots.has('cozum');
+---
+
+<section class="example">
+  <div class="example-head">✏️ {title}</div>
+  <div class="example-q"><slot /></div>
+  {
+    hasSolution && (
+      <details class="example-sol">
+        <summary>Çözümü göster</summary>
+        <div class="example-sol-body">
+          <slot name="cozum" />
+        </div>
+      </details>
+    )
+  }
+</section>
+
+<style>
+  .example {
+    margin: 1.6em 0;
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow: hidden;
+  }
+  .example-head {
+    padding: 0.6em 1.1em;
+    font-weight: 700;
+    background: color-mix(in srgb, var(--accent) 14%, var(--surface));
+    border-bottom: 1px solid var(--border);
+  }
+  .example-q {
+    padding: 0.4em 1.1em;
+  }
+  .example-sol {
+    border-top: 1px dashed var(--border);
+  }
+  .example-sol summary {
+    cursor: pointer;
+    padding: 0.7em 1.1em;
+    font-weight: 600;
+    color: var(--primary);
+    user-select: none;
+  }
+  .example-sol[open] summary {
+    border-bottom: 1px dashed var(--border);
+  }
+  .example-sol-body {
+    padding: 0.2em 1.1em 0.6em;
+    background: var(--surface-2);
+  }
+</style>

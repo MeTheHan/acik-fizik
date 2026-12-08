@@ -1,0 +1,97 @@
+---
+title: Isıl Genleşme ve Isı İletimi
+description: Yazın elektrik telleri neden sarkar, tren raylarında neden boşluk bırakılır ve metal çifti termostatı nasıl çalışır?
+unit: isi-ve-sicaklik
+order: 3
+duration: 15
+level: Temel
+objectives:
+  - Boyca ($\Delta L = L_0 \alpha \Delta T$), yüzeyce ve hacimce genleşme denklemlerini uygulamak
+  - Metal çiftlerinin (termostatların) genleşme katsayısı farkıyla nasıl büküldüğünü açıklamak
+  - Isının iletim, konveksiyon ve ışıma yollarıyla yayılmasını ayırt etmek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import ThermalExpandSim from '../../../components/sims/ThermalExpandSim.astro';
+
+## Köprülerdeki taraklı metal derzlerin sırrı ne?
+
+Büyük köprülerden geçerken asfaltın arasına yerleştirilmiş metal tarakları fark etmişsindir. Yazın hava $40^\circ\text{C}$'ye çıktığında köprünün dev çelik kirişleri **santimetrelerce uzar**! Eğer bu genleşme boşlukları bırakılmasaydı köprü ve tren rayları kendi basınçlarıyla bükülüp kırılırdı.
+
+Isıtılan cisimlerin molekülleri daha geniş titreştiği için ortalama aralıkları büyür ve cisim **genleşir**:
+
+<Callout type="formul" title="Boyca, Yüzeyce ve Hacimce Genleşme">
+$$
+\Delta L = L_0 \, \alpha \, \Delta T \qquad \text{(Boyca genleşme)}
+$$
+Aynı katı için yüzeyce genleşme katsayısı **$2\alpha$**, hacimce genleşme katsayısı **$3\alpha$**'dır!
+
+**Isının 3 Yayılma Yolu:**
+1. **İletim (Kondüksiyon):** Katılarda molekülden moleküle (metal kaşığın sapının ısınması).
+2. **Konveksiyon (Taşıma):** Akışkanlarda ısınan kısmın yükselmesi (kalorifer, rüzgâr).
+3. **Işıma (Radyasyon):** Ortam gerekmeden elektromanyetik dalgayla (Güneş ışığı!).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Isıtılan metal halkadaki delik KÜÇÜLMEZ, BÜYÜR!">
+Ortasında delik bulunan metal bir levhayı ısıttığında delik kapanmaz — tıpkı bir fotoğrafı fotokopide büyütmek gibi delik de **levhayla aynı oranda büyür**! (Sıkışmış kavanoz kapağını sıcak suya tutunca kolay açılmasının sebebi de budur.)
+</Callout>
+
+## Simülasyonla keşfet: Metal çifti (Termostat)
+
+Aşağıda üstte **Pirinç ($\alpha$ büyük)** ve altta **Çelik ($\alpha$ küçük)** perçinlenerek yapılmış bir metal çifti var. Şunları dene:
+
+1. **Sıcaklık değişimini $\Delta T = +200^\circ\text{C}$** yap: pirinç çelikten daha çok uzadığı için şerit **çeliğe doğru (aşağı)** bükülür!
+2. Şimdi **$\Delta T = -100^\circ\text{C}$ (soğutma)** yap: pirinç daha çok kısaldığı için şerit bu kez **pirince doğru (yukarı)** kıvrılır!
+
+<ThermalExpandSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Genleşme katsayısı ($\alpha$) büyük olan metal ısıtılınca **en çok uzar**, soğutulunca **en çok kısalır**! Ütüler, fırınlar ve kombiler sıcaklığı sabit tutmak için bu metal çiftini otomatik anahtar olarak kullanır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Fourier Isı İletim Yasası">
+Kesit alanı $A$, kalınlığı $L$ ve ısı iletkenliği $k$ olan bir duvardan birim zamanda geçen ısı akısı **Fourier Yasası** ile verilir: $\dfrac{dQ}{dt} = -k A \dfrac{dT}{dx}$. Çift camlı pencerelerde araya hava/argon sıkıştırılarak $k$ küçültülür ve ısı kaybı azaltılır.
+</Callout>
+
+<Example title="Çözümlü Örnek: Çelik tren rayının uzaması">
+Uzunluğu $L_0 = 20\ \text{m}$ olan bir çelik tren rayının ($\alpha = 1{,}2 \times 10^{-5}\ ^\circ\text{C}^{-1}$) sıcaklığı kıştan yaza $\Delta T = 50^\circ\text{C}$ artıyor. Rayın boyu kaç milimetre uzar?
+
+<Fragment slot="cozum">
+Boyca genleşme formülünden:
+$$
+\Delta L = L_0 \, \alpha \, \Delta T = 20 \cdot (1{,}2 \times 10^{-5}) \cdot 50 = 1000 \cdot 1{,}2 \times 10^{-5} = 0{,}012\ \text{m} = 12\ \text{mm}
+$$
+**Kontrol:** $20 \cdot 50 = 1000$; $10^3 \cdot 1{,}2 \times 10^{-5} = 1{,}2 \times 10^{-2}\ \text{m} = 12\ \text{mm}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Güneş'in ısısı uzay boşluğunu aşarak Dünya'ya ısının hangi yayılma yoluyla ulaşır?"
+  options={["İletim (Kondüksiyon)", "Konveksiyon (Taşıma)", "Işıma (Radyasyon)", "Kılcallık"]}
+  answer={2}
+  explanation="İletim ve konveksiyon maddesel ortam gerektirir; uzay boşluğunda ısı yalnızca elektromanyetik dalgalarla (**ışıma / radyasyon**) yayılır."
+/>
+
+<NumericQuestion
+  question="Uzunluğu $L_0 = 10\ \text{m}$ ve boyca genleşme katsayısı $\alpha = 2 \times 10^{-5}\ ^\circ\text{C}^{-1}$ olan bir metal çubuğun sıcaklığı $\Delta T = 100^\circ\text{C}$ artırılırsa boyu kaç milimetre (mm) uzar?"
+  answer={20}
+  unit="mm"
+  hint="$\Delta L = 10 \cdot 2 \times 10^{-5} \cdot 100\ \text{m}$, sonra $1000$ ile çarpıp mm yap."
+  explanation="$\Delta L = 0{,}02\ \text{m} = 20\ \text{mm}$."
+/>
+
+<NumericQuestion
+  question="Boyca genleşme katsayısı $\alpha$ olan homojen bir metal levhanın yüzeyce genleşme katsayısı kaç $\alpha$'dır?"
+  answer={2}
+  unit="α"
+  hint="Levha 2 boyutlu olduğundan alan $2\alpha$ ile genleşir."
+  explanation="Yüzeyce genleşme katsayısı $\beta = 2\alpha$'dır (hacimce ise $3\alpha$)."
+/>
+
+## Özet
+
+- Boyca genleşme: $\Delta L = L_0 \alpha \Delta T$; yüzeyce $2\alpha$, hacimce $3\alpha$.
+- Isı **iletim**, **konveksiyon** ve **ışıma** olmak üzere 3 yolla yayılır.

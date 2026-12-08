@@ -1,0 +1,95 @@
+---
+title: Kepler Yasaları ve Gezegen Yörüngeleri
+description: Gezegenler Güneş çevresinde neden elips çizer ve yaklaşınca neden hızlanır? Kepler’in 3 yasası ve T² = a³.
+unit: astrofizik
+order: 1
+duration: 16
+level: İleri
+objectives:
+  - Kepler’in üç gezegen hareketi yasasını ifade etmek
+  - Gezegenin günberide hızlanmasını açısal momentumun korunumuyla açıklamak
+  - Kepler’in 3. yasası ($T^2 = a^3$) ile yörünge periyodu ve yarı büyük eksen hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import KeplerOrbitSim from '../../../components/sims/KeplerOrbitSim.astro';
+
+## Göklerin müziği: 3 sade yasa
+
+Johannes Kepler, Tycho Brahe'nin yıllarca çıplak gözle topladığı Mars gözlem defterlerini inceleyerek gök mekaniğini sonsuza dek değiştiren **3 yasa** keşfetti:
+
+1. **Yörüngeler Yasası:** Her gezegen, odaklarından birinde Güneş'in bulunduğu bir **elips** üzerinde dolanır.
+2. **Alanlar Yasası:** Gezegeni Güneş'e bağlayan yarıçap vektörü **eşit zaman aralıklarında eşit alanlar** tarar. Bu yüzden gezegen Güneş'e yakınken (**günberi**) hızlı, uzakken (**günöte**) yavaş hareket eder!
+3. **Periyotlar Yasası:** Gezegenin yörünge periyodunun karesi ($T^2$), elipsin yarı büyük ekseninin küpüyle ($a^3$) doğru orantılıdır.
+
+<Callout type="formul" title="Kepler’in 3. Yasası (Güneş Sistemi Birimleri)">
+Uzaklık astronomik birim ($\text{AU}$, Dünya–Güneş mesafesi $= 1\ \text{AU}$) ve periyot Dünya yılı cinsinden yazıldığında:
+$$
+T^2 = a^3 \qquad \Longleftrightarrow \qquad T = a^{3/2}
+$$
+Genel Newton biçimi: $T^2 = \dfrac{4\pi^2}{GM}a^3$.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Mevsimler Güneş’e yakınlıktan mı kaynaklanır?">
+Hayır! Dünya'nın yörüngesi neredeyse tam çemberdir ($e \approx 0{,}017$) ve hatta Kuzey Yarımküre'de **Ocak ayında (kışın)** Güneş'e en yakınız! Mevsimlerin nedeni Dünya'nın $23{,}5^\circ$'lik eksen eğikliğidir.
+</Callout>
+
+## Simülasyonla keşfet: Eliptik yörünge ve hız değişimi
+
+Aşağıda Güneş çevresinde eliptik yörüngede dönen bir gezegenin kırmızı hız oku ve mavi taranan alan kaması canlı çiziliyor. Şunları dene:
+
+1. **Kuyruklu Yıldız ($e = 0{,}68, a = 4$)** düğmesine tıkla: Güneş'in yanından geçerken kırmızı hız okunun nasıl devleştiğini, uzak uçta ise nasıl kısaldığını izle!
+2. **Yarı büyük eksen $a$**'yı $1{,}0\ \text{AU}$'dan $4{,}0\ \text{AU}$'ya çıkar: periyot $T$'nin $1\ \text{yıl}$dan tam **$8\ \text{yıl}$a** ($4^{3/2} = 8$) çıktığını gör!
+
+<KeplerOrbitSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kütle çekimi merkezcil (radyal) bir kuvvet olduğundan Güneş'e göre tork sıfırdır ve **açısal momentum $L = mrv_\perp$ korunur**. Bu nedenle $r$ küçüldükçe $v$ zorunlu olarak büyür — Kepler'in 2. Yasası aslında açısal momentumun korunumudur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Vis-viva denklemi">
+Enerji korunumu ($E = \frac{1}{2}mv^2 - \frac{GMm}{r} = -\frac{GMm}{2a}$) doğrudan herhangi bir $r$ uzaklığındaki yörünge hızını veren **vis-viva denklemini** verir: $v^2 = GM\left(\dfrac{2}{r} - \dfrac{1}{a}\right)$.
+</Callout>
+
+<Example title="Çözümlü Örnek: Asteroitin yılı kaç Dünya yılı?">
+Güneş çevresinde yarı büyük ekseni $a = 4\ \text{AU}$ olan bir yörüngede dolanan bir asteroitin periyodu $T$ kaç Dünya yılıdır?
+
+<Fragment slot="cozum">
+Kepler'in 3. yasasından ($T^2 = a^3$):
+$$
+T^2 = 4^3 = 64 \qquad \Longrightarrow \qquad T = \sqrt{64} = 8\ \text{yıl}
+$$
+**Kontrol:** $8^2 = 64 = 4^3$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Eliptik yörüngedeki bir gezegen Güneş'e en yakın olduğu noktadan (**günberi**) geçerken hızı ve açısal momentumu nasıldır?"
+  options={["Hızı minimum, açısal momentumu maksimum", "Hızı maksimum, açısal momentumu sabittir", "İkisi de maksimumdur", "İkisi de minimumdur"]}
+  answer={1}
+  explanation="Merkezcil kütle çekimi tork üretmediği için açısal momentum ($L = mrv_\perp$) tüm yörünge boyunca **sabittir**; $r$ en küçük olduğundan hız $v$ **maksimumdur**."
+/>
+
+<NumericQuestion
+  question="Yarı büyük ekseni $a = 9\ \text{AU}$ olan bir gezegenin Güneş çevresindeki yörünge periyodu $T$ kaç Dünya yılıdır?"
+  answer={27}
+  unit="yıl"
+  hint="$T = a^{3/2} = (\sqrt{a})^3$"
+  explanation="$T = 9^{3/2} = (\sqrt{9})^3 = 3^3 = 27\ \text{yıl}$."
+/>
+
+<NumericQuestion
+  question="Yörünge periyodu $T = 64\ \text{yıl}$ olan bir kuyruklu yıldızın yarı büyük ekseni $a$ kaç AU'dur?"
+  answer={16}
+  unit="AU"
+  hint="$a = T^{2/3} = (\sqrt[3]{T})^2$"
+  explanation="$a = 64^{2/3} = 4^2 = 16\ \text{AU}$."
+/>
+
+## Özet
+
+- Gezegenler Güneş'in bir odakta olduğu elipslerde dolanır; eşit sürede eşit alan tarar (açısal momentum korunumu).
+- Periyotlar yasası: $T^2 = a^3$ (yıl ve AU biriminde).

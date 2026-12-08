@@ -1,0 +1,98 @@
+---
+title: Polarizasyon ve Malus Yasası
+description: Polarize güneş gözlükleri denizden yansıyan parlamayı nasıl keser, LCD ekranlar nasıl görüntü oluşturur? Malus Yasası.
+unit: dalga-optigi
+order: 3
+duration: 14
+level: Orta
+objectives:
+  - Polarizasyonun ışığın enine dalga olduğunun kanıtı olduğunu açıklamak
+  - Malus Yasası ($I = I_0 \cos^2\theta$) ile iki filtreden geçen ışık şiddetini hesaplamak
+  - Doğal ışığın ilk polarizörden geçerken şiddetinin yarıya indiğini ($I_1 = I_{\text{doğal}}/2$) uygulamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PolarizerSim from '../../../components/sims/PolarizerSim.astro';
+
+## Güneş gözlüğü sadece ışığı karartmaz, yönünü seçer!
+
+Güneş'ten veya bir ampulden gelen doğal ışık, yayılma doğrultusuna dik **her yönde** (yatay, düşey, çapraz) titreşen elektrik alanlarının karışımıdır. Bir **polarizasyon filtresi** ise tıpkı bir çit gibi davranır: yalnızca kendi geçirgenlik eksenine paralel titreşen ışığı geçirir, dik olanı engeller!
+
+Yol asfaltından veya deniz yüzeyinden yansıyan göz alıcı parlamalar çoğunlukla **yatay polarize** olmuştur. Düşey eksenli polarize bir güneş gözlüğü taktığında bu yatay parlamayı bıçak gibi keser!
+
+<Callout type="formul" title="Malus Yasası ve Doğal Işık">
+- **Doğal (polarize olmamış) ışık** ilk filtreden geçerken şiddetinin tam **yarısını** kaybeder:
+$$
+I_1 = \frac{1}{2} I_{\text{doğal}}
+$$
+- Şiddeti $I_0$ olan **polarize ışık**, ekseniyle $\theta$ açısı yapan ikinci filtreden (analizörden) geçerken (**Malus Yasası**):
+$$
+I = I_0 \cos^2\theta
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Ses dalgaları polarize EDİLEMEZ!">
+Polarizasyon yalnızca **enine dalgalara** (ışık ve diğer elektromanyetik dalgalar) özgü bir özelliktir! Havadaki **ses dalgaları boyuna** (yayılma yönünde titreşen) olduğu için polarize edilemez.
+</Callout>
+
+## Simülasyonla keşfet: İki filtreyle ışığı tamamen söndür!
+
+Aşağıda düşey ($0^\circ$) polarize olmuş ışık, açısı ayarlanabilir ikinci bir filtreden (analizörden) geçiyor. Şunları sırayla dene:
+
+1. **$0^\circ$** seç: iki filtre paralel, ışığın **$\%100$'ü** geçer!
+2. **$45^\circ$** seç: $\cos^2 45^\circ = 0{,}50 \implies$ ışığın tam yarısı ($\%50$) geçer.
+3. **$60^\circ$** seç: $\cos 60^\circ = 0{,}5$ ama karesi alındığı için $\cos^2 60^\circ = 0{,}25 \implies$ yalnızca **$\%25$** geçer!
+4. **$90^\circ$** seç: iki filtre birbirine dik — dedektör **tamamen kararır ($\%0$)**!
+
+<PolarizerSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Geçen ışık şiddeti $\cos\theta$ ile değil **$\cos^2\theta$** ile azalır! Telefon ve bilgisayarlarındaki **LCD ekranlar** milyonlarca pikseli tam bu $0^\circ\text{–}90^\circ$ polarizasyon döndürmesiyle aydınlatıp karartır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Brewster Açısı">
+Doğal ışık kırılma indisi $n_2$ olan bir yüzeye (su, cam) $\tan\theta_B = n_2 / n_1$ (**Brewster açısı**) ile çarptığında yansıyan ışık **%100 yatay polarize** olur! Havadan suya ($n = 1{,}33$) için $\theta_B \approx 53^\circ$'dir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Malus Yasası hesabı">
+Şiddeti $I_0 = 80\ \text{W/m}^2$ olan polarize ışık, polarizasyon ekseniyle $\theta = 60^\circ$ açı yapan bir analizörden geçiyor. Çıkan ışığın şiddeti $I$ kaç $\text{W/m}^2$ olur? ($\cos 60^\circ = 0{,}5$)
+
+<Fragment slot="cozum">
+Malus Yasasından:
+$$
+I = I_0 \cos^2 60^\circ = 80 \cdot (0{,}5)^2 = 80 \cdot 0{,}25 = 20\ \text{W/m}^2
+$$
+**Kontrol:** $I / I_0 = 20 / 80 = 0{,}25 = \cos^2 60^\circ$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Aşağıdaki dalgalardan hangisi **polarize edilemez**?"
+  options={["Görünür ışık", "Radyo dalgası", "Havadaki ses dalgası", "X-ışını"]}
+  answer={2}
+  explanation="Yalnızca enine dalgalar polarize edilebilir. Havadaki **ses dalgası boyuna** bir mekanik dalga olduğu için polarize edilemez."
+/>
+
+<NumericQuestion
+  question="Şiddeti $I_0 = 100\ \text{W/m}^2$ olan polarize ışık, ekseniyle $\theta = 45^\circ$ açı yapan bir analizörden geçerse çıkan ışığın şiddeti kaç $\text{W/m}^2$ olur? ($\cos^2 45^\circ = 0{,}5$)"
+  answer={50}
+  unit="W/m²"
+  hint="$I = I_0 \cos^2 45^\circ$"
+  explanation="$I = 100 \cdot 0{,}5 = 50\ \text{W/m}^2$."
+/>
+
+<NumericQuestion
+  question="Şiddeti $I_{\text{doğal}} = 60\ \text{W/m}^2$ olan polarize edilmemiş doğal ışık, tek bir polarizasyon filtresinden geçtiğinde şiddeti kaç $\text{W/m}^2$'ye düşer?"
+  answer={30}
+  unit="W/m²"
+  hint="Doğal ışık ilk filtreden geçerken şiddetinin yarısını kaybeder ($I_1 = I_{\text{doğal}} / 2$)."
+  explanation="$I_1 = 60 / 2 = 30\ \text{W/m}^2$."
+/>
+
+## Özet
+
+- Polarizasyon yalnızca enine dalgalarda görülür (ses polarize edilemez).
+- Doğal ışık ilk filtreden $I_0/2$ ile geçer; ikinci filtrede **Malus Yasası**: $I = I_0 \cos^2\theta$.

@@ -1,0 +1,99 @@
+---
+title: Kütle Kusuru ve Bağlanma Enerjisi
+description: Artı yüklü protonlar çekirdekte birbirini itmesine rağmen neden dağılmıyor? Güçlü nükleer kuvvet, kütle kusuru ve Demir-56 zirvesi.
+unit: nukleer-fizik
+order: 2
+duration: 16
+level: İleri
+objectives:
+  - Çekirdeği bir arada tutan güçlü nükleer kuvvetin kısa menzilli yapısını açıklamak
+  - Kütle kusuru ($\Delta m$) üzerinden bağlanma enerjisini ($B = \Delta m c^2$) hesaplamak
+  - Nükleon başına bağlanma enerjisi ($B/A$) eğrisinde füzyon ve fisyon bölgelerini yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import BindingEnergySim from '../../../components/sims/BindingEnergySim.astro';
+
+## Bütün, parçalarının toplamından nasıl daha hafif olabilir?
+
+İki proton ve iki nötronu ayrı ayrı hassas bir terazide tartıp sonra bunları birleştirerek bir Helyum-4 ($^4_2\text{He}$) çekirdeği oluşturduğunu hayal et. Şaşırtıcı bir şey olur: oluşan Helyum çekirdeği, onu oluşturan $4$ parçacığın ayrı ayrı toplam kütlesinden **daha hafiftir**!
+
+Eksilen bu kütleye **kütle kusuru ($\Delta m$)** denir. Einstein'ın $E = mc^2$ bağıntısı gereği bu kayıp kütle, çekirdeği birbirine kenetleyen **bağlanma enerjisi ($B$)** olarak dışarı salınmıştır. Çekirdekteki artı yüklü protonların birbirini elektriksel olarak itmesine rağmen dağılmamasını sağlayan şey, çok kısa menzilli ($\sim 10^{-15}\ \text{m}$) ama son derece şiddetli **güçlü nükleer kuvvettir**.
+
+<Callout type="formul" title="Kütle Kusuru ve Bağlanma Enerjisi">
+$$
+\Delta m = \left(Z m_p + N m_n\right) - m_{\text{çekirdek}}, \qquad B = \Delta m \, c^2
+$$
+Atomik kütle birimi cinsinden pratik dönüşüm: **$1\ \text{akb (u)} \approx 931{,}5\ \text{MeV}/c^2$**.
+Çekirdeğin kararlılığını belirleyen asıl ölçü **nükleon başına bağlanma enerjisi** $B / A$'dır.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: En ağır çekirdek en kararlı çekirdek DEĞİLDİR!">
+Uranyum-235'in *toplam* bağlanma enerjisi Demir-56'dan büyüktür ama $235$ nükleona bölündüğünde **nükleon başına** bağlanma enerjisi ($7{,}59\ \text{MeV}$) Demir-56'dan ($8{,}79\ \text{MeV}$) düşüktür! Doğadaki en kararlı çekirdekler $A \approx 56$ civarındaki demir grubudur.
+</Callout>
+
+## Simülasyonla keşfet: Demir-56 zirvesi
+
+Aşağıdaki grafik tüm elementlerin nükleon başına bağlanma enerjisini ($B/A$) gösteriyor. Şunları dene:
+
+1. **²H (Döteryum)** ve **⁴He (Helyum)** düğmelerine sırayla tıkla: $B/A$'nın $1{,}11\ \text{MeV}$'den $7{,}07\ \text{MeV}$'ye devasa bir sıçrama yaptığını gör — yıldızlarda füzyonun bu kadar çok enerji vermesinin sırrı budur!
+2. **⁵⁶Fe (Demir)** düğmesine tıkla: eğrinin en tepe noktasına ($8{,}79\ \text{MeV}$) ulaştın.
+3. **²³⁵U (Uranyum)** seç: eğri tekrar aşağı eğilmiş; bu yüzden ağır çekirdekler bölünerek (fisyon) Demir'e doğru tırmanır ve enerji salar!
+
+<BindingEnergySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Hem hafif çekirdeklerin birleşmesi (**füzyon**) hem de ağır çekirdeklerin bölünmesi (**fisyon**) çekirdekleri $B/A$ eğrisinde **yukarıya** (daha kararlı hâle) taşır. Bağlanma enerjisi arttığı için aradaki fark saf enerji olarak açığa çıkar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Yarı-deneysel kütle formülü">
+Weizsäcker sıvı damlası modeli $B(Z, A) = a_v A - a_s A^{2/3} - a_c \dfrac{Z(Z-1)}{A^{1/3}} - a_a \dfrac{(A - 2Z)^2}{A} + \delta(A, Z)$ terimleriyle hacim, yüzey gerilimi, Coulomb itmesi ve asimetri katkıları üzerinden $B/A$ eğrisini yüksek doğrulukla açıklar.
+</Callout>
+
+<Example title="Çözümlü Örnek: Helyum-4 çekirdeğinin bağlanma enerjisi">
+Bir Helyum-4 ($^4_2\text{He}$, $A = 4$) çekirdeğinin kütle kusuru $\Delta m = 0{,}030\ \text{akb}$ olarak ölçülüyor ($1\ \text{akb} \approx 931{,}5\ \text{MeV}/c^2$). (a) Toplam bağlanma enerjisi $B$, (b) nükleon başına bağlanma enerjisi $B/A$ kaç $\text{MeV}$'dir?
+
+<Fragment slot="cozum">
+**(a)** Toplam bağlanma enerjisi:
+$$
+B = \Delta m \cdot 931{,}5 = 0{,}030 \cdot 931{,}5 \approx 27{,}95\ \text{MeV}
+$$
+**(b)** Nükleon başına bağlanma enerjisi ($A = 4$):
+$$
+\frac{B}{A} = \frac{27{,}95}{4} \approx 6{,}99\ \text{MeV/nükleon}
+$$
+**Kontrol:** $4 \cdot 6{,}99 = 27{,}96\ \text{MeV}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Nükleon başına bağlanma enerjisi ($B/A$) eğrisinin en yüksek zirvesinde hangi çekirdek grubu yer alır?"
+  options={["Hidrojen (¹H)", "Helyum (⁴He)", "Demir-56 (⁵⁶Fe)", "Uranyum-235 (²³⁵U)"]}
+  answer={2}
+  explanation="$^{56}\text{Fe}$ (Demir-56), nükleon başına yaklaşık $8{,}79\ \text{MeV}$ ile doğadaki en kararlı çekirdek zirvesini oluşturur."
+/>
+
+<NumericQuestion
+  question="Toplam bağlanma enerjisi $B = 120\ \text{MeV}$ ve kütle numarası $A = 15$ olan bir çekirdeğin nükleon başına bağlanma enerjisi kaç MeV'dir?"
+  answer={8}
+  unit="MeV"
+  hint="$B / A$"
+  explanation="$B / A = 120 / 15 = 8\ \text{MeV/nükleon}$."
+/>
+
+<NumericQuestion
+  question="Kütle kusuru $\Delta m = 0{,}02\ \text{akb}$ olan bir çekirdeğin toplam bağlanma enerjisi kaç MeV'dir? ($1\ \text{akb} = 930\ \text{MeV}/c^2$ alınız)"
+  answer={18.6}
+  unit="MeV"
+  hint="$B = \Delta m \cdot 930$"
+  explanation="$B = 0{,}02 \cdot 930 = 18{,}6\ \text{MeV}$."
+/>
+
+## Özet
+
+- Bağlı çekirdek, ayrı nükleonlarının toplamından $\Delta m$ kadar hafiftir; $B = \Delta m c^2$.
+- Kararlılığın ölçüsü $B/A$'dır ve zirve $^{56}\text{Fe}$'dedir.
+- $A < 56$ için füzyon, $A > 56$ için fisyon enerji açığa çıkarır.

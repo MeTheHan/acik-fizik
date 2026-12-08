@@ -1,0 +1,104 @@
+---
+title: Basit Sarkaç ve Yay Sarkacı
+description: Parktaki salıncakta ağır bir yetişkin mi daha hızlı sallanır yoksa hafif bir çocuk mu? İki sarkacın periyot yasaları.
+unit: harmonik-hareket
+order: 2
+duration: 15
+level: Temel
+objectives:
+  - Basit sarkacın periyodunu ($T = 2\pi\sqrt{L/g}$) ve kütleden bağımsız olduğunu açıklamak
+  - Yay sarkacının periyodunu ($T = 2\pi\sqrt{m/k}$) ve yerçekiminden bağımsız olduğunu açıklamak
+  - Ay'da ve Dünya'da iki sarkacın nasıl davrandığını karşılaştırmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import PendulumCompareSim from '../../../components/sims/PendulumCompareSim.astro';
+
+## Parktaki salıncakta kütle fark eder mi?
+
+Parkta yan yana iki özdeş salıncak var. Birinde $20\ \text{kg}$'lık bir çocuk, diğerinde $80\ \text{kg}$'lık bir yetişkin aynı anda sallanmaya başlıyor. Hangisi daha hızlı gidip gelir?
+
+**İkisi birebir aynı tempoda sallanır!** Tıpkı serbest düşmede olduğu gibi, basit sarkacın periyodu **kütleden tamamen bağımsızdır!**
+
+## İki ünlü sarkaç formülü
+
+<Callout type="formul" title="Sarkaç Periyotları">
+- **Basit sarkaç** (küçük açılar, $\theta \lt 15^\circ$):
+$$
+T = 2\pi \sqrt{\frac{L}{g}} \qquad (\text{kütleye BAĞLI DEĞİL!})
+$$
+- **Yay sarkacı** (kütle $m$, yay sabiti $k$):
+$$
+T = 2\pi \sqrt{\frac{m}{k}} \qquad (\text{yerçekimine } g \text{ BAĞLI DEĞİL!})
+$$
+</Callout>
+
+<Callout type="dikkat" title="Ay'a gidersek hangisi yavaşlar?">
+Ay'da yerçekimi $g_{\text{Ay}} \approx g/6$ olduğu için:
+- **Basit sarkaç** ($T \propto 1/\sqrt{g}$) **çok daha yavaş** sallanır (periyodu büyür)!
+- **Yay sarkacı** ($T = 2\pi\sqrt{m/k}$) ise $g$'ye bağlı olmadığı için **uzay istasyonunda bile aynı periyotla** titreşir! (Astronotlar uzayda kütlelerini işte bu yaylı cihazlarla ölçer!)
+</Callout>
+
+## Simülasyonla keşfet: İkili Sarkaç Yarışı!
+
+Aşağıda yan yana iki basit sarkaç var. İp uzunluklarını ($L_1, L_2$), kütleleri ($m_1, m_2$) ve gezegen yerçekimini ($g$) değiştirip test et! Şunları sırayla dene:
+
+1. **⚖️ Farklı kütle, aynı ip (Berabere!)** düğmesine bas: biri $1\ \text{kg}$, diğeri $10\ \text{kg}$ — neden mükemmel senkron içinde sallanıyorlar?
+2. **📏 4 kat ip ($T_2 = 2\cdot T_1$)** düğmesine bas: turuncu ip $4$ kat uzun olduğu için mavi sarkaç tam $2$ salınım yaparken turuncu sadece $1$ salınım yapıyor!
+3. **🌙 Ay** düğmesine bas: yerçekimi azalınca iki sarkaç da nasıl ağır çekime geçti? 🤔
+
+<PendulumCompareSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$T = 2\pi\sqrt{L/g}$ denkleminde karekök olduğu için ip uzunluğunu **$4$ katına** çıkardığında periyot tam **$2$ katına** çıkar! Kütle değişimi ise periyodu milim etkilemez.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Küçük açı yaklaşımı">
+Basit sarkaç hareket denklemi $\ddot{\theta} + \frac{g}{L}\sin\theta = 0$'dır. Radyan cinsinden küçük açılarda $\sin\theta \approx \theta$ yaklaşımı yapıldığında doğrusal BHH denklemi elde edilir. Büyük açılarda periyot biraz büyür.
+</Callout>
+
+<Example title="Çözümlü Örnek: Saniye vuran duvar saati">
+Dünya'da ($g = 10\ \text{m/s}^2$, $\pi = 3$) periyodu tam $T = 2\ \text{s}$ olan bir sarkaçlı saatin ip uzunluğu ($L$) kaç metre olmalıdır?
+
+<Fragment slot="cozum">
+$T = 2\pi\sqrt{L/g}$ denkleminde yerine koy:
+$$
+2 = 2 \cdot 3 \cdot \sqrt{\frac{L}{10}} \;\Rightarrow\; \frac{1}{3} = \sqrt{\frac{L}{10}} \;\Rightarrow\; \frac{1}{9} = \frac{L}{10} \;\Rightarrow\; L = \frac{10}{9} \approx 1{,}11\ \text{m}
+$$
+
+**Kontrol:** $L \approx 1\ \text{m}$ olan bir sarkaç yaklaşık $2\ \text{s}$ periyotla salınır (her gidiş $1\ \text{s}$, her dönüş $1\ \text{s}$) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir basit sarkaç ile bir yay sarkacı Dünya'dan Ay'a götürülüyor. Periyotları nasıl değişir?"
+  options={["İkisi de artar", "Basit sarkacın periyodu artar, yay sarkacınınki değişmez", "İkisi de değişmez", "Yay sarkacınınki artar, basit sarkacınki değişmez"]}
+  answer={1}
+  explanation="Ay'da $g$ küçülür: basit sarkaç ($T = 2\pi\sqrt{L/g}$) yavaşlar (periyodu artar), yay sarkacı ($T = 2\pi\sqrt{m/k}$) $g$'den bağımsız olduğu için **değişmez**."
+/>
+
+<NumericQuestion
+  question="Yay sabiti $k = 100\ \text{N/m}$ olan bir yaya $m = 4\ \text{kg}$ kütleli cisim asılıyor. Yay sarkacının periyodu kaç saniyedir? ($\pi = 3$ alınız.)"
+  answer={1.2}
+  unit="s"
+  hint="$T = 2\pi\sqrt{m/k}$"
+  explanation="$T = 2 \cdot 3 \cdot \sqrt{4/100} = 6 \cdot 0{,}2 = 1{,}2\ \text{s}$."
+/>
+
+<NumericQuestion
+  question="Dünya'da ($g = 10\ \text{m/s}^2$) ip uzunluğu $L = 2{,}5\ \text{m}$ olan bir basit sarkacın periyodu kaç saniyedir? ($\pi = 3$ alınız.)"
+  answer={3}
+  unit="s"
+  hint="$T = 2\pi\sqrt{L/g}$"
+  explanation="$T = 2 \cdot 3 \cdot \sqrt{2{,}5 / 10} = 6 \cdot \sqrt{0{,}25} = 6 \cdot 0{,}5 = 3\ \text{s}$."
+/>
+
+## Özet
+
+| Sistem | Periyot Formülü | Nelere bağlı? |
+|---|---|---|
+| Basit sarkaç | $T = 2\pi\sqrt{L/g}$ | İp uzunluğu ($L$) ve yerçekimi ($g$) |
+| Yay sarkacı | $T = 2\pi\sqrt{m/k}$ | Kütle ($m$) ve yay sabiti ($k$) |

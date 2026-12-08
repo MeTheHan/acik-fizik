@@ -1,0 +1,118 @@
+---
+title: Tork ve Dönme Dengesi
+description: Kapı kolu neden menteşeden en uzağa konur? Tork, kaldıraç kolu ve tahterevalli dengesinin matematiği.
+unit: donme-ve-tork
+order: 1
+duration: 15
+level: Temel
+objectives:
+  - Torku kuvvetin döndürme etkisi olarak tanımlamak ($\tau = r F \sin\theta$)
+  - Kaldıraç kolunun ($r_\perp$) dönme etkisini nasıl belirlediğini açıklamak
+  - Statik dönme dengesi koşulunu ($\sum \tau = 0$) problemlerde uygulamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import TorqueSim from '../../../components/sims/TorqueSim.astro';
+
+## Kapıyı menteşenin dibinden itmeyi denedin mi?
+
+Bir kapıyı kolundan (menteşeden uzaktan) tek parmağınla bile kolayca açarsın. Ama menteşenin hemen dibinden aynı kuvvetle itersen kapı neredeyse hiç kıpırdamaz!
+
+Demek ki bir cismi döndürmekte yalnızca **kuvvetin büyüklüğü** değil, kuvveti **dönme ekseninden ne kadar uzaktan** ve **hangi açıyla** uyguladığın da belirleyicidir. İşte kuvvetin bu döndürme etkisine **tork ($\tau$)** denir!
+
+## Torkun formülü
+
+Dönme ekseninden $r$ uzaklıktaki bir noktaya, $r$ doğrusuyla $\theta$ açısı yapacak şekilde $F$ kuvveti uygulandığında oluşan torkun büyüklüğü:
+
+<Callout type="formul" title="Tork (Döndürme Momenti)">
+$$
+\tau = r \cdot F \cdot \sin\theta = F \cdot r_\perp
+$$
+- $r_\perp = r \sin\theta$: **Kuvvet kolu (dik uzaklık)**
+- SI birimi **Newton·metre ($\text{N}\cdot\text{m}$)**'dir.
+- Kuvvet doğrudan menteşeden geçiyorsa ($\theta = 0^\circ$ veya $180^\circ$) $\sin\theta = 0 \Rightarrow \tau = 0$ (kapı dönmez!).
+</Callout>
+
+## Dönme dengesi ($\sum \tau = 0$)
+
+Bir cismin tamamen dengede (ne kayıyor ne de dönüyor) kalması için iki koşul birlikte sağlanmalıdır:
+1. Net kuvvet sıfır: $\sum \vec{F} = 0$
+2. Herhangi bir eksene göre **net tork sıfır**: $\sum \tau = 0$ (yani saat yönündeki torkların toplamı, saat yönü tersindeki torkların toplamına eşit!)
+
+<Callout type="dikkat" title="Torkun birimi Joule değildir!">
+Torkun birimi $\text{N}\cdot\text{m}$'dir; işin birimi de $\text{N}\cdot\text{m} = \text{Joule}$'dür ama ikisi **farklı fiziksel büyüklüklerdir**! İş skalerdir (enerji aktarımı), tork ise vektöreldir (döndürme etkisi). Bu yüzden tork için asla "Joule" yazılmaz, her zaman **$\text{N}\cdot\text{m}$** yazılır.
+</Callout>
+
+## Simülasyonla keşfet: Tahterevalliyi dengele!
+
+Aşağıdaki tahterevallide sol ($m_1, r_1$) ve sağ ($m_2, r_2$) kütleleri ve desteğe uzaklıklarını değiştirebilirsin. Şunları sırayla dene:
+
+1. **⚖️ Ağır–Hafif Denge** düğmesine bas: solda $20\ \text{kg}$ ($1\ \text{m}$'de), sağda sadece $10\ \text{kg}$ ($2\ \text{m}$'de)! Kütleler eşit olmadığı hâlde neden tam dengede?
+2. Şimdi sol kütleyi $30\ \text{kg}$, sol uzaklığı $1{,}5\ \text{m}$ yap. Sağda $15\ \text{kg}$ varken tahterevalliyi tekrar dengelemek için $r_2$ kaç metre olmalı? Önce hesapla, sonra kaydırıcıyla test et!
+3. **↙️ Sol ağır basar** seç ve net torkun işaretine dikkat et: saat yönü tersi ($+$), saat yönü ($-$). 🤔
+
+<TorqueSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Arşimet'in ünlü sözü — *“Bana bir dayanak noktası verin, Dünya'yı yerinden oynatayım”* — tam olarak bu ilkedir! Küçük bir kuvveti büyük bir kaldıraç koluyla ($r$) uygulayarak çok büyük bir ağırlığı dengeleyebilirsin: $F_1 r_1 = F_2 r_2$.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Vektörel çarpım">
+Tork, konum vektörü $\vec{r}$ ile kuvvet vektörü $\vec{F}$'nin **vektörel (çapraz) çarpımıdır**:
+$$
+\vec{\tau} = \vec{r} \times \vec{F}
+$$
+Yönü **sağ el kuralıyla** bulunur: dört parmak $\vec{r}$'den $\vec{F}$'ye kıvrıldığında başparmak $\vec{\tau}$'nun yönünü (dönme ekseni boyunca) gösterir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Somun sıkan İngiliz anahtarı">
+Bir tamirci, $0{,}25\ \text{m}$ uzunluğundaki bir İngiliz anahtarının ucuna dik olarak ($\theta = 90^\circ$) $80\ \text{N}$ kuvvet uyguluyor.
+
+(a) Oluşan tork kaç $\text{N}\cdot\text{m}$'dir? (b) Aynı torku $0{,}40\ \text{m}$ uzunluğundaki daha uzun bir anahtarla elde etmek için kaç Newton kuvvet yeterlidir?
+
+<Fragment slot="cozum">
+**(a) Tork ($\sin 90^\circ = 1$):**
+$$
+\tau = r \cdot F \cdot \sin 90^\circ = 0{,}25 \cdot 80 \cdot 1 = 20\ \text{N}\cdot\text{m}
+$$
+
+**(b) Daha uzun anahtarla gereken kuvvet:**
+$$
+20 = 0{,}40 \cdot F_2 \;\Rightarrow\; F_2 = \frac{20}{0{,}40} = 50\ \text{N}
+$$
+
+**Kontrol:** Anahtar boyu büyüdükçe gereken kuvvet azaldı ($50 \lt 80\ \text{N}$) ve $0{,}40 \cdot 50 = 20\ \text{N}\cdot\text{m}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir kapıyı açmak için uygulanan sabit bir kuvvetin oluşturduğu torkun **en büyük** olması için kuvvet nasıl uygulanmalıdır?"
+  options={["Menteşeye en yakın noktadan ve kapıya paralel", "Menteşeden en uzak noktadan ve kapıya dik (90°)", "Kapının tam ortasından ve 30° açıyla", "Menteşeden en uzak noktadan ve menteşeye doğru"]}
+  answer={1}
+  explanation="$\tau = r F \sin\theta$ ifadesi $r$ en büyük (menteşeden en uzak) ve $\sin\theta = 1$ ($\theta = 90^\circ$, yani kapıya dik) olduğunda maksimum olur."
+/>
+
+<NumericQuestion
+  question="$0{,}5\ \text{m}$ uzunluğundaki bir kolun ucuna dik olarak $40\ \text{N}$ kuvvet uygulanıyor. Oluşan tork kaç $\text{N}\cdot\text{m}$'dir?"
+  answer={20}
+  unit="N·m"
+  hint="$\tau = r \cdot F$"
+  explanation="$\tau = 0{,}5 \cdot 40 = 20\ \text{N}\cdot\text{m}$."
+/>
+
+<NumericQuestion
+  question="Ağırlıksız bir tahterevallinin solunda destekten $2\ \text{m}$ uzakta $30\ \text{kg}$'lık bir çocuk oturuyor. Sağda destekten $3\ \text{m}$ uzakta oturan kardeşinin tahterevalliyi dengelemesi için kütlesi kaç kg olmalıdır?"
+  answer={20}
+  unit="kg"
+  hint="$m_1 g r_1 = m_2 g r_2 \Rightarrow m_1 r_1 = m_2 r_2$"
+  explanation="$30 \cdot 2 = m_2 \cdot 3 \Rightarrow 60 = 3 m_2 \Rightarrow m_2 = 20\ \text{kg}$."
+/>
+
+## Özet
+
+- Tork: $\tau = r F \sin\theta$, birimi $\text{N}\cdot\text{m}$.
+- Dönme dengesi: $\sum \tau = 0$ (saat yönü torkları = saat yönü tersi torkları).
+- Kuvvetin uzantısı dönme ekseninden geçiyorsa tork **sıfırdır**.

@@ -1,0 +1,158 @@
+---
+// Çift Sarkaç: Başlangıçta 0,01° Farkla Bırakılan İkiz Sarkaçların Kaotik Ayrışması
+---
+
+<af-dpend class="widget">
+  <div class="widget-header">🌀 Simülasyon: İkiz Çift Sarkaç (0,01° Başlangıç Farkı)</div>
+  <div class="widget-body">
+    <canvas aria-label="Başlangıç açıları 0,01 derece farklı iki çift sarkacın kaotik yörünge ayrışması"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Başlangıç açısı θ₁ <output data-for="deg" data-unit="°"></output></label>
+        <input type="range" name="deg" min="60" max="165" step="5" value="125" />
+      </div>
+      <div class="control btn-row">
+        <button type="button" class="btn-primary" data-act="reset">🔄 Sıfırla (0,01° Fark)</button>
+        <button type="button" class="btn-secondary" data-act="clear">🧹 İzleri Temizle</button>
+      </div>
+    </div>
+    <div class="readouts">
+      <span class="readout">Süre t = <b data-r="t">0,0</b> s</span>
+      <span class="readout">Açısal ayrışma |Δθ₂| = <b data-r="diff">0,01°</b></span>
+      <span class="readout">Durum: <b data-r="state">Eşzamanlı</b></span>
+    </div>
+    <p class="sim-note">Sadece iki çubuk ve Newton yasaları! Mavi ve turuncu çift sarkaçlar ilk saniyelerde tek bir sarkaç gibi üst üste salınır; ancak <b>0,01°'lik mikroskobik fark</b> üstel olarak büyüyüp birkaç saniye içinde iki sarkacı tamamen ayrı dünyalara savurur.</p>
+  </div>
+</af-dpend>
+
+<script>
+  import { fitCanvas, bindRange, fmt, themeColors } from '../../scripts/canvas';
+
+  type State = [number, number, number, number]; // th1, th2, w1, w2
+
+  const deriv = ([a1, a2, w1, w2]: State): State => {
+    const g = 9.81;
+    const d = a1 - a2;
+    const sinD = Math.sin(d), cosD = Math.cos(d);
+    const den = 2 - cosD * cosD;
+    const dw1 = (-g * 2 * Math.sin(a1) - g * Math.sin(a1 - 2 * a2) - 2 * sinD * (w2 * w2 + w1 * w1 * cosD)) / (2 * den);
+    const dw2 = (2 * sinD * (2 * w1 * w1 + 2 * g * Math.cos(a1) + w2 * w2 * cosD)) / (2 * den);
+    return [w1, w2, dw1, dw2];
+  };
+
+  const rk4 = (s: State, dt: number): State => {
+    const k1 = deriv(s);
+    const k2 = deriv([s[0] + k1[0] * dt / 2, s[1] + k1[1] * dt / 2, s[2] + k1[2] * dt / 2, s[3] + k1[3] * dt / 2]);
+    const k3 = deriv([s[0] + k2[0] * dt / 2, s[1] + k2[1] * dt / 2, s[2] + k2[2] * dt / 2, s[3] + k2[3] * dt / 2]);
+    const k4 = deriv([s[0] + k3[0] * dt, s[1] + k3[1] * dt, s[2] + k3[2] * dt, s[3] + k3[3] * dt]);
+    return [
+      s[0] + (dt / 6) * (k1[0] + 2 * k2[0] + 2 * k3[0] + k4[0]),
+      s[1] + (dt / 6) * (k1[1] + 2 * k2[1] + 2 * k3[1] + k4[1]),
+      s[2] + (dt / 6) * (k1[2] + 2 * k2[2] + 2 * k3[2] + k4[2]),
+      s[3] + (dt / 6) * (k1[3] + 2 * k2[3] + 2 * k3[3] + k4[3]),
+    ];
+  };
+
+  class AfDPend extends HTMLElement {
+    private raf = 0;
+
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.56);
+
+      let s1: State = [0, 0, 0, 0];
+      let s2: State = [0, 0, 0, 0];
+      let t = 0;
+      let tr1: [number, number][] = [];
+      let tr2: [number, number][] = [];
+
+      const degIn = bindRange(this, 'deg', () => reset(), 0);
+
+      const reset = () => {
+        const rad = (degIn() * Math.PI) / 180;
+        const eps = (0.01 * Math.PI) / 180;
+        s1 = [rad, rad, 0, 0];
+        s2 = [rad + eps, rad, 0, 0];
+        t = 0;
+        tr1 = [];
+        tr2 = [];
+      };
+
+      this.querySelector('[data-act="reset"]')?.addEventListener('click', reset);
+      this.querySelector('[data-act="clear"]')?.addEventListener('click', () => { tr1 = []; tr2 = []; });
+      reset();
+
+      const drawPend = (ctx: CanvasRenderingContext2D, s: State, ox: number, oy: number, L: number, color: string) => {
+        const x1 = ox + L * Math.sin(s[0]), y1 = oy + L * Math.cos(s[0]);
+        const x2 = x1 + L * Math.sin(s[1]), y2 = y1 + L * Math.cos(s[1]);
+        ctx.strokeStyle = color; ctx.lineWidth = 2.4;
+        ctx.beginPath(); ctx.moveTo(ox, oy); ctx.lineTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+        ctx.fillStyle = color;
+        ctx.beginPath(); ctx.arc(x1, y1, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(x2, y2, 6, 0, Math.PI * 2); ctx.fill();
+        return [x2, y2] as [number, number];
+      };
+
+      const step = () => {
+        const { ctx, width: W, height: H } = cv;
+        const dt = 0.012;
+        for (let i = 0; i < 2; i++) {
+          s1 = rk4(s1, dt);
+          s2 = rk4(s2, dt);
+          t += dt;
+        }
+
+        const ox = W / 2, oy = H * 0.42;
+        const L = Math.min(W, H) * 0.24;
+
+        ctx.clearRect(0, 0, W, H);
+
+        // İzler
+        const drawTrail = (tr: [number, number][], color: string) => {
+          if (tr.length < 2) return;
+          ctx.strokeStyle = color; ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          tr.forEach(([x, y], i) => (i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y)));
+          ctx.stroke();
+        };
+
+        drawTrail(tr1, 'rgba(25, 113, 194, 0.45)');
+        drawTrail(tr2, 'rgba(232, 89, 12, 0.45)');
+
+        const p1 = drawPend(ctx, s1, ox, oy, L, '#1971c2');
+        const p2 = drawPend(ctx, s2, ox, oy, L, '#e8590c');
+
+        tr1.push(p1); tr2.push(p2);
+        if (tr1.length > 260) tr1.shift();
+        if (tr2.length > 260) tr2.shift();
+
+        // Pivot noktası
+        ctx.fillStyle = themeColors().text || '#1e293b';
+        ctx.beginPath(); ctx.arc(ox, oy, 4, 0, Math.PI * 2); ctx.fill();
+
+        const diffDeg = Math.abs(((s1[1] - s2[1]) * 180) / Math.PI);
+        out('t').textContent = fmt(t, 1);
+        out('diff').textContent = `${fmt(Math.min(diffDeg, 360), 2)}°`;
+        out('state').textContent =
+          diffDeg < 1 ? 'Eşzamanlı' : diffDeg < 25 ? 'Üstel Ayrışma!' : 'Tamamen Kaotik!';
+
+        this.raf = requestAnimationFrame(step);
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.56); tr1 = []; tr2 = []; }).observe(canvas);
+      this.raf = requestAnimationFrame(step);
+    }
+
+    disconnectedCallback() {
+      cancelAnimationFrame(this.raf);
+    }
+  }
+  if (!customElements.get('af-dpend')) customElements.define('af-dpend', AfDPend);
+</script>
+
+<style>
+  af-dpend { display: block; }
+  .btn-row { display: flex; gap: 0.5rem; flex-wrap: wrap; align-items: center; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

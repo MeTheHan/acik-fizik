@@ -1,0 +1,96 @@
+---
+title: Genişleyen Evren, Hubble Yasası ve Büyük Patlama
+description: Galaksiler bizden neden uzaklaşıyor? Kozmolojik kırmızıya kayma, Hubble yasası (v = H₀ d) ve evrenin yaşı.
+unit: astrofizik
+order: 3
+duration: 16
+level: İleri
+objectives:
+  - Uzak galaksilerdeki kırmızıya kaymayı genişleyen uzay dokusuyla açıklamak
+  - Hubble yasası ($v = H_0 d$) ile galaksi uzaklaşma hızı ve mesafe hesaplamak
+  - Hubble sabitinden ($t_H \approx 1/H_0$) evrenin yaş mertebesini yorumlamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import HubbleExpandSim from '../../../components/sims/HubbleExpandSim.astro';
+
+## Evrenin merkezi neresi?
+
+1929'da Edwin Hubble dev teleskoplarla uzak galaksilerin ışığını incelediğinde insanlık tarihinin en büyük keşiflerinden birini yaptı: neredeyse tüm uzak galaksilerin ışığı **kırmızıya kaymıştı** — üstelik bir galaksi bizden ne kadar **uzaktaysa**, o kadar **hızlı** uzaklaşıyordu!
+
+Bu, Samanyolu'nun evrenin özel merkezi olduğu anlamına gelmez. Fırında kabaran bir **üzümlü kek** düşün: hamur (uzay dokusu) genişledikçe **hangi üzümün üzerinde durursan dur**, diğer tüm üzümlerin senden uzaklaştığını ve uzak olanların daha hızlı uzaklaştığını görürsün!
+
+<Callout type="formul" title="Hubble–Lemaître Yasası ve Evrenin Yaşı">
+$$
+v = H_0 \, d \qquad \left(H_0 \approx 70\ \frac{\text{km/s}}{\text{Mpc}}\right)
+$$
+Burada $1\ \text{Mpc} \approx 3{,}26\ \text{milyon ışık yılı}$'dır. Genişlemeyi zaman içinde geriye sardığımızda tüm galaksilerin tek bir başlangıçta (**Büyük Patlama / Big Bang**) buluşma süresi:
+$$
+t_0 \approx \frac{1}{H_0} \approx 13{,}8\ \text{milyar yıl}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Galaksiler uzayın İÇİNDE roket gibi uçmuyor!">
+Kozmolojik genişlemede galaksiler bir patlamayla uzayın boşluğuna fırlamıyor; galaksilerin arasındaki **uzay dokusunun kendisi** gerilerek büyüyor! Işık bu genişleyen uzaydan geçerken dalga boyu da gerilip uzuyor (**kozmolojik kırmızıya kayma**, $z = \Delta\lambda / \lambda_0$).
+</Callout>
+
+## Simülasyonla keşfet: Genişleyen uzay ve kırmızıya kayma
+
+Aşağıda Samanyolu merkezli bir kozmik harita ve en altta hedef galaksiden gelen ışığın tayf çizgisi var. Şunları dene:
+
+1. **Uzay ölçek faktörü $a(t)$** sürgüsünü sağa çek: tüm ızgaranın genişlediğini ve en dıştaki galaksilerin kırmızı hız oklarının en uzun olduğunu gör!
+2. **Hedef galaksi uzaklığı $d$**'yi $10\ \text{Mpc}$'den $200\ \text{Mpc}$'ye çıkar: alttaki siyah tayf çizgisinin sağa (**kırmızıya**) doğru nasıl kaydığını ve uzaklaşma hızının $v = H_0 d$ ile doğrusal büyüdüğünü izle!
+
+<HubbleExpandSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Uzaklık $d$ iki katına çıktığında uzaklaşma hızı $v = H_0 d$ de tam iki katına çıkar ve tayf çizgisi kırmızıya daha fazla kayar!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kozmik Mikrodalga Arka Plan ve Karanlık Enerji">
+Büyük Patlama'nın soğumuş yankısı olan $T = 2{,}725\ \text{K}$ sıcaklıktaki **Kozmik Mikrodalga Arka Plan (CMB)** ışıması 1964'te keşfedildi. 1998'de ise Tip Ia süpernova gözlemleri evrenin genişlemesinin yavaşlamadığını, **karanlık enerji** ($\Lambda$) nedeniyle **ivmelenerek hızlandığını** ortaya koydu.
+</Callout>
+
+<Example title="Çözümlü Örnek: Uzak galaksinin hızı">
+Hubble sabiti $H_0 = 70\ \text{km/(s}\cdot\text{Mpc)}$ alındığında, Dünya'dan $d = 50\ \text{Mpc}$ uzaktaki bir galaksinin uzaklaşma hızı $v$ kaç $\text{km/s}$'dir?
+
+<Fragment slot="cozum">
+Hubble yasasından:
+$$
+v = H_0 \, d = 70 \cdot 50 = 3500\ \text{km/s}
+$$
+**Kontrol:** $3500 / 70 = 50\ \text{Mpc}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Uzak galaksilerden gelen ışığın tayf çizgilerinin **kırmızıya kayması** neyin doğrudan kanıtıdır?"
+  options={["Galaksilerin bize yaklaştığının", "Uzay dokusunun genişlemesiyle galaksilerin bizden uzaklaştığının", "Evrenin küçüldüğünün", "Işığın uzayda yavaşladığının"]}
+  answer={1}
+  explanation="Genişleyen uzayda ışık dalgalarının dalga boyu uzayarak spektrumun kırmızı ucuna kayar; bu, evrenin genişlediğinin temel gözlemsel kanıtıdır."
+/>
+
+<NumericQuestion
+  question="Hubble sabiti $H_0 = 70\ \text{km/(s}\cdot\text{Mpc)}$ alındığında, bizden $d = 100\ \text{Mpc}$ uzaktaki bir galaksi kaç km/s hızla uzaklaşır?"
+  answer={7000}
+  unit="km/s"
+  hint="$v = H_0 \cdot d$"
+  explanation="$v = 70 \cdot 100 = 7000\ \text{km/s}$."
+/>
+
+<NumericQuestion
+  question="Bizden $v = 2100\ \text{km/s}$ hızla uzaklaştığı ölçülen bir galaksinin uzaklığı kaç Mpc'dir? ($H_0 = 70\ \text{km/(s}\cdot\text{Mpc)}$)"
+  answer={30}
+  unit="Mpc"
+  hint="$d = v / H_0$"
+  explanation="$d = 2100 / 70 = 30\ \text{Mpc}$."
+/>
+
+## Özet
+
+- Hubble yasası: $v = H_0 d$ (uzak galaksiler daha hızlı uzaklaşır).
+- Kırmızıya kayma, uzay dokusunun kendisinin genişlemesinden kaynaklanır.
+- Evrenin yaşı yaklaşık $1 / H_0 \approx 13{,}8\ \text{milyar yıl}$dır.

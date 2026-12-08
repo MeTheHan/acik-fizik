@@ -1,0 +1,186 @@
+---
+// Sığaç (Kondansatör) ve RC Devresi: Canlı Şarj / Deşarj ve Zaman Sabiti τ = RC
+---
+
+<af-caprc class="widget">
+  <div class="widget-header">🔋 Simülasyon: Sığaç Şarj–Deşarj ve Zaman Sabiti (τ = RC)</div>
+  <div class="widget-body">
+    <canvas aria-label="Sığaç plakalarında yük birikmesi ve canlı RC şarj deşarj gerilim eğrisi"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Direnç R <output data-for="R" data-unit=" kΩ"></output></label>
+        <input type="range" name="R" min="1" max="10" step="1" value="4" />
+      </div>
+      <div class="control">
+        <label>Sığa C <output data-for="C" data-unit=" µF"></output></label>
+        <input type="range" name="C" min="100" max="1000" step="100" value="500" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm active" data-act="charge">🔋 Şarj Et (V₀ = 12 V)</button>
+      <button type="button" class="btn-sm" data-act="discharge">⚡ Deşarj Et (Boşalt)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Zaman sabiti τ = RC = <b data-r="tau">2,0</b> s</span>
+      <span class="readout">Sığaç gerilimi V_C = <b data-r="vc">0,0</b> V</span>
+      <span class="readout">Depolanan enerji ½CV² = <b data-r="en">0,0</b> mJ</span>
+    </div>
+    <p class="sim-note"><b>τ = RC</b> süresi geçtiğinde sığaç şarj olurken tam gerilimin <b>%63</b>'üne ulaşır; deşarj olurken <b>%37</b>'sine düşer. Direnci veya sığayı artırdıkça şarj süresinin nasıl uzadığını izle!</p>
+  </div>
+</af-caprc>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  class AfCapRC extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let mode: 'charge' | 'discharge' = 'charge';
+      let vc = 0;
+      let tSim = 0;
+      let hist: { t: number; v: number }[] = [{ t: 0, v: 0 }];
+      const V0 = 12;
+
+      const RIn = bindRange(this, 'R', () => {}, 0);
+      const CIn = bindRange(this, 'C', () => {}, 0);
+
+      const actBtns = [...this.querySelectorAll<HTMLButtonElement>('[data-act]')];
+      actBtns.forEach((b) =>
+        b.addEventListener('click', () => {
+          mode = b.dataset.act as 'charge' | 'discharge';
+          actBtns.forEach((x) => x.classList.toggle('active', x === b));
+          tSim = 0;
+          if (mode === 'charge') vc = 0;
+          else if (vc < 1) vc = V0;
+          hist = [{ t: 0, v: vc }];
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); }).observe(canvas);
+      let last = performance.now();
+
+      const tick = (now: number) => {
+        const dt = Math.min(0.05, (now - last) / 1000);
+        last = now;
+
+        const Rk = RIn(); // kΩ
+        const CuF = CIn(); // µF
+        const tau = (Rk * 1000) * (CuF * 1e-6); // saniye
+        const target = mode === 'charge' ? V0 : 0;
+
+        if (tSim < 12) {
+          tSim += dt;
+          vc += ((target - vc) / tau) * dt;
+          if (hist.length === 0 || tSim - hist[hist.length - 1].t > 0.08) {
+            hist.push({ t: tSim, v: vc });
+          }
+        }
+
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sol: Sığaç plakaları ve yükler
+        const lx = 16, lw = W * 0.34;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(lx, 14, lw, H - 28); ctx.strokeRect(lx, 14, lw, H - 28);
+
+        const cx = lx + lw / 2, cy = H / 2;
+        const plateH = H * 0.48;
+        const pL = cx - 22, pR = cx + 22;
+        const fillRatio = Math.max(0, Math.min(1, vc / V0));
+
+        // Elektrik alan okları (plakalar arası)
+        if (fillRatio > 0.05) {
+          ctx.strokeStyle = c.accent; ctx.globalAlpha = 0.2 + fillRatio * 0.7; ctx.lineWidth = 1.6;
+          for (let i = -2; i <= 2; i++) {
+            const yy = cy + i * (plateH / 5.5);
+            ctx.beginPath(); ctx.moveTo(pL + 6, yy); ctx.lineTo(pR - 6, yy); ctx.stroke();
+          }
+          ctx.globalAlpha = 1;
+        }
+
+        // Plakalar
+        ctx.fillStyle = c.danger; ctx.fillRect(pL - 5, cy - plateH / 2, 7, plateH);
+        ctx.fillStyle = c.primary; ctx.fillRect(pR - 2, cy - plateH / 2, 7, plateH);
+
+        // + ve - yük işaretleri
+        const nCh = Math.round(fillRatio * 6);
+        ctx.font = 'bold 12px system-ui'; ctx.textAlign = 'center';
+        for (let i = 0; i < nCh; i++) {
+          const yy = cy - plateH * 0.36 + (i / 5) * (plateH * 0.72);
+          ctx.fillStyle = c.danger; ctx.fillText('+', pL - 14, yy + 4);
+          ctx.fillStyle = c.primary; ctx.fillText('−', pR + 14, yy + 4);
+        }
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`Sığaç (${CuF} µF)`, cx, 32);
+        ctx.fillStyle = c.text; ctx.font = 'bold 12px system-ui';
+        ctx.fillText(`%${Math.round(fillRatio * 100)} Dolu`, cx, H - 24);
+
+        // Sağ: V_C(t) grafiği
+        const px0 = lx + lw + 34, py0 = 20, pw = W - px0 - 16, ph = H - 50;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(px0, py0, pw, ph); ctx.strokeRect(px0, py0, pw, ph);
+
+        const X = (t: number) => px0 + (t / 12) * pw;
+        const Y = (v: number) => py0 + ph - (v / V0) * ph;
+
+        // τ dikey çizgisi
+        if (tau <= 12) {
+          ctx.strokeStyle = c.accent; ctx.setLineDash([4, 4]); ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.moveTo(X(tau), py0); ctx.lineTo(X(tau), py0 + ph); ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = c.accent; ctx.font = 'bold 10px system-ui'; ctx.textAlign = 'center';
+          ctx.fillText(`τ=${fmt(tau, 1)}s`, X(tau), py0 + ph + 14);
+        }
+
+        // Canlı gerilim eğrisi
+        ctx.strokeStyle = mode === 'charge' ? c.success : c.danger;
+        ctx.lineWidth = 2.6;
+        ctx.beginPath();
+        hist.forEach((pt, i) => {
+          i ? ctx.lineTo(X(pt.t), Y(pt.v)) : ctx.moveTo(X(pt.t), Y(pt.v));
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui';
+        ctx.textAlign = 'right';
+        ctx.fillText('12 V', px0 - 5, py0 + 8);
+        ctx.fillText('0', px0 - 5, py0 + ph);
+        ctx.textAlign = 'left';
+        ctx.fillText('V_C(t) Gerilim–Zaman Grafiği', px0 + 6, py0 + 14);
+
+        const energyMj = 0.5 * (CuF * 1e-6) * vc * vc * 1000;
+        out('tau').textContent = fmt(tau, 1);
+        out('vc').textContent = fmt(vc, 1);
+        out('en').textContent = fmt(energyMj, 1);
+
+        requestAnimationFrame(tick);
+      };
+      requestAnimationFrame(tick);
+    }
+  }
+  if (!customElements.get('af-caprc')) customElements.define('af-caprc', AfCapRC);
+</script>
+
+<style>
+  af-caprc { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover, .btn-sm.active { border-color: var(--primary); color: var(--primary); }
+  .btn-sm.active { background: color-mix(in srgb, var(--primary) 14%, var(--surface)); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

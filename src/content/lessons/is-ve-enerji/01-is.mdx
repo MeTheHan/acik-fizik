@@ -1,0 +1,122 @@
+---
+title: Fizikte İş Kavramı
+description: Ağır bir çantayı taşıyarak yürümek fiziksel anlamda iş midir? Sabit ve değişken kuvvetlerin yaptığı iş.
+unit: is-ve-enerji
+order: 1
+duration: 14
+level: Temel
+objectives:
+  - Fiziksel işin günlük hayattaki iş kavramından farkını açıklamak
+  - $W = F d \cos\theta$ formülüyle pozitif, negatif ve sıfır işi hesaplamak
+  - Kuvvet–konum ($F$–$x$) grafiğinden yapılan işi bulmak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import WorkSim from '../../../components/sims/WorkSim.astro';
+
+## Fizikte “iş” ne demektir?
+
+Günlük hayatta saatlerce masa başında ders çalışmak ya da ağır bir bavulu elde tutmak çok yorucudur ve buna “iş yapmak” deriz. Ama fizikte **iş ($W$)** çok kesin bir tanıma sahiptir:
+
+> Bir kuvvetin fiziksel anlamda iş yapabilmesi için cismin **yer değiştirmesi** ve kuvvetin bu yer değiştirme doğrultusunda bir **bileşeninin** olması gerekir.
+
+Sabit bir $\vec{F}$ kuvveti bir cismi $\vec{d}$ kadar yer değiştirdiğinde, iki vektör arasındaki açı $\theta$ ise yapılan iş:
+
+<Callout type="formul" title="Sabit kuvvetin yaptığı iş">
+$$
+W = F \, d \, \cos\theta
+$$
+İş **skaler** bir büyüklüktür. SI birimi **Joule (J)**'dür:
+$$
+1\ \text{J} = 1\ \text{N}\cdot\text{m}
+$$
+</Callout>
+
+## Pozitif, negatif ve sıfır iş
+
+$\cos\theta$'nın işaretine göre iş üç farklı değer alabilir:
+
+- **Pozitif iş ($0^\circ \le \theta \lt 90^\circ$, dar açı):** Kuvvet hareketi destekler, cisme enerji aktarır. (Örn: arabayı ileri itmek.)
+- **Sıfır iş ($\theta = 90^\circ$ veya $d = 0$):** Kuvvet harekete diktir ya da cisim hiç hareket etmemiştir. (Örn: ağır bir çantayı elinde düz yolda taşırken yerçekimi ve elin yukarı kuvveti **sıfır iş** yapar!)
+- **Negatif iş ($90^\circ \lt \theta \le 180^\circ$, geniş açı):** Kuvvet harekete karşı koyar, cisimden enerji alır. (Örn: sürtünme kuvveti veya fren kuvveti.)
+
+<Callout type="dikkat" title="İş skalerdir ama işaretlidir!">
+İşin yönü yoktur (vektör değildir), ancak pozitif veya negatif olması **enerjinin cisme mi girdiğini yoksa cisimden mi çıktığını** gösterir.
+</Callout>
+
+## Simülasyonla keşfet: Valizi çek!
+
+Aşağıda 10 kg'lık bir kutuyu iple çekiyorsun. Alttaki grafik, kuvvetin **hareket yönündeki bileşeninin** ($F\cos\theta$) yola göre değişimini çizer; **taralı alan yapılan işe eşittir**. Şunları dene:
+
+1. $\theta = 0^\circ$ ile çek, sonra aynı kuvvetle $\theta = 60^\circ$ ile çek. Hangisinde iş daha az? Neden?
+2. $\theta = 90^\circ$ yap: kuvvet var ama kutu ilerlemiyor → **iş sıfır**.
+3. Sürtünmeyi aç: sürtünmenin işinin **negatif** çıktığına ve kutunun daha yavaş hızlandığına bak.
+
+<WorkSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kuvvetin yalnızca **hareket doğrultusundaki bileşeni** ($F\cos\theta$) iş yapar; dikey bileşen ($F\sin\theta$) kutuyu biraz kaldırır ama ilerletmez. Yerçekimi ve normal kuvvet harekete dik olduğu için hiç iş yapmaz.
+</Callout>
+
+## Değişken kuvvetin yaptığı iş
+
+Kuvvet yol boyunca sabit değilse (örneğin bir yayı gererken kuvvet uzamayla artar), $W = Fd$ formülünü doğrudan kullanamayız. Bunun yerine **$F$–$x$ (kuvvet–konum) grafiğinin altında kalan alan** yapılan işi verir!
+
+<Callout type="not" title="Üniversite öğrencileri için: İntegral tanımı">
+Genel hâlde $\vec{F}(\vec{r})$ kuvvetinin bir yörünge boyunca yaptığı iş, kuvvet ile sonsuz küçük yer değiştirmenin skaler çarpımının çizgi integralidir:
+$$
+W = \int_{A}^{B} \vec{F} \cdot d\vec{r}
+$$
+Tek boyutta bu ifade $W = \int_{x_1}^{x_2} F(x)\,dx$ olur; yani tam olarak $F$–$x$ grafiğinin altındaki alandır. Örneğin Hooke yasasına uyan bir yay ($F = kx$) için $0$'dan $x$'e uzatmada yapılan iş $W = \int_0^x kx'\,dx' = \frac{1}{2}kx^2$'dir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Açılı çekilen valiz">
+Bir yolcu valizini yatayla $37^\circ$ açı yapan $50\ \text{N}$'luk sabit bir kuvvetle düz zeminde $10\ \text{m}$ çekiyor. ($\cos 37^\circ = 0{,}8$)
+
+(a) Yolcunun uyguladığı kuvvetin yaptığı işi, (b) yerçekiminin yaptığı işi bulunuz.
+
+<Fragment slot="cozum">
+**(a)** Kuvvetin yer değiştirme doğrultusundaki bileşeni $F_x = F\cos 37^\circ = 50 \cdot 0{,}8 = 40\ \text{N}$:
+$$
+W = F d \cos 37^\circ = 50 \cdot 10 \cdot 0{,}8 = 400\ \text{J}
+$$
+
+**(b)** Yerçekimi düşey aşağı, yer değiştirme ise yataydır ($\theta = 90^\circ$, $\cos 90^\circ = 0$):
+$$
+W_g = m g \cdot d \cdot \cos 90^\circ = 0\ \text{J}
+$$
+**Kontrol:** Yatay kuvvet $40\ \text{N} \times 10\ \text{m} = 400\ \text{J}$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir garson, elindeki tepsiyi yerden sabit yükseklikte tutarak salonda $15\ \text{m}$ yatay yürüyor. Bu sırada garsonun tepsiye yukarı doğru uyguladığı kuvvet kaç Joule iş yapmıştır?"
+  options={["0 J", "Tepsinin ağırlığı çarpı 15 J", "Negatif iş yapmıştır", "Garsonun hızına bağlıdır"]}
+  answer={0}
+  explanation="Uygulanan kuvvet düşey yukarı, yer değiştirme ise yataydır. Aradaki açı $90^\circ$ ve $\cos 90^\circ = 0$ olduğundan yapılan fiziksel iş **$0\ \text{J}$**'dür."
+/>
+
+<NumericQuestion
+  question="Yatay zemindeki bir kutu, yatay $30\ \text{N}$'luk kuvvetle $8\ \text{m}$ itiliyor. Bu kuvvetin yaptığı iş kaç Joule'dür?"
+  answer={240}
+  unit="J"
+  hint="Kuvvet ve yer değiştirme aynı yönde ($\theta = 0^\circ$, $\cos 0^\circ = 1$)."
+  explanation="$W = F \cdot d = 30 \cdot 8 = 240\ \text{J}$."
+/>
+
+<NumericQuestion
+  question="Bir kutu $5\ \text{m}$ kayarken harekete zıt yönde $12\ \text{N}$'luk sabit sürtünme kuvveti etki ediyor. Sürtünme kuvvetinin yaptığı iş kaç Joule'dür? (İşaretine dikkat et!)"
+  answer={-60}
+  unit="J"
+  hint="Sürtünme harekete zıt olduğundan $\theta = 180^\circ$ ve $\cos 180^\circ = -1$."
+  explanation="$W_f = 12 \cdot 5 \cdot \cos 180^\circ = -60\ \text{J}$."
+/>
+
+## Özet
+
+- $W = F d \cos\theta$, birimi **Joule (J)** ve **skaler** büyüklüktür.
+- Hareketle aynı yön → pozitif iş; dik → sıfır iş; zıt yön → negatif iş.
+- Değişken kuvvet için yapılan iş, $F$–$x$ grafiğinin altındaki alandır.

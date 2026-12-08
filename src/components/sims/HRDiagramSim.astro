@@ -1,0 +1,167 @@
+---
+// H–R Diyagramı ve Stefan–Boltzmann Yıldız Işınım Gücü (L = 4πR²σT⁴)
+---
+
+<af-hrdiag class="widget">
+  <div class="widget-header">🌟 Simülasyon: Yıldız Rengi, Stefan–Boltzmann ve H–R Diyagramı</div>
+  <div class="widget-body">
+    <canvas aria-label="Yıldızın rengi, boyutu ve Hertzsprung-Russell diyagramındaki konumu"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Yüzey sıcaklığı T <output data-for="T" data-unit=" K"></output></label>
+        <input type="range" name="T" min="3000" max="20000" step="200" value="5800" />
+      </div>
+      <div class="control">
+        <label>Yarıçap log₁₀(R / R☉) <output data-for="logR" data-unit=""></output></label>
+        <input type="range" name="logR" min="-1.7" max="1.8" step="0.1" value="0.0" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-s="5800,0.0">☀️ Güneş</button>
+      <button type="button" class="btn-sm" data-s="10000,0.2">💎 Sirius (Mavi-Beyaz)</button>
+      <button type="button" class="btn-sm" data-s="3400,1.6">🔴 Kırmızı Dev</button>
+      <button type="button" class="btn-sm" data-s="15000,-1.6">⚪ Beyaz Cüce</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Yarıçap R = <b data-r="R">1,00</b> R☉</span>
+      <span class="readout">Işınım gücü L = <b data-r="L">1,00</b> L☉</span>
+      <span class="readout">Bölge: <b data-r="cls">Ana Kol</b></span>
+    </div>
+    <p class="sim-note">Sıcak yıldızlar <b>mavi-beyaz</b>, soğuk yıldızlar <b>kırmızı</b> parlar (Wien yasası)! Işınım gücü <b>L ∝ R² T⁴</b> olduğu için soğuk bir Kırmızı Dev bile devasa yarıçapı sayesinde Güneş'ten binlerce kat parlak olabilir.</p>
+  </div>
+</af-hrdiag>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  function starColor(T: number): string {
+    if (T < 3800) return '#ff6b6b';
+    if (T < 5000) return '#ffa94d';
+    if (T < 6400) return '#ffd43b';
+    if (T < 9000) return '#f8f9fa';
+    if (T < 14000) return '#a5d8ff';
+    return '#74c0fc';
+  }
+
+  class AfHRDiag extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const TIn = bindRange(this, 'T', () => draw(), 0);
+      const logRIn = bindRange(this, 'logR', () => draw(), 1);
+      const TSlider = this.querySelector<HTMLInputElement>('input[name="T"]')!;
+      const RSlider = this.querySelector<HTMLInputElement>('input[name="logR"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-s]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const [tv, rv] = b.dataset.s!.split(',');
+          TSlider.value = tv; RSlider.value = rv;
+          TSlider.dispatchEvent(new Event('input'));
+          RSlider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.5);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const T = TIn();
+        const logR = logRIn();
+        const R = Math.pow(10, logR);
+        const L = R * R * Math.pow(T / 5800, 4);
+        const logL = Math.log10(L);
+        const col = starColor(T);
+
+        // Sol kutu: Yıldız görselleştirmesi
+        const leftW = W * 0.34;
+        ctx.fillStyle = '#0b1020';
+        ctx.fillRect(10, 12, leftW - 14, H - 24);
+        const scx = 10 + (leftW - 14) / 2, scy = H / 2;
+        const visR = Math.max(5, Math.min(leftW * 0.36, 22 + logR * 18));
+
+        const grad = ctx.createRadialGradient(scx, scy, visR * 0.2, scx, scy, visR * 1.9);
+        grad.addColorStop(0, col);
+        grad.addColorStop(0.55, col);
+        grad.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = grad;
+        ctx.beginPath(); ctx.arc(scx, scy, visR * 1.9, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = '#fff';
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath(); ctx.arc(scx, scy, visR * 0.7, 0, Math.PI * 2); ctx.fill();
+        ctx.globalAlpha = 1;
+
+        ctx.fillStyle = '#cbd5e1'; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(`T = ${Math.round(T)} K`, scx, H - 20);
+
+        // Sağ kutu: H-R Diyagramı (X ters: solda 20000K, sağda 3000K; Y: logL -4..+5)
+        const px0 = leftW + 30, py0 = 18, pw = W - px0 - 16, ph = H - 48;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(px0, py0, pw, ph); ctx.strokeRect(px0, py0, pw, ph);
+
+        const X = (tval: number) => px0 + (1 - (Math.log10(tval) - Math.log10(3000)) / (Math.log10(20000) - Math.log10(3000))) * pw;
+        const Y = (ll: number) => py0 + ph - ((Math.max(-4, Math.min(5, ll)) + 4) / 9) * ph;
+
+        // Ana Kol bandı
+        ctx.strokeStyle = c.primary; ctx.globalAlpha = 0.22; ctx.lineWidth = 18; ctx.lineCap = 'round';
+        ctx.beginPath();
+        ctx.moveTo(X(18000), Y(3.6));
+        ctx.lineTo(X(5800), Y(0));
+        ctx.lineTo(X(3200), Y(-2.4));
+        ctx.stroke();
+        ctx.globalAlpha = 1; ctx.lineWidth = 1;
+
+        // Bölge etiketleri
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText('Kırmızı Devler', X(3900), Y(2.7));
+        ctx.fillText('Ana Kol', X(8500), Y(0.7));
+        ctx.fillText('Beyaz Cüceler', X(13500), Y(-2.7));
+
+        // Yıldız noktası
+        const sx = X(T), sy = Y(logL);
+        ctx.fillStyle = col; ctx.strokeStyle = c.text; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(sx, sy, 6.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui';
+        ctx.textAlign = 'left'; ctx.fillText('← Sıcak (Mavi)', px0 + 4, py0 + ph + 15);
+        ctx.textAlign = 'right'; ctx.fillText('Soğuk (Kırmızı) →', px0 + pw - 4, py0 + ph + 15);
+        ctx.textAlign = 'right';
+        ctx.fillText('10⁵L☉', px0 - 4, py0 + 8);
+        ctx.fillText('1 L☉', px0 - 4, Y(0) + 4);
+        ctx.fillText('10⁻⁴', px0 - 4, py0 + ph);
+
+        out('R').textContent = R >= 10 ? fmt(R, 0) : fmt(R, 2);
+        out('L').textContent = L >= 100 ? fmt(L, 0) : L < 0.01 ? L.toExponential(1).replace('.', ',') : fmt(L, 2);
+        const cls = logR < -0.8 ? 'Beyaz Cüce' : (T < 5200 && logR > 0.7) ? 'Kırmızı Dev' : (logR > 1.2) ? 'Süperdev' : 'Ana Kol Yıldızı';
+        out('cls').textContent = cls;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.5); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-hrdiag')) customElements.define('af-hrdiag', AfHRDiag);
+</script>
+
+<style>
+  af-hrdiag { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

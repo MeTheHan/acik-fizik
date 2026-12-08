@@ -1,0 +1,100 @@
+---
+title: Kuarklar, Leptonlar ve Standart Model
+description: Proton ve nötron temel parçacık mıdır? Kuark yükleri, baryonlar, mezonlar ve maddeyi oluşturan 12 temel fermiyon.
+unit: parcacik-fizigi
+order: 1
+duration: 16
+level: İleri
+objectives:
+  - Standart Model'deki temel fermiyonları (6 kuark ve 6 lepton) sınıflandırmak
+  - Yukarı ($u = +2/3e$) ve aşağı ($d = -1/3e$) kuark yüklerinden proton ve nötron yükünü hesaplamak
+  - Baryon ($qqq$) ve mezon ($q\bar{q}$) arasındaki farkı açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import QuarkBuilderSim from '../../../components/sims/QuarkBuilderSim.astro';
+
+## Atomun da içindeki dünya: Kuarklar!
+
+Yüzyıllar boyunca atomun bölünemez olduğu düşünüldü; sonra çekirdek ve elektronlar keşfedildi. 1960'larda yüksek enerjili elektron çarpışmaları şaşırtıcı bir gerçeği daha ortaya çıkardı: **proton ve nötron da temel parçacık değildir!** İçlerinde **kuark** adı verilen daha küçük noktasal parçacıklar vardır!
+
+**Standart Model**, evrendeki bilinen tüm maddeyi yalnızca **12 temel parçacıkla** (fermiyonlar) açıklar:
+- **6 Kuark:** Yukarı ($u$), Aşağı ($d$), Tılsım ($c$), Garip ($s$), Üst ($t$), Alt ($b$).
+- **6 Lepton:** Elektron ($e^-$), Müon ($\mu^-$), Tau ($\tau^-$) ve bunların yüksüz **nötrinoları** ($\nu_e, \nu_\mu, \nu_\tau$).
+
+Elektron gerçek bir temel parçacıktır (kuarklardan oluşmaz); proton ve nötron ise kuarkların birleşmesiyle oluşan **hadron**lardır!
+
+<Callout type="formul" title="Kuark Yükleri ve Hadron Aileleri">
+- **Yukarı ($u$) kuark:** $Q = +\dfrac{2}{3}e$, **Aşağı ($d$) kuark:** $Q = -\dfrac{1}{3}e$, her kuarkın baryon sayısı $B = +\dfrac{1}{3}$.
+- **Baryonlar ($qqq$, $B = +1$):** $3$ kuarktan oluşur (Proton: $uud$, Nötron: $udd$).
+- **Mezonlar ($q\bar{q}$, $B = 0$):** $1$ kuark + $1$ antikuarktan oluşur (Pion$^+$: $u\bar{d}$).
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Doğada tek başına serbest bir kuark yakalanamaz!">
+Kuarklar arasındaki güçlü kuvvet (gluon bağları) mesafe arttıkça bir lastik bant gibi **güçlenir**! İki kuarkı birbirinden ayırmaya çalıştığında harcadığın enerji yeni bir kuark–antikuark çifti yaratır. Buna **renk hapsi (confinement)** denir; kuarklar yalnızca renksiz (beyaz) hadron paketleri hâlinde gözlenir.
+</Callout>
+
+## Simülasyonla keşfet: Kendi hadronunu kur!
+
+Aşağıdaki laboratuvarda kuarkların gluon bağlarıyla nasıl bir arada tutulduğunu görüyorsun. Şunları sırayla dene:
+
+1. **➕ Proton (uud)** ve **⚪ Nötron (udd)** arasında geçiş yap: yalnızca bir `u` kuarkını `d` kuarkıyla değiştirince toplam yükün **$+1e$**'den **$0$**'a nasıl düştüğünü gör!
+2. **⚡ Delta++ (uuu)** seç: üç `u` kuarkı toplam $+2e$ yük verir.
+3. **✨ Pion+ (u d̄ — Mezon)** seç: bir kuark ve bir antikuarktan oluşan mezonun baryon sayısının $B = \frac{1}{3} - \frac{1}{3} = 0$ olduğuna dikkat et!
+
+<QuarkBuilderSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Kesirli elektrik yüklerine ($+2/3$ ve $-1/3$) sahip kuarklar birleştiğinde her zaman **tam sayı** yüklü ($+2, +1, 0, -1$) hadronlar oluşturur!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Kuantum Renk Dinamiği (QCD)">
+Kuarklar elektrik yüküne ek olarak **kırmızı, yeşil, mavi** adı verilen üç çeşit **renk yükü** taşır. Pauli dışarlama ilkesini ($\Delta^{++} = u^\uparrow u^\uparrow u^\uparrow$ durumunda) kurtarmak için keşfedilen bu kuantum sayısı, $SU(3)_C$ ayar simetrisiyle **8 farklı gluon** aracılığıyla etkileşir.
+</Callout>
+
+<Example title="Çözümlü Örnek: Proton ve Nötron yükü">
+Yukarı kuarkın yükü $q_u = +2/3e$, aşağı kuarkın yükü $q_d = -1/3e$'dir. Proton ($uud$) ve Nötron ($udd$) için toplam elektrik yükünü ($Q$) ve baryon sayısını ($B$) hesaplayınız.
+
+<Fragment slot="cozum">
+**Proton ($uud$):**
+$$
+Q_p = +\frac{2}{3} + \frac{2}{3} - \frac{1}{3} = +\frac{3}{3} = +1e, \qquad B_p = \frac{1}{3} + \frac{1}{3} + \frac{1}{3} = +1
+$$
+**Nötron ($udd$):**
+$$
+Q_n = +\frac{2}{3} - \frac{1}{3} - \frac{1}{3} = 0, \qquad B_n = \frac{1}{3} + \frac{1}{3} + \frac{1}{3} = +1
+$$
+**Kontrol:** $Q_p + Q_n = +1 + 0 = +1e$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Proton ($uud$) ve nötron ($udd$), Standart Model'de aşağıdaki parçacık sınıflarından hangisine aittir?"
+  options={["Lepton", "Baryon (3 kuarklı hadron)", "Mezon", "Ayar bozonu"]}
+  answer={1}
+  explanation="$3$ kuarktan oluşan hadronlara **baryon** denir; proton ve nötron en bilinen iki baryondur."
+/>
+
+<NumericQuestion
+  question="Üç adet yukarı kuarktan ($uuu$) oluşan $\Delta^{++}$ baryonunun toplam elektrik yükü kaç $e$'dir?"
+  answer={2}
+  unit="e"
+  hint="$+2/3 + 2/3 + 2/3$"
+  explanation="$Q = 3 \cdot (+2/3) = +2e$."
+/>
+
+<NumericQuestion
+  question="Üç adet aşağı kuarktan ($ddd$) oluşan $\Delta^-$ baryonunun toplam elektrik yükü kaç $e$'dir? (İşaretine dikkat et!)"
+  answer={-1}
+  unit="e"
+  hint="$-1/3 - 1/3 - 1/3$"
+  explanation="$Q = 3 \cdot (-1/3) = -1e$."
+/>
+
+## Özet
+
+- Madde $6$ kuark ve $6$ leptondan oluşur; elektron temeldir, proton/nötron kuarklardan yapılmıştır.
+- Baryonlar $3$ kuarktan ($qqq$), mezonlar $1$ kuark + $1$ antikuarktan ($q\bar{q}$) oluşur.

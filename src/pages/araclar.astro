@@ -1,0 +1,257 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+---
+
+<BaseLayout title="Birim Dönüştürücü" description="Fizik problemlerinde en sık kullanılan birim dönüşümleri için canlı hesaplayıcı.">
+  <div class="container">
+    <h1>🧮 Fizik Birim Dönüştürücü</h1>
+    <p class="lead">Sınav ve ödevlerde en çok puan kaybettiren birim dönüşümlerini anında yap. Herhangi bir kutuya sayı yazman yeterli!</p>
+
+    <div class="conv-grid">
+      <div class="card conv" data-conv="speed">
+        <h3>🚗 Hız (m/s ↔ km/sa)</h3>
+        <div class="pair">
+          <label>m/s <input type="number" step="any" data-side="a" value="20" /></label>
+          <span class="eq">=</span>
+          <label>km/sa <input type="number" step="any" data-side="b" value="72" /></label>
+        </div>
+        <small>1 m/s = 3,6 km/sa</small>
+      </div>
+
+      <div class="card conv" data-conv="temp">
+        <h3>🌡️ Sıcaklık (°C ↔ K)</h3>
+        <div class="pair">
+          <label>°C <input type="number" step="any" data-side="a" value="27" /></label>
+          <span class="eq">=</span>
+          <label>Kelvin (K) <input type="number" step="any" data-side="b" value="300" /></label>
+        </div>
+        <small>T(K) = T(°C) + 273,15</small>
+      </div>
+
+      <div class="card conv" data-conv="energy-ev">
+        <h3>⚛️ Atom Enerjisi (eV ↔ Joule)</h3>
+        <div class="pair">
+          <label>eV <input type="number" step="any" data-side="a" value="1" /></label>
+          <span class="eq">=</span>
+          <label>×10⁻¹⁹ J <input type="number" step="any" data-side="b" value="1.602" /></label>
+        </div>
+        <small>1 eV = 1,602 × 10⁻¹⁹ J</small>
+      </div>
+
+      <div class="card conv" data-conv="energy-kwh">
+        <h3>⚡ Elektrik Enerjisi (kWh ↔ MJ)</h3>
+        <div class="pair">
+          <label>kWh <input type="number" step="any" data-side="a" value="1" /></label>
+          <span class="eq">=</span>
+          <label>MJ (10⁶ J) <input type="number" step="any" data-side="b" value="3.6" /></label>
+        </div>
+        <small>1 kWh = 3,6 MJ = 3.600.000 J</small>
+      </div>
+
+      <div class="card conv" data-conv="angle">
+        <h3>📐 Açı (Derece ↔ Radyan)</h3>
+        <div class="pair">
+          <label>Derece (°) <input type="number" step="any" data-side="a" value="180" /></label>
+          <span class="eq">=</span>
+          <label>Radyan <input type="number" step="any" data-side="b" value="3.1416" /></label>
+        </div>
+        <small>180° = π rad ≈ 3,1416 rad</small>
+      </div>
+
+      <div class="card conv" data-conv="pressure">
+        <h3>🫧 Basınç (atm ↔ kPa)</h3>
+        <div class="pair">
+          <label>atm <input type="number" step="any" data-side="a" value="1" /></label>
+          <span class="eq">=</span>
+          <label>kPa <input type="number" step="any" data-side="b" value="101.325" /></label>
+        </div>
+        <small>1 atm = 101,325 kPa = 760 mmHg</small>
+      </div>
+    </div>
+
+    <section class="solver-sec">
+      <h2>🧠 Adım Adım Fizik Problem Çözücü</h2>
+      <p class="lead">Kendi ödevindeki sayıları gir; yalnızca cevabı değil, <strong>formülü ve adım adım çözümünü</strong> gör!</p>
+
+      <div class="tabs" role="tablist">
+        <button type="button" class="tab active" data-tab="proj">🎯 Eğik Atış</button>
+        <button type="button" class="tab" data-tab="kin">🚗 Sabit İvme</button>
+        <button type="button" class="tab" data-tab="ohm">💡 Ohm & Güç</button>
+        <button type="button" class="tab" data-tab="snell">🔦 Snell Kırılması</button>
+      </div>
+
+      <div class="card solver-box">
+        <div id="solver-inputs" class="s-inputs"></div>
+        <div id="solver-out" class="s-out"></div>
+      </div>
+    </section>
+  </div>
+</BaseLayout>
+
+<script>
+  const fns: Record<string, { ab: (x: number) => number; ba: (x: number) => number }> = {
+    speed: { ab: (x) => x * 3.6, ba: (x) => x / 3.6 },
+    temp: { ab: (x) => x + 273.15, ba: (x) => x - 273.15 },
+    'energy-ev': { ab: (x) => x * 1.602, ba: (x) => x / 1.602 },
+    'energy-kwh': { ab: (x) => x * 3.6, ba: (x) => x / 3.6 },
+    angle: { ab: (x) => (x * Math.PI) / 180, ba: (x) => (x * 180) / Math.PI },
+    pressure: { ab: (x) => x * 101.325, ba: (x) => x / 101.325 },
+  };
+  const round = (n: number) => String(Number(n.toFixed(4)));
+  document.querySelectorAll<HTMLElement>('.conv').forEach((card) => {
+    const fn = fns[card.dataset.conv!];
+    const a = card.querySelector<HTMLInputElement>('[data-side="a"]')!;
+    const b = card.querySelector<HTMLInputElement>('[data-side="b"]')!;
+    a.addEventListener('input', () => {
+      const v = Number(a.value);
+      if (!Number.isNaN(v)) b.value = round(fn.ab(v));
+    });
+    b.addEventListener('input', () => {
+      const v = Number(b.value);
+      if (!Number.isNaN(v)) a.value = round(fn.ba(v));
+    });
+  });
+
+  // --- Adım Adım Problem Çözücü ---
+  const inpWrap = document.getElementById('solver-inputs')!;
+  const outWrap = document.getElementById('solver-out')!;
+  const f = (n: number, d = 2) => Number(n.toFixed(d)).toString().replace('.', ',');
+
+  type SolverCfg = {
+    fields: { id: string; label: string; val: number; step?: string }[];
+    solve: (v: Record<string, number>) => string[];
+  };
+  const solvers: Record<string, SolverCfg> = {
+    proj: {
+      fields: [
+        { id: 'v0', label: 'İlk hız v₀ (m/s)', val: 20 },
+        { id: 'th', label: 'Açı θ (°)', val: 45 },
+        { id: 'g', label: 'Yerçekimi g (m/s²)', val: 9.8, step: '0.1' },
+      ],
+      solve: ({ v0, th, g }) => {
+        const rad = (th * Math.PI) / 180;
+        const vx = v0 * Math.cos(rad), vy = v0 * Math.sin(rad);
+        const T = (2 * vy) / g, H = (vy * vy) / (2 * g), R = vx * T;
+        return [
+          `1. Bileşenler: v₀ₓ = ${f(v0)}·cos(${th}°) = ${f(vx)} m/s,  v₀ᵧ = ${f(v0)}·sin(${th}°) = ${f(vy)} m/s`,
+          `2. Uçuş süresi: T = 2·v₀ᵧ / g = 2·${f(vy)} / ${f(g)} = <b>${f(T)} s</b>`,
+          `3. Maksimum yükseklik: H = v₀ᵧ² / (2g) = ${f(vy * vy)} / ${f(2 * g)} = <b>${f(H)} m</b>`,
+          `4. Menzil: R = v₀ₓ · T = ${f(vx)} · ${f(T)} = <b>${f(R)} m</b>`,
+        ];
+      },
+    },
+    kin: {
+      fields: [
+        { id: 'v0', label: 'İlk hız v₀ (m/s)', val: 10 },
+        { id: 'a', label: 'İvme a (m/s²)', val: 2 },
+        { id: 't', label: 'Süre t (s)', val: 5 },
+      ],
+      solve: ({ v0, a, t }) => {
+        const v = v0 + a * t;
+        const dx = v0 * t + 0.5 * a * t * t;
+        return [
+          `1. Son hız: v = v₀ + a·t = ${f(v0)} + (${f(a)})·${f(t)} = <b>${f(v)} m/s</b>`,
+          `2. Yer değiştirme: Δx = v₀t + ½at² = ${f(v0 * t)} + ½·(${f(a)})·${f(t * t)} = <b>${f(dx)} m</b>`,
+          `3. Ortalama hız kontrolü: v_ort = (v₀ + v)/2 = ${f((v0 + v) / 2)} m/s → ${f((v0 + v) / 2)}·${f(t)} = ${f(dx)} m ✓`,
+        ];
+      },
+    },
+    ohm: {
+      fields: [
+        { id: 'V', label: 'Gerilim V (Volt)', val: 12 },
+        { id: 'R', label: 'Direnç R (Ω)', val: 4 },
+      ],
+      solve: ({ V, R }) => {
+        if (R <= 0) return ['Direnç 0’dan büyük olmalıdır.'];
+        const I = V / R, P = V * I;
+        return [
+          `1. Akım (Ohm Yasası): I = V / R = ${f(V)} / ${f(R)} = <b>${f(I)} A</b>`,
+          `2. Elektriksel güç: P = V · I = ${f(V)} · ${f(I)} = <b>${f(P)} W</b>`,
+          `3. 1 saatte harcanan enerji: E = ${f(P / 1000, 3)} kWh = ${f(P * 3600, 0)} J`,
+        ];
+      },
+    },
+    snell: {
+      fields: [
+        { id: 'n1', label: '1. ortam n₁', val: 1.5, step: '0.05' },
+        { id: 'n2', label: '2. ortam n₂', val: 1.0, step: '0.05' },
+        { id: 'th1', label: 'Gelme açısı θ₁ (°)', val: 30 },
+      ],
+      solve: ({ n1, n2, th1 }) => {
+        const sin2 = (n1 / n2) * Math.sin((th1 * Math.PI) / 180);
+        const lines = [`1. Snell Yasası: n₁·sin(θ₁) = n₂·sin(θ₂) → sin(θ₂) = (${f(n1)}/${f(n2)})·sin(${th1}°) = ${f(sin2, 3)}`];
+        if (sin2 > 1) {
+          const crit = (Math.asin(n2 / n1) * 180) / Math.PI;
+          lines.push(`2. sin(θ₂) > 1 olduğundan kırılma olmaz → <b>✨ %100 TAM YANSIMA!</b> (Sınır açısı: ${f(crit, 1)}°)`);
+        } else {
+          const th2 = (Math.asin(sin2) * 180) / Math.PI;
+          lines.push(`2. Kırılma açısı: θ₂ = arcsin(${f(sin2, 3)}) = <b>${f(th2, 1)}°</b>`);
+          if (n1 > n2) lines.push(`3. Sınır açısı: θ_sınır = arcsin(${f(n2)}/${f(n1)}) = ${f((Math.asin(n2 / n1) * 180) / Math.PI, 1)}°`);
+        }
+        return lines;
+      },
+    },
+  };
+
+  let curTab = 'proj';
+  const renderSolver = () => {
+    const cfg = solvers[curTab];
+    inpWrap.innerHTML = cfg.fields
+      .map((fl) => `<label>${fl.label}<input type="number" step="${fl.step || 'any'}" data-f="${fl.id}" value="${fl.val}" /></label>`)
+      .join('');
+    const compute = () => {
+      const vals: Record<string, number> = {};
+      inpWrap.querySelectorAll<HTMLInputElement>('input').forEach((i) => (vals[i.dataset.f!] = Number(i.value) || 0));
+      outWrap.innerHTML = cfg.solve(vals).map((l) => `<p>${l}</p>`).join('');
+    };
+    inpWrap.querySelectorAll('input').forEach((i) => i.addEventListener('input', compute));
+    compute();
+  };
+
+  document.querySelectorAll<HTMLButtonElement>('.tab').forEach((t) =>
+    t.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach((x) => x.classList.remove('active'));
+      t.classList.add('active');
+      curTab = t.dataset.tab!;
+      renderSolver();
+    }),
+  );
+  renderSolver();
+</script>
+
+<style>
+  h1 { margin-top: 1.2em; }
+  .lead { color: var(--text-muted); max-width: 680px; }
+  .conv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 1rem; margin-top: 1.4rem; }
+  .conv h3 { margin: 0 0 0.7em; font-size: 1.05rem; }
+  .pair { display: grid; grid-template-columns: 1fr auto 1fr; gap: 0.6rem; align-items: end; }
+  .pair label { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+  .pair input {
+    width: 100%;
+    padding: 0.55em 0.7em;
+    border: 1.5px solid var(--border);
+    border-radius: 9px;
+    background: var(--bg);
+    color: var(--text);
+    font: inherit;
+    font-weight: 700;
+  }
+  .pair input:focus { outline: none; border-color: var(--primary); }
+  .eq { font-weight: 800; padding-bottom: 0.55em; color: var(--primary); }
+  small { display: block; margin-top: 0.75em; color: var(--text-muted); font-size: 0.82rem; }
+  .solver-sec { margin-top: 2.5rem; max-width: 820px; }
+  .tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin: 1rem 0; }
+  .tab {
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text-muted);
+    padding: 0.5em 0.9em; border-radius: 10px; font: inherit; font-size: 0.9rem; font-weight: 600; cursor: pointer;
+  }
+  .tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+  .s-inputs { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 0.8rem; margin-bottom: 1rem; }
+  .s-inputs :global(label) { display: flex; flex-direction: column; gap: 0.25rem; font-size: 0.85rem; color: var(--text-muted); font-weight: 600; }
+  .s-inputs :global(input) {
+    padding: 0.55em 0.7em; border: 1.5px solid var(--border); border-radius: 9px;
+    background: var(--bg); color: var(--text); font: inherit; font-weight: 700;
+  }
+  .s-out { background: var(--surface-2); padding: 0.9rem 1.1rem; border-radius: 10px; }
+  .s-out :global(p) { margin: 0.45em 0; font-size: 0.96rem; }
+</style>

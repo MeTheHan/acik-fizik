@@ -1,0 +1,130 @@
+---
+// Hâl Değişimi Isınma Grafiği: Buz (-20°C) → Erime (0°C) → Su → Kaynama (100°C) → Buhar
+---
+
+<af-phase class="widget">
+  <div class="widget-header">🧊 Simülasyon: Hâl Değişimi ve Isınma Grafiği (1 g Buz → Buhar)</div>
+  <div class="widget-body">
+    <canvas aria-label="1 gram buzun ısıtılmasında sıcaklık-ısı grafiği ve sabit sıcaklık platoları"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Verilen toplam ısı Q <output data-for="Q" data-unit=" cal"></output></label>
+        <input type="range" name="Q" min="0" max="740" step="10" value="50" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn-sm" data-q="50">🧊 Erime Platosu (0 °C)</button>
+      <button type="button" class="btn-sm" data-q="140">💧 Sıvı Su (50 °C)</button>
+      <button type="button" class="btn-sm" data-q="450">♨️ Kaynama Platosu (100 °C)</button>
+      <button type="button" class="btn-sm" data-q="740">☁️ Kızgın Buhar (120 °C)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">Sıcaklık T = <b data-r="T">0,0</b> °C</span>
+      <span class="readout">Fiziksel hâl: <b data-r="st">Buz + Su (Eriyor!)</b></span>
+      <span class="readout">Kinetik / Potansiyel: <b data-r="en">Potansiyel Artıyor</b></span>
+    </div>
+    <p class="sim-note"><b>0 °C (80 cal/g)</b> ve <b>100 °C (540 cal/g)</b> yatay platolarında sürekli ısı verdiğin hâlde <b>sıcaklık sabit kalır</b>! Çünkü verilen tüm ısı moleküller arası bağları koparıp hâl değiştirmeye (potansiyel enerjiye) harcanır!</p>
+  </div>
+</af-phase>
+
+<script>
+  import { fitCanvas, themeColors, bindRange, fmt } from '../../scripts/canvas';
+
+  // 1 g buz için: -20..0 (10 cal), erime 0°C (80 cal -> 90), su 0..100 (100 cal -> 190), buharlaşma 100°C (540 cal -> 730), buhar 100..120 (10 cal -> 740)
+  const pts: [number, number][] = [[0, -20], [10, 0], [90, 0], [190, 100], [730, 100], [740, 120]];
+  function evalState(Q: number) {
+    if (Q <= 10) return { T: -20 + Q * 2, st: 'Katı (Buz)', en: 'Kinetik Artıyor' };
+    if (Q <= 90) return { T: 0, st: 'Buz + Su (Eriyor!)', en: 'Potansiyel Artıyor (T sabit)' };
+    if (Q <= 190) return { T: Q - 90, st: 'Sıvı (Su)', en: 'Kinetik Artıyor' };
+    if (Q <= 730) return { T: 100, st: 'Su + Buhar (Kaynıyor!)', en: 'Potansiyel Artıyor (T sabit)' };
+    return { T: 100 + (Q - 730) * 2, st: 'Gaz (Su Buharı)', en: 'Kinetik Artıyor' };
+  }
+
+  class AfPhase extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      const out = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      const QIn = bindRange(this, 'Q', () => draw(), 0);
+      const slider = this.querySelector<HTMLInputElement>('input[name="Q"]')!;
+
+      this.querySelectorAll<HTMLButtonElement>('[data-q]').forEach((b) =>
+        b.addEventListener('click', () => {
+          slider.value = b.dataset.q!;
+          slider.dispatchEvent(new Event('input'));
+        }),
+      );
+
+      let cv = fitCanvas(canvas, 0.48);
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        ctx.clearRect(0, 0, W, H);
+
+        const Q = QIn();
+        const { T, st, en } = evalState(Q);
+
+        const padL = 50, padR = 20, padT = 22, padB = 34;
+        const gw = W - padL - padR, gh = H - padT - padB;
+        const X = (q: number) => padL + (q / 750) * gw;
+        const Y = (temp: number) => padT + gh - ((temp + 30) / 160) * gh;
+
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(padL, padT, gw, gh); ctx.strokeRect(padL, padT, gw, gh);
+
+        // 0°C ve 100°C kılavuz çizgileri
+        ctx.strokeStyle = c.border; ctx.setLineDash([4, 4]);
+        for (const tRef of [0, 100]) {
+          ctx.beginPath(); ctx.moveTo(padL, Y(tRef)); ctx.lineTo(padL + gw, Y(tRef)); ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        // Isınma eğrisi
+        ctx.strokeStyle = c.primary; ctx.lineWidth = 3;
+        ctx.beginPath();
+        pts.forEach(([q, temp], i) => { i ? ctx.lineTo(X(q), Y(temp)) : ctx.moveTo(X(q), Y(temp)); });
+        ctx.stroke();
+
+        // Mevcut nokta
+        ctx.fillStyle = c.danger;
+        ctx.beginPath(); ctx.arc(X(Q), Y(T), 6.5, 0, Math.PI * 2); ctx.fill();
+
+        ctx.fillStyle = c.muted; ctx.font = '10px system-ui';
+        ctx.textAlign = 'right';
+        ctx.fillText('100 °C', padL - 6, Y(100) + 4);
+        ctx.fillText('0 °C', padL - 6, Y(0) + 4);
+        ctx.textAlign = 'center';
+        ctx.fillText('Erime (80 cal)', X(50), Y(0) - 8);
+        ctx.fillText('Buharlaşma (540 cal — çok büyük!)', X(460), Y(100) - 8);
+        ctx.fillText('Verilen Isı Q (cal)', padL + gw / 2, padT + gh + 20);
+
+        out('T').textContent = fmt(T, 1);
+        out('st').textContent = st;
+        out('en').textContent = en;
+      };
+
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.48); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-phase')) customElements.define('af-phase', AfPhase);
+</script>
+
+<style>
+  af-phase { display: block; }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-top: 0.65rem; }
+  .btn-sm {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--text);
+    padding: 0.35em 0.75em;
+    border-radius: 8px;
+    font: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn-sm:hover { border-color: var(--primary); color: var(--primary); }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

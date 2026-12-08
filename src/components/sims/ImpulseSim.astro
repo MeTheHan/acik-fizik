@@ -1,0 +1,248 @@
+---
+// İtme ve çarpışma süresi simülasyonu: Yumurta & Hava Yastığı (F-t grafiği ve kırılma eşiği)
+---
+
+<af-impulse class="widget">
+  <div class="widget-header">🥚 Simülasyon: İtme, Süre ve Hava Yastığı</div>
+  <div class="widget-body">
+    <canvas aria-label="Yumurtanın yüzeye çarpması ve kuvvet-zaman grafiği"></canvas>
+    <div class="controls">
+      <div class="control">
+        <label>Çarpma hızı v <output data-for="v" data-unit="m/s"></output></label>
+        <input type="range" name="v" min="2" max="20" step="0.5" value="10" />
+      </div>
+      <div class="control">
+        <label>Durma süresi Δt <output data-for="dt" data-unit="ms"></output></label>
+        <input type="range" name="dt" min="5" max="150" step="5" value="15" />
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn" data-act="drop">🥚 Bırak!</button>
+      <button class="btn btn-ghost" data-dt="10">🧱 Beton (10 ms)</button>
+      <button class="btn btn-ghost" data-dt="45">🌿 Çimen (45 ms)</button>
+      <button class="btn btn-ghost" data-dt="120">☁️ Hava yastığı (120 ms)</button>
+    </div>
+    <div class="readouts">
+      <span class="readout">İtme J = Δp = <b data-r="J">0</b> N·s</span>
+      <span class="readout">Ortalama F = <b data-r="Favg">0</b> N</span>
+      <span class="readout">Tepe F<sub>maks</sub> = <b data-r="Fmax">0</b> N</span>
+      <span class="readout" data-r="status">Hazır</span>
+    </div>
+    <p class="sim-note">Yumurtanın kütlesi m = 0,06 kg (60 g), kırılma eşiği F<sub>kırılma</sub> = 35 N. Taralı alan (itme) <b>her zaman aynıdır</b>; süre uzadıkça tepe kuvveti düşer!</p>
+  </div>
+</af-impulse>
+
+<script>
+  import { fitCanvas, themeColors, arrow, bindRange, fmt } from '../../scripts/canvas';
+
+  const M = 0.06; // kg (60 g yumurta)
+  const BREAK_F = 35; // N kırılma eşiği
+
+  class AfImpulse extends HTMLElement {
+    connectedCallback() {
+      const canvas = this.querySelector('canvas')!;
+      let phase: 'idle' | 'fall' | 'impact' | 'done' = 'idle';
+      let prog = 0; // 0..1 düşme veya çarpışma ilerlemesi
+      let broken = false;
+      let last = 0;
+
+      const reset = () => {
+        phase = 'idle';
+        prog = 0;
+        broken = false;
+        draw();
+      };
+
+      const v = bindRange(this, 'v', reset, 1);
+      const dtMs = bindRange(this, 'dt', reset, 0);
+      const r = (k: string) => this.querySelector<HTMLElement>(`[data-r="${k}"]`)!;
+      let cv = fitCanvas(canvas, 0.58);
+
+      // Sinüs yarım dalgası kuvvet profili: F(u) = Fmax * sin(pi*u), alan = (2/pi)*Fmax*dt = J
+      const calc = () => {
+        const dt = dtMs() / 1000;
+        const J = M * v();
+        const Favg = J / dt;
+        const Fmax = (Math.PI / 2) * Favg;
+        return { dt, J, Favg, Fmax };
+      };
+
+      const drawEgg = (ctx: CanvasRenderingContext2D, x: number, y: number, squash: number, isBroken: boolean, c: ReturnType<typeof themeColors>) => {
+        ctx.save();
+        ctx.translate(x, y);
+        if (isBroken) {
+          // Kırık yumurta + sarı akı
+          ctx.fillStyle = '#f59f00';
+          ctx.beginPath(); ctx.ellipse(0, 8, 22, 7, 0, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffe8cc';
+          ctx.strokeStyle = c.text; ctx.lineWidth = 1.5;
+          ctx.beginPath(); ctx.arc(-9, 2, 10, Math.PI * 0.9, Math.PI * 2.1); ctx.lineTo(-4, 6); ctx.closePath(); ctx.fill(); ctx.stroke();
+          ctx.beginPath(); ctx.arc(10, 3, 9, Math.PI * 0.85, Math.PI * 2.05); ctx.lineTo(4, 7); ctx.closePath(); ctx.fill(); ctx.stroke();
+        } else {
+          ctx.scale(1 + squash * 0.25, 1 - squash * 0.22);
+          ctx.fillStyle = '#fff3bf';
+          ctx.strokeStyle = c.text;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 13, 17, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+        }
+        ctx.restore();
+      };
+
+      const draw = () => {
+        const { ctx, width: W, height: H } = cv;
+        const c = themeColors();
+        const p = calc();
+        ctx.clearRect(0, 0, W, H);
+
+        // Sol panel: Yumurta + zemin/minder
+        const leftW = W * 0.36;
+        ctx.fillStyle = c.surface;
+        ctx.strokeStyle = c.border;
+        ctx.fillRect(0, 0, leftW, H);
+        ctx.strokeRect(0.5, 0.5, leftW - 1, H - 1);
+
+        const padThick = 10 + ((dtMs() - 5) / 145) * 44; // süre arttıkça daha kalın/yumuşak minder
+        const floorY = H - 20;
+        const padTop = floorY - padThick;
+        const compress = phase === 'impact' ? Math.sin(prog * Math.PI) * padThick * 0.55 : 0;
+
+        // Zemin/Minder rengi
+        ctx.fillStyle = dtMs() <= 20 ? c.muted : dtMs() <= 65 ? c.success : c.primary;
+        ctx.globalAlpha = 0.35;
+        ctx.beginPath();
+        ctx.roundRect(12, padTop + compress, leftW - 24, floorY - (padTop + compress), 8);
+        ctx.fill();
+        ctx.globalAlpha = 1;
+        ctx.strokeStyle = c.border;
+        ctx.beginPath(); ctx.moveTo(8, floorY); ctx.lineTo(leftW - 8, floorY); ctx.stroke();
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui'; ctx.textAlign = 'center';
+        ctx.fillText(dtMs() <= 20 ? 'Sert zemin' : dtMs() <= 65 ? 'Orta yumuşak' : 'Yumuşak yastık', leftW / 2, H - 6);
+
+        // Yumurta konumu
+        const startY = 34;
+        const hitY = padTop - 16;
+        let eggY = startY;
+        let squash = 0;
+        if (phase === 'fall') eggY = startY + (hitY - startY) * (prog * prog);
+        else if (phase === 'impact') { eggY = hitY + compress; squash = Math.sin(prog * Math.PI); }
+        else if (phase === 'done') eggY = broken ? padTop - 6 : hitY;
+
+        drawEgg(ctx, leftW / 2, eggY, squash, broken, c);
+        if (phase === 'impact' && !broken) {
+          const fNow = p.Fmax * Math.sin(prog * Math.PI);
+          arrow(ctx, leftW / 2, eggY + 14, leftW / 2, eggY + 14 - Math.min(75, fNow * 1.1), c.danger, 'F', 2.5);
+        }
+
+        // Sağ panel: F-t grafiği
+        const gx = leftW + 46, gy = 26, gw = W - gx - 16, gh = H - gy - 34;
+        ctx.fillStyle = c.surface; ctx.strokeStyle = c.border; ctx.lineWidth = 1;
+        ctx.fillRect(gx, gy, gw, gh); ctx.strokeRect(gx, gy, gw, gh);
+
+        const TMAX = 160; // ms
+        const FMAX_AXIS = 120; // N
+        const X = (ms: number) => gx + (ms / TMAX) * gw;
+        const Y = (f: number) => gy + gh - (Math.min(f, FMAX_AXIS) / FMAX_AXIS) * gh;
+
+        // Kırılma eşiği çizgisi
+        ctx.strokeStyle = c.danger; ctx.setLineDash([5, 4]); ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(gx, Y(BREAK_F)); ctx.lineTo(gx + gw, Y(BREAK_F)); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = c.danger; ctx.font = 'bold 11px system-ui'; ctx.textAlign = 'right';
+        ctx.fillText(`Kırılma eşiği (${BREAK_F} N)`, gx + gw - 6, Y(BREAK_F) - 5);
+
+        // Kuvvet eğrisi (tamamı kesikli, çarpışma anında dolan alan)
+        const fillFrac = phase === 'idle' || phase === 'fall' ? 0 : phase === 'impact' ? prog : 1;
+        const col = p.Fmax > BREAK_F ? c.danger : c.success;
+
+        // Önizleme eğrisi
+        ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.45; ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        for (let i = 0; i <= 50; i++) {
+          const u = i / 50;
+          const px = X(u * dtMs()), py = Y(p.Fmax * Math.sin(Math.PI * u));
+          i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+        }
+        ctx.stroke(); ctx.globalAlpha = 1;
+
+        // Taralı alan (itme = alan)
+        if (fillFrac > 0) {
+          ctx.fillStyle = col; ctx.globalAlpha = 0.28;
+          ctx.beginPath(); ctx.moveTo(X(0), Y(0));
+          const steps = 60;
+          for (let i = 0; i <= steps; i++) {
+            const u = (i / steps) * fillFrac;
+            ctx.lineTo(X(u * dtMs()), Y(p.Fmax * Math.sin(Math.PI * u)));
+          }
+          ctx.lineTo(X(fillFrac * dtMs()), Y(0)); ctx.closePath(); ctx.fill(); ctx.globalAlpha = 1;
+
+          ctx.strokeStyle = col; ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          for (let i = 0; i <= steps; i++) {
+            const u = (i / steps) * fillFrac;
+            const px = X(u * dtMs()), py = Y(p.Fmax * Math.sin(Math.PI * u));
+            i ? ctx.lineTo(px, py) : ctx.moveTo(px, py);
+          }
+          ctx.stroke();
+        }
+
+        // Eksen etiketleri
+        ctx.fillStyle = c.muted; ctx.font = '11px system-ui';
+        ctx.textAlign = 'left'; ctx.fillText('F (N) – t (ms) · taralı alan = İtme (J)', gx + 6, gy + 14);
+        ctx.textAlign = 'right';
+        ctx.fillText('120', gx - 5, gy + 8); ctx.fillText('60', gx - 5, Y(60) + 4); ctx.fillText('0', gx - 5, gy + gh);
+        ctx.textAlign = 'center';
+        for (let ms = 0; ms <= 150; ms += 30) ctx.fillText(ms + ' ms', X(ms), gy + gh + 15);
+
+        r('J').textContent = fmt(p.J, 2);
+        r('Favg').textContent = fmt(p.Favg, 1);
+        r('Fmax').textContent = fmt(p.Fmax, 1);
+        r('status').textContent =
+          phase === 'done'
+            ? broken ? '💥 Kırıldı! (F_maks > 35 N)' : '✅ Sağlam kaldı! (F_maks ≤ 35 N)'
+            : p.Fmax > BREAK_F ? '⚠️ Tahmin: Kırılacak' : '🛡️ Tahmin: Sağlam kalacak';
+      };
+
+      const loop = (now: number) => {
+        if (phase !== 'fall' && phase !== 'impact') return;
+        const dt = Math.min((now - last) / 1000, 0.05);
+        last = now;
+        if (phase === 'fall') {
+          prog += dt * 2.2;
+          if (prog >= 1) { phase = 'impact'; prog = 0; }
+        } else if (phase === 'impact') {
+          // Görünür olması için çarpışmayı ~0,6 sn'de oynat
+          prog += dt / 0.6;
+          const p = calc();
+          if (prog >= 0.5 && p.Fmax > BREAK_F) broken = true;
+          if (prog >= 1) { prog = 1; phase = 'done'; }
+        }
+        draw();
+        if (phase === 'fall' || phase === 'impact') requestAnimationFrame(loop);
+      };
+
+      this.querySelector('[data-act="drop"]')!.addEventListener('click', () => {
+        broken = false; prog = 0; phase = 'fall'; last = performance.now();
+        requestAnimationFrame(loop);
+      });
+      this.querySelectorAll<HTMLButtonElement>('[data-dt]').forEach((b) =>
+        b.addEventListener('click', () => {
+          const inp = this.querySelector<HTMLInputElement>('input[name="dt"]')!;
+          inp.value = b.dataset.dt!;
+          inp.dispatchEvent(new Event('input'));
+        }),
+      );
+      new ResizeObserver(() => { cv = fitCanvas(canvas, 0.58); draw(); }).observe(canvas);
+      window.addEventListener('af-theme-change', draw);
+      draw();
+    }
+  }
+  if (!customElements.get('af-impulse')) customElements.define('af-impulse', AfImpulse);
+</script>
+
+<style>
+  af-impulse { display: block; }
+  .sim-note { font-size: 0.85rem; color: var(--text-muted); margin: 0.8em 0 0; }
+</style>

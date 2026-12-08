@@ -1,0 +1,100 @@
+---
+title: Heisenberg Belirsizlik İlkesi
+description: Bir elektronun hem konumunu hem hızını aynı anda kusursuz ölçebilir miyiz? Dalga paketleri ve doğanın temel belirsizlik sınırı.
+unit: kuantum
+order: 2
+duration: 16
+level: İleri
+objectives:
+  - Heisenberg konum–momentum belirsizlik ilkesini ($\Delta x \cdot \Delta p \ge \hbar / 2$) açıklamak
+  - Belirsizliğin ölçüm cihazı kusuru değil, dalga doğasının temel sonucu olduğunu ayırt etmek
+  - Konum sıkıştırıldıkça momentum belirsizliğinin neden büyüdüğünü hesaplamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import UncertaintySim from '../../../components/sims/UncertaintySim.astro';
+
+## Neden kusursuz bir "elektron radarı" yapılamaz?
+
+Klasik fizikte bir futbol topunun hem nerede olduğunu ($x$) hem de hangi hızla gittiğini ($p = mv$) istediğin hassasiyette ölçebilirsin. Peki kuantum dünyasında, bir elektronun konumunu **tam** olarak bilirken momentumunu da **tam** olarak bilebilir miyiz?
+
+1927'de Werner Heisenberg doğanın buna izin vermediğini gösterdi. Bunun nedeni "kötü mikroskoplar" değil, elektronun bir **dalga paketi** olmasıdır:
+
+- Tek bir saf sinüs dalgasının dalga boyu ($\lambda$, yani momentumu $p = h/\lambda$) kesindir ama dalga tüm uzaya yayılmıştır ($\Delta x$ çok büyük).
+- Dalga paketini küçücük bir noktaya sıkıştırmak ($\Delta x$ küçük) için çok farklı dalga boylarını üst üste toplaman gerekir; bu da momentumun ($\Delta p$) belirsizleşmesine yol açar!
+
+<Callout type="formul" title="Heisenberg Belirsizlik İlkesi">
+$$
+\Delta x \cdot \Delta p \ge \frac{\hbar}{2} \qquad \left(\hbar = \frac{h}{2\pi} \approx 1{,}055 \times 10^{-34}\ \text{J}\cdot\text{s}\right)
+$$
+Benzer biçimde enerji ve zaman arasında da şu temel sınır vardır:
+$$
+\Delta E \cdot \Delta t \ge \frac{\hbar}{2}
+$$
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Bu bir ölçüm aleti hatası DEĞİLDİR!">
+Belirsizlik ilkesi "cihazlarımız yeterince iyi değil" demek değildir. Kusursuz teknolojimiz olsa bile bir parçacığın aynı anda hem kesin bir konumu hem de kesin bir momentumu **fiziksel olarak mevcut değildir**. Atomların çökmemesinin sebebi de budur: elektron çekirdeğe sıkışsa $\Delta x$ aşırı küçülür, $\Delta p$ ve kinetik enerji patlayarak elektronu dışarı iter!
+</Callout>
+
+## Simülasyonla keşfet: Konumu sıkıştır, momentum patlasın!
+
+Solda parçacığın konum olasılık dağılımı $|\psi(x)|^2$, sağda ise momentum dağılımı $|\phi(p)|^2$ gösteriliyor. Şunları sırayla dene:
+
+1. **Dengeli ($\Delta x = 1{,}00$)** düğmesine tıkla ve iki çan eğrisinin genişliklerini karşılaştır.
+2. **Çok Dar ($\Delta x = 0{,}30$)** düğmesine tıkla: soldaki mavi paket jilet gibi daralırken sağdaki kırmızı momentum dağılımının nasıl yayıldığına bak!
+3. **Geniş Dalga ($\Delta x = 2{,}00$)** seç: şimdi momentum keskinleşti ama parçacığın konumu belirsizleşti. Alttaki **$\Delta x \cdot \Delta p$** çarpımına dikkat et — hiç değişmiyor!
+
+<UncertaintySim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+$\Delta x$ ne kadar küçülürse $\Delta p$ o kadar büyür; minimum belirsizlikli bir Gauss dalga paketi için $\Delta x \cdot \Delta p = \hbar / 2$ çarpımı daima sabit kalır!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Fourier dönüşümü ve komütatör">
+Momentum uzayı dalga fonksiyonu $\phi(p)$, konum uzayı $\psi(x)$'in Fourier dönüşümüdür. Operatör cebrinde belirsizlik ilkesi doğrudan $[\hat{x}, \hat{p}] = i\hbar$ komütatöründen türetilir: $\sigma_A \sigma_B \ge \frac{1}{2}|\langle [\hat{A}, \hat{B}] \rangle|$.
+</Callout>
+
+<Example title="Çözümlü Örnek: Nanometre kutusundaki elektron">
+Bir elektronun konumu $\Delta x = 0{,}5\ \text{nm} = 5 \times 10^{-10}\ \text{m}$ belirsizlikle biliniyor. $\hbar \approx 1{,}05 \times 10^{-34}\ \text{J}\cdot\text{s}$ alarak elektronun momentumundaki minimum belirsizliği ($\Delta p_{\text{min}}$) hesaplayınız.
+
+<Fragment slot="cozum">
+Heisenberg sınırından ($\Delta x \cdot \Delta p_{\text{min}} = \hbar / 2$):
+$$
+\Delta p_{\text{min}} = \frac{\hbar}{2\,\Delta x} = \frac{1{,}05 \times 10^{-34}}{2 \cdot 5 \times 10^{-10}} = \frac{1{,}05 \times 10^{-34}}{1{,}0 \times 10^{-9}} = 1{,}05 \times 10^{-25}\ \text{kg}\cdot\text{m/s}
+$$
+**Kontrol:** $\Delta x \cdot \Delta p_{\text{min}} = (5 \times 10^{-10})(1{,}05 \times 10^{-25}) = 5{,}25 \times 10^{-35} = \hbar / 2$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Heisenberg Belirsizlik İlkesi ($\Delta x \cdot \Delta p \ge \hbar / 2$) neyin sonucudur?"
+  options={["Mikroskopların mercek kusurlarının", "Maddenin dalga doğasının temel ve kaçınılmaz bir özelliğinin", "Elektronların çok sıcak olmasının", "Kronometrelerin yavaş çalışmasının"]}
+  answer={1}
+  explanation="Belirsizlik ilkesi teknik bir ölçüm hatası değil, kuantum nesnelerinin dalga paketleriyle tanımlanmasının (Fourier bağıntısının) temel bir sonucudur."
+/>
+
+<NumericQuestion
+  question="Bir kuantum parçacığının konum belirsizliği $\Delta x$ yarıya indirilirse, izin verilen minimum momentum belirsizliği $\Delta p_{\text{min}}$ kaç katına çıkar?"
+  answer={2}
+  unit="kat"
+  hint="$\Delta p_{\text{min}} = \hbar / (2\Delta x)$"
+  explanation="$\Delta x$ yarıya indiğinde $\Delta p_{\text{min}}$ tam **$2$ katına** çıkar."
+/>
+
+<NumericQuestion
+  question="$\hbar = 1$ doğal birimlerinde minimum belirsizlikli bir dalga paketinde ($\Delta x \cdot \Delta p = 0{,}5\,\hbar$) $\Delta x = 0{,}25$ ise $\Delta p$ kaç $\hbar$ olur?"
+  answer={2}
+  unit="ħ"
+  hint="$\Delta p = 0{,}5 / \Delta x$"
+  explanation="$\Delta p = 0{,}5 / 0{,}25 = 2\,\hbar$."
+/>
+
+## Özet
+
+- Konum ve momentum aynı anda keyfi duyarlılıkla belirlenemez: $\Delta x \cdot \Delta p \ge \hbar / 2$.
+- Konumu daraltmak ($\Delta x \downarrow$) momentum dağılımını genişletir ($\Delta p \uparrow$).
+- Belirsizlik ilkesi atomların kararlılığını ve sıfır-nokta enerjisini açıklar.

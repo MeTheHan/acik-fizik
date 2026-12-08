@@ -1,0 +1,106 @@
+---
+title: Sıvı Basıncı ve Pascal Prensibi
+description: Bir oto tamircisi tek koluyla tonlarca ağırlıktaki arabayı nasıl kaldırır? Basınç, derinlik ve hidrolik sistemler.
+unit: akiskanlar
+order: 1
+duration: 14
+level: Temel
+objectives:
+  - Basıncı ($P = F/A$) ve sıvı basıncını ($P = \rho g h$) tanımlamak
+  - Pascal Prensibini hidrolik krikolarda ve fren sistemlerinde uygulamak
+  - Hidrolik sistemlerde kuvvetten kazanç varken yoldan kayıp olduğunu açıklamak
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import HydraulicSim from '../../../components/sims/HydraulicSim.astro';
+
+## Neden kar ayakkabısı giyince kara batmazsın?
+
+Aynı ağırlıktaki bir kişi normal botla karda dizine kadar batar; ama geniş tabanlı kar ayakkabısı giydiğinde karın üzerinde rahatça yürür. Çünkü aynı kuvvet ($F$) daha **geniş bir alana ($A$)** yayıldığında **basınç ($P$)** küçülür:
+
+$$
+P = \frac{F}{A} \qquad (\text{birimi: Pascal, } 1\ \text{Pa} = 1\ \text{N/m}^2)
+$$
+
+Durgun bir sıvının içinde $h$ derinlikte oluşan **hidrostatik basınç** ise kabın şekline değil, yalnızca **sıvının yoğunluğuna ($\rho$)**, **$g$**'ye ve **derinliğe ($h$)** bağlıdır:
+
+$$
+P_{\text{sıvı}} = \rho g h
+$$
+
+## Pascal Prensibi (Hidrolik Sistemler)
+
+Kapalı bir kaptaki sıkıştırılamaz bir sıvının bir noktasına uygulanan basınç artışı, sıvının **her noktasına aynen iletilir!**
+
+<Callout type="formul" title="Pascal Prensibi (Hidrolik Kriko)">
+$$
+P_1 = P_2 \qquad \Rightarrow \qquad \frac{F_1}{A_1} = \frac{F_2}{A_2} \qquad \Rightarrow \qquad F_2 = F_1 \cdot \frac{A_2}{A_1}
+$$
+</Callout>
+
+Yani büyük pistonun alanı küçüğün $10$ katıysa, uyguladığın kuvvet tam **$10$ kat büyür!** Otomobil frenleri, kepçeler ve berber koltukları hep bu prensiple çalışır.
+
+<Callout type="dikkat" title="Enerjiden kazanç yoktur!">
+Kuvvet $10$ katına çıktı diye yoktan enerji kazanmadık! Sıvı hacmi korunduğu için ($A_1 d_1 = A_2 d_2$) küçük pistonu $10\ \text{cm}$ ittiğinde büyük piston yalnızca **$1\ \text{cm}$** yükselir: $F_1 d_1 = F_2 d_2$ (iş aynı!).
+</Callout>
+
+## Simülasyonla keşfet: Küçük kuvvetle araba kaldır!
+
+Aşağıdaki hidrolik krikoda uygulanan kuvveti ($F_1$) ve alan oranını ($A_2/A_1$) değiştirebilirsin. Şunları sırayla dene:
+
+1. $F_1 = 200\ \text{N}$ ve $A_2/A_1 = 10$ iken **⬇️ Küçük pistonu it!** düğmesine bas. $200\ \text{N}$ ile kaç Newton ($F_2$) elde ettin?
+2. Alan oranını **$20\times$** yap: bu kez kaç kilogramlık bir aracı kaldırabilirsin? Peki sağ pistonun yükselme mesafesi ($d_2$) neden küçüldü? 🤔
+
+<HydraulicSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Alan oranı $20\times$ olduğunda $200\ \text{N}$'luk küçük bir el kuvveti **$4000\ \text{N}$** ($400\ \text{kg}$) kaldırma kuvvetine dönüştü; ama buna karşılık sağ piston $10\ \text{cm}$ yerine yalnızca $0{,}5\ \text{cm}$ yükseldi!
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Hidrostatik denge denklemi">
+Akışkan içinde dikey yönde basınç gradyanı $\dfrac{dP}{dy} = -\rho g$ ile verilir. Sabit yoğunluklu sıvıda entegre edildiğinde $P(h) = P_0 + \rho g h$ (burada $P_0$ yüzeydeki atmosfer basıncıdır).
+</Callout>
+
+<Example title="Çözümlü Örnek: Oto tamirhanesi lifti">
+Bir hidrolik liftte küçük pistonun alanı $A_1 = 0{,}02\ \text{m}^2$, büyük pistonun alanı $A_2 = 0{,}5\ \text{m}^2$'dir. Büyük pistondaki $15\,000\ \text{N}$ ağırlığındaki otomobili kaldırmak için küçük pistona kaç Newton kuvvet uygulanmalıdır?
+
+<Fragment slot="cozum">
+Pascal Prensibi ($F_1/A_1 = F_2/A_2$):
+$$
+\frac{F_1}{0{,}02} = \frac{15\,000}{0{,}5} \;\Rightarrow\; F_1 = 15\,000 \cdot \frac{0{,}02}{0{,}5} = 15\,000 \cdot 0{,}04 = 600\ \text{N}
+$$
+
+**Kontrol:** Alan oranı $0{,}5 / 0{,}02 = 25$ kat → kuvvet $25$ kat küçük ($15\,000 / 25 = 600\ \text{N}$) ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Bir hidrolik krikoda büyük pistonun kesit alanı küçüğün $8$ katıdır. Küçük pistona $F$ kuvveti uygulandığında büyük pistonda oluşan kuvvet ve yükselme mesafesi nasıl olur?"
+  options={["Kuvvet 8F, yükselme 8 kat fazla", "Kuvvet 8F, yükselme 8 kat az", "Kuvvet F/8, yükselme 8 kat fazla", "Kuvvet ve yükselme değişmez"]}
+  answer={1}
+  explanation="Pascal prensibine göre kuvvet $8$ kat büyür ($8F$), ancak işin/hacmin korunumu gereği yükselme mesafesi $8$ kat azalır ($d_2 = d_1/8$)."
+/>
+
+<NumericQuestion
+  question="Yoğunluğu $\rho = 1000\ \text{kg/m}^3$ olan su dolu bir havuzun $3\ \text{m}$ derinliğinde oluşan sıvı basıncı kaç kilopaskal (kPa)'dır? ($g = 10\ \text{m/s}^2$, $1\ \text{kPa} = 1000\ \text{Pa}$)"
+  answer={30}
+  unit="kPa"
+  hint="$P = \rho g h$ (Pascal), sonra $1000$'e böl."
+  explanation="$P = 1000 \cdot 10 \cdot 3 = 30\,000\ \text{Pa} = 30\ \text{kPa}$."
+/>
+
+<NumericQuestion
+  question="Bir hidrolik sistemde $A_2/A_1 = 12$'dir. Küçük pistona $50\ \text{N}$ uygulandığında büyük pistonda kaç Newton kaldırma kuvveti oluşur?"
+  answer={600}
+  unit="N"
+  hint="$F_2 = F_1 \cdot (A_2 / A_1)$"
+  explanation="$F_2 = 50 \cdot 12 = 600\ \text{N}$."
+/>
+
+## Özet
+
+- Basınç: $P = F/A$ (Pascal, $\text{Pa}$); sıvı basıncı $P = \rho g h$.
+- Pascal Prensibi: $F_1/A_1 = F_2/A_2$ ve $F_1 d_1 = F_2 d_2$.

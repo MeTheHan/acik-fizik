@@ -1,0 +1,100 @@
+---
+title: de Broglie Madde Dalgaları ve Çift Yarık
+description: Elektronlar nasıl hem parçacık hem dalga gibi davranabilir? de Broglie hipotezi, elektron kırınımı ve çift yarık deneyi.
+unit: kuantum
+order: 1
+duration: 18
+level: İleri
+objectives:
+  - de Broglie madde dalgası bağıntısını ($\lambda = h/p$) yorumlamak ve hesaplamak
+  - Elektron çift yarık deneyinde dalga–parçacık ikiliğini açıklamak
+  - Günlük yaşamdaki büyük cisimlerin dalga özelliklerini neden göremediğimizi göstermek
+---
+
+import Callout from '../../../components/Callout.astro';
+import Example from '../../../components/Example.astro';
+import Quiz from '../../../components/Quiz.astro';
+import NumericQuestion from '../../../components/NumericQuestion.astro';
+import DeBroglieSim from '../../../components/sims/DeBroglieSim.astro';
+
+## Işık parçacık gibi davranıyorsa, madde de dalga gibi davranabilir mi?
+
+Fotoelektrik olayda ışığın (yani bir dalganın) enerji paketçikleri — fotonlar — hâlinde parçacık gibi davrandığını gördük. 1924 yılında Fransız fizikçi Louis de Broglie doktora tezinde cesur bir simetri sorusu sordu:
+
+> "Eğer dalgalar parçacık gibi davranabiliyorsa, elektron gibi parçacıklar da **dalga** gibi davranıyor olamaz mı?"
+
+Üç yıl sonra Davisson ve Germer, nikel kristaline gönderdikleri elektronların tıpkı X-ışınları gibi **kırınım ve girişim** yaptığını deneyle kanıtladı! Elektron mikroskopları bugün virüsleri ve atomları bu madde dalgaları sayesinde görüntüler.
+
+<Callout type="formul" title="de Broglie Dalga Boyu">
+$$
+\lambda = \frac{h}{p} = \frac{h}{m v}
+$$
+Burada $h = 6{,}63 \times 10^{-34}\ \text{J}\cdot\text{s}$ Planck sabitidir. Parçacığın momentumu ($p$) büyüdükçe dalga boyu ($\lambda$) **küçülür**.
+</Callout>
+
+<Callout type="dikkat" title="Sık yapılan hata: Neden yürürken kapıdan kırınıma uğramıyoruz?">
+$60\ \text{kg}$ kütleli bir insan $1\ \text{m/s}$ ile yürürken de Broglie dalga boyu $\lambda \approx 10^{-35}\ \text{m}$'dir — bir atom çekirdeğinden trilyonlarca kez küçük! Kırınım yalnızca dalga boyu yarık genişliğine yakınken belirginleşir; bu yüzden dalga doğasını ancak elektron gibi çok hafif parçacıklarda gözlemleriz.
+</Callout>
+
+## Simülasyonla keşfet: Elektronların çift yarık gizemi
+
+Aşağıda elektronlar çift yarıktan geçip sağdaki dedektör ekranına ulaşıyor. Şunları sırayla dene:
+
+1. Ekrana düşen sarı noktalara bak: her elektron ekrana **tek bir nokta (parçacık)** olarak çarpıyor!
+2. **+80 Elektron Fırlat** düğmesine birkaç kez tıkla: noktalar biriktikçe kırmızı $|\psi|^2$ eğrisine uyan **aydınlık–karanlık girişim saçaklarının** belirdiğini izle!
+3. **Elektron hızını $v$** artır: $\lambda = h/(mv)$ küçüldüğü için saçaklar nasıl sıklaştı?
+
+<DeBroglieSim />
+
+<Callout type="ipucu" title="Ne gözlemledin?">
+Elektronlar ekrana teker teker (parçacık olarak) düşer ama nereye düşeceklerinin olasılığını bir **dalga** belirler! Hız arttıkça momentum büyür, de Broglie dalga boyu $\lambda$ kısalır ve girişim saçakları birbirine yaklaşır.
+</Callout>
+
+<Callout type="not" title="Üniversite öğrencileri için: Gerilimle hızlandırılmış elektron">
+$V$ potansiyel farkıyla durgunluktan hızlandırılan göreli-olmayan bir elektronun kinetik enerjisi $eV = p^2 / (2m_e)$ olduğundan $p = \sqrt{2m_e e V}$ ve $\lambda = \dfrac{h}{\sqrt{2m_e e V}} \approx \dfrac{1{,}226\ \text{nm}}{\sqrt{V\text{ (Volt)}}}$ olur.
+</Callout>
+
+<Example title="Çözümlü Örnek: Hızlı elektronun dalga boyu">
+Momentumu $p = 3{,}315 \times 10^{-24}\ \text{kg}\cdot\text{m/s}$ olan bir elektronun de Broglie dalga boyu kaç nanometredir? ($h = 6{,}63 \times 10^{-34}\ \text{J}\cdot\text{s}$, $1\ \text{nm} = 10^{-9}\ \text{m}$)
+
+<Fragment slot="cozum">
+de Broglie bağıntısını doğrudan uygulayalım:
+$$
+\lambda = \frac{h}{p} = \frac{6{,}63 \times 10^{-34}}{3{,}315 \times 10^{-24}} = 2{,}0 \times 10^{-10}\ \text{m}
+$$
+Nanometreye çevirirsek:
+$$
+\lambda = 0{,}20 \times 10^{-9}\ \text{m} = 0{,}20\ \text{nm}
+$$
+**Kontrol:** $p \cdot \lambda = (3{,}315 \times 10^{-24})(2{,}0 \times 10^{-10}) = 6{,}63 \times 10^{-34}\ \text{J}\cdot\text{s} = h$ ✓
+</Fragment>
+</Example>
+
+<Quiz
+  question="Çift yarık deneyinde elektronlar ekrana tek tek gönderildiğinde ne gözlenir?"
+  options={["Yalnızca iki parlak çizgi oluşur", "Elektronlar ekrana nokta olarak düşer ama birikince girişim saçakları oluşturur", "Elektronlar yarıktan geçemez", "Ekranın tamamı eşit biçimde aydınlanır"]}
+  answer={1}
+  explanation="Her elektron ekrana tekil bir parçacık gibi nokta bırakır, fakat toplam dağılım dalga girişim desenini ($|\psi|^2$) oluşturur. Bu, dalga–parçacık ikiliğinin en çarpıcı kanıtıdır."
+/>
+
+<NumericQuestion
+  question="Bir parçacığın momentumu $2$ katına çıkarılırsa de Broglie dalga boyu ilk değerinin kaç katı olur? (Ondalık sayı olarak yaz.)"
+  answer={0.5}
+  unit=""
+  hint="$\lambda = h / p$ olduğundan $\lambda$ ile $p$ ters orantılıdır."
+  explanation="$\lambda' = h / (2p) = 0{,}5\,\lambda$."
+/>
+
+<NumericQuestion
+  question="de Broglie dalga boyu $\lambda_1 = 0{,}6\ \text{nm}$ olan bir elektronun hızı $3$ katına çıkarılırsa yeni dalga boyu kaç nm olur?"
+  answer={0.2}
+  unit="nm"
+  hint="$\lambda = h / (mv)$, hız $3$ katına çıkarsa $\lambda$ üçte birine iner."
+  explanation="$\lambda_2 = 0{,}6 / 3 = 0{,}2\ \text{nm}$."
+/>
+
+## Özet
+
+- Her hareketli parçacığa bir madde dalgası eşlik eder: $\lambda = h / p = h / (mv)$.
+- Momentum arttıkça dalga boyu kısalır.
+- Çift yarık deneyinde tek tek gönderilen elektronlar zamanla dalga girişim deseni oluşturur.
